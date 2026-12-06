@@ -319,7 +319,7 @@ included.
 ## 2026-12-06 — The site deploys on a release, not on a push
 
 The owner wants the live site to change only at a release. Netlify deploys branches, not tags or GitHub releases, so
-a workflow bridges the two: publishing a GitHub release (tag `op-NN`) runs `pnpm check` and the build on that tag,
+a workflow bridges the two: publishing a GitHub release (tag `vX.Y.Z`, titled "Opus NN" after the opus number; the first is `v1.0.0`, "Opus 01") runs `pnpm check` and the build on that tag,
 then moves a `release` branch to it; Netlify's production branch is `release`, with branch deploys set to None.
 What goes live is exactly the tagged commit, nothing builds on Netlify between releases, and the workflow needs no
 secret. Pre-releases do not deploy. The workflow can be run by hand with an earlier tag to roll back.

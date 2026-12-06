@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: The release tag to deploy (op-NN)
+        description: The release tag to deploy (vX.Y.Z)
         required: true
 
 permissions:
