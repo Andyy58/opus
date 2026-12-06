@@ -7,10 +7,11 @@ change.
 
 ## 2026-12-05 — Rebuild the prototype as "opus"
 
-The single-file prototype (`reference/prototype/`) is the behaviour spec. The rebuild reproduces it in maintainable
-code. The project is named opus; releases are numbered "Op. 01, 02, …" and the number is shown small near the bottom
-of the page. The prototype stays in `reference/` until the owner says the rebuild is done, then it is removed; all
-prototypes are kept in the owner's private `portfolio-site-ideas` project.
+The site began as a single-file prototype, which was the behaviour spec while it was rebuilt in maintainable code.
+The project is named opus; releases are numbered "Op. 01, 02, …" and the number is shown small near the bottom
+of the page. The prototype was kept in this repository (`reference/`) during the rebuild and removed when the owner
+said it was done (see the entry of 2026-12-06 below); all prototypes are kept in the owner's private
+`portfolio-site-ideas` project.
 
 ## 2026-12-05 — Stack: Astro (static) + TypeScript, no UI framework
 
@@ -243,8 +244,7 @@ The seal and the new Rundoo mark were converted, losslessly.
 
 The owner then asked for it to be enforced, with keeping a PNG or JPEG a conscious decision. A picture cannot carry
 a comment, so the check (`scripts/checks/pictures.mjs`) holds a `KEEP` list: each kept file with its reason. A PNG or
-JPEG in `src/` or `public/` that is not listed fails, and so does a listed file that has gone. `reference/` is not
-checked: it is the prototype as it was.
+JPEG in `src/` or `public/` that is not listed fails, and so does a listed file that has gone.
 
 ## 2026-12-06 — Experience rewritten from the owner's notes
 
@@ -277,3 +277,15 @@ becomes a button; it opens a slider from 0 to 100% that scales the background wa
 Also from the owner the same day: the Ensemble is six lists (languages, libraries and frameworks, databases and
 search, tools and infrastructure, software and systems, AI and ML), each label over its list because the labels are
 too long to stand beside them; and Chase Auto Parts was in Mississauga. The Chinese for both is a draft.
+
+## 2026-12-06 — The prototype has left the repository
+
+The owner called the rebuild finished enough to stand alone: `reference/` (the single-file prototype, its images, the
+source MIDI and the script that turned it into note arrays) is removed, with everything that pointed at it: the row
+in `AGENTS.md` and its "match the prototype's behaviour" agreement, the lint boundary and the ignore entries for the
+folder, and the sentence in `docs/design.md` that ranked the prototype below it. The site is now its own spec:
+`docs/design.md` says what it is, and nothing else outranks or sits beside it.
+
+Comments in the code that say a number or a look is "the prototype's" are left as provenance. The converter's test
+still holds the prototype's note arrays (`tools/midi/prototype-score.json`) as its expected output. The folder is in
+git history up to commit `23dfb11`, and the prototypes live in the owner's private `portfolio-site-ideas` project.

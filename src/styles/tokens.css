@@ -1,7 +1,7 @@
 /*
  * Design tokens: the ONLY file with colour literals (`pnpm check` enforces it). Everything else uses var(--…);
- * canvas code reads these through `token()` in @/platform/theme. Values come from the prototype
- * (reference/prototype/opus-april.html). See ARCHITECTURE.md § Themes and docs/design.md § Colour.
+ * canvas code reads these through `token()` in @/platform/theme. Values come from the prototype.
+ * See ARCHITECTURE.md § Themes and docs/design.md § Colour.
  */
 
 :root {

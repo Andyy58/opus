@@ -1,7 +1,7 @@
 # Design rules
 
-What the site is, as agreed with the owner while the prototype was built. These are rules, not suggestions; when the
-prototype in `reference/` differs from this page, this page wins. Reasons and dates are in [decisions.md](decisions.md).
+What the site is, as agreed with the owner. These are rules, not suggestions. Reasons and dates are in
+[decisions.md](decisions.md).
 
 ## The idea
 

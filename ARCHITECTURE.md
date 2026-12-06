@@ -26,7 +26,7 @@ Two further rules:
   one place where its rules hold (who may make sound; who owns a canvas and when it is drawn).
 
 `tools/` holds build-time code (the MIDI converter and its Vite plugin). `scripts/` holds the repo checks.
-`reference/` is the frozen prototype. None of them is imported by `src/`.
+Neither is imported by `src/`.
 
 ## Signals
 

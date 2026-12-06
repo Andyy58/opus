@@ -1,7 +1,9 @@
 # Plan 001 — Rebuild the prototype
 
-Goal: the site in `reference/prototype/opus-april.html`, reproduced on the architecture in `ARCHITECTURE.md` and the
-rules in `docs/design.md`, in English and Chinese, light theme.
+Goal: the single-file prototype (kept in `reference/` while this plan ran, since removed), reproduced on the
+architecture in `ARCHITECTURE.md` and the rules in `docs/design.md`, in English and Chinese, light theme.
+
+**Status: complete** (2026-12-06).
 
 Each milestone ends with `pnpm check` and `pnpm build` passing and the site runnable. Milestones marked ∥ can be
 worked on at the same time because they own different folders.
@@ -23,7 +25,7 @@ worked on at the same time because they own different folders.
       notes; coda with the duet.
 - [x] **M5 — Bottom bar.** Keyboard, the string edge and key clipping, the lid, the programme.
 - [x] **M6 — Finish.** Accessibility pass, performance pass, content-security policy, metadata, README.
-- [ ] **After the owner's walk-through.** Remove `reference/` from the repo (the owner wants the prototype kept here
+- [x] **After the owner's walk-through.** Remove `reference/` from the repo (the owner wants the prototype kept here
       as a reference until the build is finished) and drop the pointers to it from `AGENTS.md`, `ARCHITECTURE.md`
       and `docs/tech-debt.md`.
 
@@ -54,6 +56,8 @@ Later, each its own plan: dark theme; careful Chinese copy (the owner's).
   (beats are read from the MIDI at build time). Also the roll, works hover, the lid and its tab, the header, the
   duet, the Coda's heading and a frame of lag. The harness documents were revised to match and decisions.md was
   consolidated. All in docs/decisions.md.
+- 2026-12-06 — The owner had `reference/` removed, with the rules and harness pieces that pointed at it. The plan
+  is complete; what remains is in docs/tech-debt.md.
 
 ## Decisions made along the way
 

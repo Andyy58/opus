@@ -2,7 +2,7 @@
 // shipped: for every note, [ms since the previous note, pitch, hold in 1/100 s, velocity]. The tempo map is applied,
 // the sustain pedal (CC64) is folded into each note's hold, and any silence before the first note is dropped.
 //
-// This reproduces the prototype's converter (reference/midi/gen.py `encode`, with its tiny SMF reader) number for
+// This reproduces the prototype's converter (a Python script, with its own tiny SMF reader) number for
 // number, including its quirks: notes pair on/off by pitch within a track regardless of channel, holds are clamped
 // to 0.12–5 s, and rounding is Python's (half to even).
 import { parseMidi } from 'midi-file';

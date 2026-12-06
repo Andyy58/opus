@@ -66,8 +66,8 @@ const zones = [
   },
   {
     target: './src',
-    from: ['./tools', './scripts', './reference'],
-    message: `src/ never imports tools/ (build time), scripts/ (repo checks) or reference/ (the frozen prototype). Rewrite what you need inside src/. See ${LAYERS}.`,
+    from: ['./tools', './scripts'],
+    message: `src/ never imports tools/ (build time) or scripts/ (repo checks). Rewrite what you need inside src/. See ${LAYERS}.`,
   },
 ];
 
@@ -193,7 +193,7 @@ const restrictedPackages = [
 ];
 
 export default defineConfig(
-  { ignores: ['dist/', '.astro/', 'reference/', 'node_modules/', 'public/'] },
+  { ignores: ['dist/', '.astro/', 'node_modules/', 'public/'] },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,

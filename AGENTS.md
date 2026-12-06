@@ -13,7 +13,6 @@ before you touch it.
 | [docs/decisions.md](docs/decisions.md) | To learn why something is the way it is; add to it when something is decided, and rewrite an entry that is replaced |
 | [docs/plans/](docs/plans/) | Larger pieces of work, with their progress logs |
 | [docs/tech-debt.md](docs/tech-debt.md) | Known shortcuts; add one line when you take one |
-| [reference/prototype/](reference/prototype/) | The single-file prototype this site reproduces. Read-only: it is the behaviour spec, not code to copy |
 
 ## Commands
 
@@ -55,7 +54,6 @@ skip or delete a check to get past it; if a rule is wrong, say so and propose th
   visitor meets, run the built site and try it: at a desktop and a phone width, in both languages.
 - **Offer rules to the harness.** If something the owner says, or a mistake you made, looks like it should be a
   standing rule or an enforced check, raise it with the owner and ask whether to add it. Do not add checks silently.
-- **Match the prototype's behaviour, not its code.** Where the prototype and `docs/design.md` disagree, design.md wins.
 - **Tests describe behaviour.** A few tests on what the system does (the transport, MIDI conversion, colour
   accounting); none on how. No overlapping tests, no browser or end-to-end tests. See ARCHITECTURE.md § Testing.
 - **Apply the common optimisations, skip the exotic ones.** See ARCHITECTURE.md § Performance.
