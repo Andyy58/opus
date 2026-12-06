@@ -2,7 +2,7 @@
 // stays the content, the roll (components/experience/Roll.astro) appears above it, and one role shows at a time.
 // The roll scrolls sideways on its own (drag, swipe, two-finger scroll, ← → when focused) and never by itself; the
 // role under the playhead is the one shown. Choosing a role glides to it; "Play through" runs the playhead across
-// the whole roll. However it moves, the roll plays one step of the piece for each month that passes, and strikes
+// the whole roll. However it moves, the roll plays the piece while it turns (a touch for each month that passes), and strikes
 // each role the playhead reaches. Scroll and pointer handlers only record; the work is in onFrame.
 import { music } from '@/audio';
 import { atNow, monthAt, monthSpec, progress, target, timeline, under } from '@/core/roll';
@@ -101,7 +101,7 @@ function run(section: HTMLElement, parts: Parts): void {
   const glideMs = (to: number): number =>
     reducedMotion.get() ? 0 : Math.max(450, Math.min(1300, Math.abs(to - scroller.scrollLeft) * 0.9));
 
-  /** Choose role `i`: show it, play one even step, and bring the playhead to it (`rewind`: to its start). */
+  /** Choose role `i`: show it, play a beat at an even loudness, and bring the playhead to it (`rewind`: to its start). */
   function choose(i: number, rewind = false): void {
     const note = line.notes[i];
     if (!note) return;
@@ -167,10 +167,10 @@ function run(section: HTMLElement, parts: Parts): void {
       }
       started[i] = now;
     });
-    // Cranking the roll plays the piece like a music box: one step for each month that passes and one where a
-    // role begins, all at the same weight.
+    // Cranking the roll plays the piece like a music box: a touch for each month that passes and one where a
+    // role begins, all at the same weight; the music keeps going while the roll keeps turning.
     const month = Math.floor(at);
-    if (opened && (struck || month !== lastMonth)) music.next({ velocity: VELOCITY });
+    if (opened && (struck || month !== lastMonth)) music.next({ velocity: VELOCITY, turning: true });
     lastMonth = month;
     if (locked < 0) select.show(best, opened);
     opened = true;

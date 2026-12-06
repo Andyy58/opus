@@ -50,7 +50,7 @@ export function startBar(bar: HTMLElement | null): void {
   if (trigger && panel && list) startProgramme({ trigger, panel, list, announce });
 
   const played: number[] = [];
-  const edge = canvas ? createEdge(bar, canvas) : null;
+  const edge = canvas ? createEdge(bar, canvas, lid) : null;
   const keys = keysEl
     ? createKeys(keysEl, (pitch) => {
         if (!music.soundOn.get()) music.setSound(true);

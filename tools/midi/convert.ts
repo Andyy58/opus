@@ -74,6 +74,24 @@ function read(bytes: Uint8Array): Events {
   return { ppq, tempos, notes, pedals };
 }
 
+/**
+ * Where each beat begins: the indices (into the notes convertMidi returns, in the same order) of the first note of
+ * every beat that has one. A beat is a quarter note on the file's own grid; a note up to a sixty-fourth early (a
+ * grace note, the first note of a rolled chord) belongs to the beat it leads into. For a file played in freely
+ * rather than written out, the "beats" are simply even slices of about that length.
+ */
+export function beatStarts(bytes: Uint8Array): number[] {
+  const { ppq, notes } = read(bytes);
+  const starts: number[] = [];
+  let last = Number.NaN;
+  notes.forEach(([tick], i) => {
+    const beat = Math.floor((tick + ppq / 16) / ppq);
+    if (beat !== last) starts.push(i);
+    last = beat;
+  });
+  return starts;
+}
+
 /** Convert the bytes of a Standard MIDI File into the compact note array. */
 export function convertMidi(bytes: Uint8Array): CompactNotes {
   const { ppq, tempos, notes, pedals } = read(bytes);

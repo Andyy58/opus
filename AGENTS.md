@@ -10,7 +10,7 @@ before you touch it.
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Before adding or moving any code: layers, the music engine, the frame loop, i18n, themes |
 | [docs/design.md](docs/design.md) | Before changing anything a visitor can see, hear or feel |
-| [docs/decisions.md](docs/decisions.md) | To learn why something is the way it is; append to it when something is decided |
+| [docs/decisions.md](docs/decisions.md) | To learn why something is the way it is; add to it when something is decided, and rewrite an entry that is replaced |
 | [docs/plans/](docs/plans/) | Larger pieces of work, with their progress logs |
 | [docs/tech-debt.md](docs/tech-debt.md) | Known shortcuts; add one line when you take one |
 | [reference/prototype/](reference/prototype/) | The single-file prototype this site reproduces. Read-only: it is the behaviour spec, not code to copy |
@@ -49,6 +49,9 @@ skip or delete a check to get past it; if a rule is wrong, say so and propose th
 
 - **Record decisions.** When a conversation with the owner settles a design or engineering question, add a dated
   entry to `docs/decisions.md` in the same change, and update `docs/design.md` or `ARCHITECTURE.md` if a rule changed.
+  Keep the documents true: rewrite or remove what a new decision replaces rather than leaving both.
+- **Look and listen before saying it works.** `pnpm check` cannot see or hear the page. After changing anything a
+  visitor meets, run the built site and try it: at a desktop and a phone width, in both languages.
 - **Offer rules to the harness.** If something the owner says, or a mistake you made, looks like it should be a
   standing rule or an enforced check, raise it with the owner and ask whether to add it. Do not add checks silently.
 - **Match the prototype's behaviour, not its code.** Where the prototype and `docs/design.md` disagree, design.md wins.

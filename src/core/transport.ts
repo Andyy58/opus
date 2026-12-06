@@ -2,9 +2,11 @@
 // (ARCHITECTURE.md § Music, docs/design.md § Music). Pure: time is passed in as `now` (ms on any steady clock) and
 // every command returns what should sound; the audio layer turns that into sound and calls tick() on its timer.
 //
-//   · next   — one step for a touch or a scroll tick, never faster than the written rhythm (85–900 ms between steps),
-//              two touches may wait their turn, the rest are let go; a touch may also decline to wait, so that
-//              a gesture is never answered after it is over;
+//   · next   — one beat of the recording for a touch (a strum, a click, a scroll tick, a month on the roll), in
+//              its written rhythm. A touch while a beat is sounding adds the beat after it, in time, one deep; a
+//              touch may decline to wait, so a gesture is never answered after it is over, and touches from
+//              something being turned count only near the end of the beat. A beat with no notes
+//              is passed over: the next one that sounds follows a beat's length after the last;
 //   · play   — the recording in real time from the position, scheduled a little ahead; stopping rewinds to the first
 //              note not yet heard. `hover` is play while something rests on the staff; `taste` is play for 1–2 s.
 // So the staff picks up where scrolling got to, and scrolling carries on from the note where the staff stopped.
@@ -31,11 +33,17 @@ export interface Output {
 }
 
 export interface NextOptions {
-  /** 0–1, default 0.8. */
+  /** 0–1, default 0.8: how hard the touch was. */
   velocity?: number;
+  /** Played by scrolling the page, not by touching anything (it earns no colour). */
   free?: boolean;
-  /** false: sound now or not at all, never from the queue (a strum, a hover). Default true. */
+  /** false: sound now or not at all — never added after a beat that is still sounding. Default true. */
   wait?: boolean;
+  /**
+   * One of a stream of touches from something being turned (the page scrolled, the roll cranked). It carries the
+   * music on only if it comes near the end of the beat, so the music stops soon after the turning does.
+   */
+  turning?: boolean;
 }
 
 export interface TransportState {
@@ -70,70 +78,112 @@ interface Playback {
   held: boolean;
   tasteEnd: number | null;
   endAt: number | null;
+  /** A beat run stops before this note; null for any other playback. */
+  until: number | null;
+  /** A beat run: when its last beat is over, in the piece's own time (ms from the first note). */
+  endT: number;
+  /** A beat run that has been asked, by another touch, for the beat after its own. */
+  more: boolean;
+  /** A beat run's loudness (the touch's); null plays the notes as recorded. */
+  gain: number | null;
+  /** A beat run started by scrolling. */
+  free: boolean;
 }
 
-/** Shortest and longest wait between two interaction steps, ms. */
-export const MIN_GAP = 85;
-export const MAX_GAP = 900;
-const QUEUE = 2;
-const STEP_VELOCITY = 0.8;
-/** The staff answers at once; the play button takes a breath first. */
-const LEAD = { hover: 40, play: 150 };
+const TOUCH_VELOCITY = 0.8;
+/** A touch answers almost at once, the staff at once; the play button takes a breath first. */
+const LEAD = { beat: 20, hover: 40, play: 150 };
+/** How long the piece's last beat is given to sound before another may start, ms. */
+const BEAT_TAIL = 600;
 const TASTE_MS = 1900;
 /** How fast scheduled notes are silenced on stop: a taste fades gently. */
 const DAMP = { play: 0.16, taste: 0.4 };
-/** A queued step is due when it is this close (ms), so a timer firing a hair early still plays it. */
+/** A beat is over when its end is this close (ms), so a timer firing a hair early still lets the next begin. */
 const EARLY = 4;
+/** The next beat's first note this many beats away or more means empty beats lie between. */
+const EMPTY_BEATS = 1.75;
+/** A turning touch carries the music on only if it comes this close to the end of the beat, ms. */
+const TURN_WINDOW = 300;
 
 export function createTransport(pieces: readonly TransportPiece[], random: () => number = Math.random) {
   if (pieces.length === 0) throw new Error('createTransport: no pieces.');
   const tracks = new Map<string, Track>(pieces.map((p) => [p.id, { score: null, pos: p.start ?? 0, tail: p.tail }]));
   let id = (pieces[0] as TransportPiece).id;
-  let due = -Infinity;
-  const queue: NextOptions[] = [];
   let playback: Playback | null = null;
 
   const track = (): Track => tracks.get(id) as Track;
   const empty = (): Output => ({ notes: [] });
 
-  /** The first step at or after the position. */
-  function stepAt(t: Track, score: Score): number {
-    const steps = score.steps;
+  /** Which beat note `k` is in: the last beat that begins at or before it. */
+  function beatOf(score: Score, k: number): number {
+    const { beats } = score;
     let lo = 0;
-    let hi = steps.length;
+    let hi = beats.length;
     while (lo < hi) {
       const m = (lo + hi) >> 1;
-      if ((steps[m] as Score['steps'][number]).a < t.pos) lo = m + 1;
+      if ((beats[m] as number) <= k) lo = m + 1;
       else hi = m;
     }
-    return lo % steps.length;
+    return Math.max(0, lo - 1);
   }
 
-  function strike(o: NextOptions, at: number, out: Output): void {
-    const t = track();
-    const score = t.score;
-    if (!score || score.steps.length === 0) return;
-    const { steps } = score;
-    const k = stepAt(t, score);
-    const step = steps[k] as Score['steps'][number];
-    const following = steps[k + 1];
-    const vel = (o.velocity ?? STEP_VELOCITY) * (0.93 + random() * 0.14);
-    for (const n of step.n) {
-      out.notes.push({ pitch: n.p, velocity: vel * (0.45 + n.v * 0.9), at, hold: 0, free: o.free ?? false });
-    }
-    t.pos = following ? following.a : 0;
-    const gap = following ? (following.n[0] as Note).t - (step.n[0] as Note).t : MAX_GAP;
-    due = at + Math.max(MIN_GAP, Math.min(MAX_GAP, gap));
+  /**
+   * Give a beat run the beat note `k` is in. It stops before the next beat's first note and is over when that
+   * note is due as written, so beats join in the piece's own time, rubato and all. Only when the next note is far
+   * off — whole beats of silence lie between — is the beat over a beat's length after it began, so that the silence
+   * is passed over.
+   */
+  function span(p: Playback, score: Score, k: number): void {
+    const { beats, notes, beatMs } = score;
+    const i = beatOf(score, k);
+    const until = beats[i + 1] ?? notes.length;
+    const begins = (notes[beats[i] ?? 0] as Note).t;
+    const following = notes[until];
+    const written = following ? following.t : (notes[notes.length - 1] as Note).t + BEAT_TAIL;
+    p.until = until;
+    const silent = written - begins > beatMs * EMPTY_BEATS;
+    // Never before its own last note (a position late in a long beat).
+    p.endT = Math.max(silent ? begins + beatMs : written, (notes[until - 1] as Note).t);
+  }
+
+  /** Carry a beat run on into the beat after its own; empty beats between the two are passed over. */
+  function extend(p: Playback, score: Score): void {
+    const first = score.notes[p.until as number] as Note;
+    p.t0 -= Math.max(0, first.t - p.endT);
+    span(p, score, p.until as number);
+    p.more = false;
   }
 
   function next(now: number, o: NextOptions = {}): Output {
-    if (playback) return empty();
-    const out = empty();
-    if (due - now <= 0 && queue.length === 0) strike(o, now, out);
-    else if (o.wait === false) return out;
-    else if (queue.length < QUEUE) queue.push(o);
-    else if (!o.free) queue[QUEUE - 1] = o;
-    return out;
+    const t = track();
+    const score = t.score;
+    if (!score || score.notes.length === 0) return empty();
+    const p = playback;
+    if (p) {
+      // Touched again while a beat is sounding: the beat after it follows in time. Other playback is left alone.
+      if (p.until === null || o.wait === false || p.until >= score.notes.length) return empty();
+      if (o.turning && now < p.t0 + p.endT - TURN_WINDOW) return empty();
+      if (!o.free) p.free = false;
+      if (p.k >= p.until) extend(p, score);
+      else p.more = true;
+      return empty();
+    }
+    const k = t.pos < score.notes.length ? t.pos : 0;
+    playback = {
+      from: k,
+      k,
+      t0: now + LEAD.beat - (score.notes[k] as Note).t,
+      held: false,
+      tasteEnd: null,
+      endAt: null,
+      until: null,
+      endT: 0,
+      more: false,
+      gain: o.velocity ?? TOUCH_VELOCITY,
+      free: o.free ?? false,
+    };
+    span(playback, score, k);
+    return empty();
   }
 
   function stop(now: number, done = false): Output {
@@ -156,7 +206,6 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
   }
 
   function play(now: number, hover = false): Output {
-    queue.length = 0;
     const out = stop(now);
     const t = track();
     const notes = t.score?.notes;
@@ -169,6 +218,11 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
       held: hover,
       tasteEnd: null,
       endAt: null,
+      until: null,
+      endT: 0,
+      more: false,
+      gain: null,
+      free: false,
     };
     return out;
   }
@@ -176,24 +230,28 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
   function pump(now: number, ahead: number, out: Output): void {
     const p = playback as Playback;
     const t = track();
-    const notes = (t.score as Score).notes;
+    const score = t.score as Score;
+    const { notes } = score;
     const heard = now - p.t0;
-    while (p.k < notes.length && (notes[p.k] as Note).t < heard + ahead) {
-      const n = notes[p.k++] as Note;
-      const at = Math.max(now, p.t0 + n.t + random() * 6);
-      out.notes.push({ pitch: n.p, velocity: n.v * (0.96 + random() * 0.08), at, hold: n.h, free: false });
+    for (;;) {
+      const limit = p.until ?? notes.length;
+      while (p.k < limit && (notes[p.k] as Note).t < heard + ahead) {
+        const n = notes[p.k++] as Note;
+        const at = Math.max(now, p.t0 + n.t + random() * 6);
+        const velocity = p.gain === null ? n.v * (0.96 + random() * 0.08) : p.gain * (0.45 + n.v * 0.9);
+        out.notes.push({ pitch: n.p, velocity, at, hold: n.h, free: p.free });
+      }
+      // A beat run that was asked for another beat carries straight on into it.
+      if (p.until === null || !p.more || p.k < p.until || p.until >= notes.length) break;
+      extend(p, score);
     }
     t.pos = p.k < notes.length ? p.k : 0;
-    if (p.k >= notes.length) p.endAt = now + t.tail;
+    if (p.until === null && p.k >= notes.length) p.endAt = now + t.tail;
   }
 
-  /** Advance time: play due queued steps, schedule playback up to `ahead` ms ahead, end tastes and finished pieces. */
+  /** Advance time: schedule playback up to `ahead` ms ahead, and end beats, tastes and finished pieces. */
   function tick(now: number, ahead: number): Output {
-    if (!playback) {
-      const out = empty();
-      while (queue.length > 0 && due - now <= EARLY) strike(queue.shift() as NextOptions, Math.max(now, due), out);
-      return out;
-    }
+    if (!playback) return empty();
     const p = playback;
     if (p.tasteEnd !== null && now >= p.tasteEnd) return stop(now);
     if (p.endAt !== null) {
@@ -206,6 +264,8 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
     }
     const out = empty();
     pump(now, ahead, out);
+    // A beat run with all its notes handed out is over when its beat is.
+    if (p.until !== null && p.k >= p.until && now >= p.t0 + p.endT - EARLY) playback = null;
     return out;
   }
 
@@ -217,6 +277,11 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
     /** Rest on the staff (true) or leave it (false). */
     hover(now: number, on: boolean): Output {
       if (!on) return playback?.held ? stop(now) : empty();
+      if (playback && playback.until !== null) {
+        // Resting after a strum: the beat it started simply plays on.
+        Object.assign(playback, { until: null, more: false, gain: null, free: false, held: true });
+        return empty();
+      }
       if (playback && playback.tasteEnd === null) return empty();
       return play(now, true);
     },
@@ -231,7 +296,6 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
     use(now: number, pieceId: string): Output {
       if (pieceId === id || !tracks.has(pieceId)) return empty();
       const out = stop(now);
-      queue.length = 0;
       id = pieceId;
       return out;
     },
@@ -241,8 +305,6 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
       if (t) t.score = score;
     },
     loaded: (pieceId: string): boolean => tracks.get(pieceId)?.score != null,
-    /** The earliest time tick() has work to do without a playback running (a queued step), or null. */
-    wake: (): number | null => (!playback && queue.length > 0 ? due : null),
     get active(): boolean {
       return playback !== null;
     },
@@ -252,7 +314,7 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
       const last = notes[notes.length - 1];
       return {
         id,
-        playing: playback !== null && playback.tasteEnd === null,
+        playing: playback !== null && playback.tasteEnd === null && playback.until === null,
         held: playback?.held ?? false,
         time: notes.length ? (notes[Math.min(t.pos, notes.length - 1)] as Note).t : 0,
         duration: last ? last.t : 0,

@@ -1,6 +1,6 @@
 // The real section links stay the staff's accessible navigation. While the staff is drawn, each link is laid exactly
 // over its drawn label, its own text transparent so the canvas shows through: keyboard users reach the four links in
-// order, focus lights the notehead and the link's focus ring, and Enter goes there and plays a step. Pointers go to
+// order, focus lights the notehead and the link's focus ring, and Enter goes there and plays a beat. Pointers go to
 // the canvas underneath, which handles hover and clicks itself.
 import type { StaffLayout } from '@/core/staff';
 

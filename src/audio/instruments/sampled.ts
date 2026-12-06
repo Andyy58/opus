@@ -10,7 +10,7 @@ const MAX_VOICES = 48;
 const FIRST_NOTES = [33, 40, 45, 50, 55, 60, 64, 69, 74, 79, 85, 91, 97];
 /** The mp and mf layers cover what the page plays; the rest arrive with the full set. */
 const FIRST_VELOCITIES: [number, number] = [68, 100];
-/** A struck step has no written length; let the sample ring this long before releasing it. */
+/** A struck key (duration 0) has no written length; let the sample ring this long before releasing it. */
 const RING_SECONDS = 2.5;
 /** How long a replaced instance keeps running so its ringing notes can finish. */
 const RETIRE_MS = 8000;

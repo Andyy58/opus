@@ -5,13 +5,14 @@
 // the element marked data-pitch="<midi note>" (a key of the bottom bar), when there is one. Notes played by
 // scrolling ("free") have already paid for their colour, and raise petals less often.
 //
-// Scrolling turns the music box: one step of the piece for about every 110 px, in either direction. The scroll
+// Scrolling turns the music box: a touch for about every 110 px, in either direction, so the piece plays, beat
+// after beat, for as long as the page keeps moving. The scroll
 // and pointer listeners only record; the reading and playing happen in the frame.
 import { music } from '@/audio';
 import { onFrame } from '@/platform/frame';
 import { addNote, addRipple, boost, spawn } from '@/stage';
 
-/** Scrolled distance per step of the piece. */
+/** Scrolled distance per touch. */
 const PX_PER_STEP = 110;
 /** A page shorter than this (beyond the viewport) does not play when scrolled. */
 const MIN_SPAN = 200;
@@ -77,7 +78,7 @@ function scrollFrame(): void {
   run += d;
   if (run >= PX_PER_STEP) {
     run %= PX_PER_STEP;
-    music.next({ velocity: 0.5, free: true });
+    music.next({ velocity: 0.5, free: true, turning: true });
   }
 }
 

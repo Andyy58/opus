@@ -1,7 +1,8 @@
 // The bar's top edge is a string (docs/design.md § Bottom bar): every sounding note plucks it above its own key, and
 // each time it is drawn the keys and the bar's ground are cut to its shape — a clip-path polygon in --edge, with
 // 12 px of key reaching above the bar to fill a rise — so the line is the keys' real edge and never lies across a
-// key. The same cut follows the string down when the lid closes (lid.ts sets `lid`).
+// key. The same cut follows the string down when the lid closes (lid.ts sets `lid`). The lid's tab stands on the
+// string and is cut to it from the other side (--tab-edge), so the line is the tab's foot as well.
 //
 // The string is stepped and drawn by the stage (addString) only while it moves; the polygon is rebuilt only in its
 // `after` hook, i.e. on frames where it was drawn, from the string's own numbers — no layout is read per frame.
@@ -25,15 +26,44 @@ export interface Edge {
   pluck(x: number, velocity: number): void;
   /** A deliberate pluck (the lid landing): position, amplitude and width as for Str.pluck. */
   thump(x: number, amp: number, width: number): void;
-  /** How far the lid has come down over the bar, px: the cut moves down with it. */
-  setLid(px: number): void;
+  /** How far the lid has come down over the bar, px, and how far its tab has ridden down with it. */
+  setLid(px: number, tab?: number): void;
   /** The bar is flat (lid closed): no cut at all. */
   setFlat(flat: boolean): void;
 }
 
-export function createEdge(bar: HTMLElement, canvas: HTMLCanvasElement): Edge {
+export function createEdge(bar: HTMLElement, canvas: HTMLCanvasElement, tab: HTMLElement | null = null): Edge {
   const str = new Str(170, 0.988);
   let lid = 0;
+  let tabDown = 0;
+  // Where the tab stands on the bar, kept by a ResizeObserver so nothing reads layout while the string moves:
+  // the bar's width, the tab's left edge and width, and how far below the tab's top the string rests.
+  const at = { bar: 0, left: 0, width: 0, rest: 0 };
+  if (tab) {
+    const measure = (): void => {
+      Object.assign(at, { bar: bar.clientWidth, left: tab.offsetLeft, width: tab.offsetWidth, rest: -tab.offsetTop });
+    };
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(bar);
+    sizes.observe(tab);
+  }
+
+  /** Cut the tab's foot to the string under it. Once the lid has carried the string past the tab, its own foot. */
+  const cutTab = (): void => {
+    if (!tab) return;
+    if (lid - tabDown > 0.5 || at.width === 0) return void tab.style.removeProperty('--tab-edge');
+    const { y, n } = str;
+    const step = at.bar / (n - 1);
+    const from = Math.max(0, Math.floor(at.left / step) - 1);
+    const to = Math.min(n - 2, Math.ceil((at.left + at.width) / step));
+    // The top corners, then back along the string from right to left, through the points the line is drawn through.
+    let p = '0 0,100% 0';
+    for (let i = to; i >= from; i--) {
+      p += `,${((i + 0.5) * step - at.left).toFixed(1)}px ${(at.rest + (y[i]! + y[i + 1]!) / 2).toFixed(1)}px`;
+    }
+    tab.style.setProperty('--tab-edge', `polygon(${p})`);
+  };
+
   let flat = false;
   let cut = false;
   let lastPluck = -Infinity;
@@ -42,6 +72,7 @@ export function createEdge(bar: HTMLElement, canvas: HTMLCanvasElement): Edge {
     if (!cut) return;
     cut = false;
     bar.style.removeProperty('--edge');
+    tab?.style.removeProperty('--tab-edge');
   };
 
   const after = (): void => {
@@ -73,6 +104,7 @@ export function createEdge(bar: HTMLElement, canvas: HTMLCanvasElement): Edge {
     }
     p += `,100% ${(top + y[n - 1]!).toFixed(1)}px,100% 100%,0 100%`;
     bar.style.setProperty('--edge', `polygon(${p})`);
+    cutTab();
     cut = true;
   };
 
@@ -99,8 +131,9 @@ export function createEdge(bar: HTMLElement, canvas: HTMLCanvasElement): Edge {
     thump(x, amp, width) {
       if (!reducedMotion.get()) handle.pluck(x, amp, width);
     },
-    setLid(px) {
+    setLid(px, tab = 0) {
       lid = px;
+      tabDown = tab;
       handle.wake();
     },
     setFlat(f) {

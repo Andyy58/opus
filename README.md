@@ -24,7 +24,7 @@ that an agent arriving with no context can find the rules, follow them, and be s
 a light harness, after OpenAI's [harness engineering](https://openai.com/index/harness-engineering/) write-up — has
 three parts:
 
-- **A map, not a manual.** [AGENTS.md](AGENTS.md) is about sixty lines: the commands, eight hard rules, and pointers
+- **A map, not a manual.** [AGENTS.md](AGENTS.md) is about sixty lines: the commands, nine hard rules, and pointers
   to where the detail lives. [ARCHITECTURE.md](ARCHITECTURE.md) explains how the code is layered and why;
   [docs/design.md](docs/design.md) holds what the site should look, sound and feel like.
 - **The repository is the record.** Decisions are written down as they are made
@@ -42,7 +42,8 @@ Humans are welcome to work the same way: read AGENTS.md, run `pnpm check`.
 ## Adding a piece of music
 
 Drop two files into `src/content/pieces/`: `<id>.mid` and `<id>.ts` (titles in both languages, composer, tempo
-marking, key signature). Nothing else is needed; see ARCHITECTURE.md § Music.
+marking, key signature). Nothing else is needed; see ARCHITECTURE.md § Music. A touch plays one beat of the piece,
+and beats are read from the MIDI's own quarter-note grid, so a file written out against a grid plays best.
 
 ## Deploying
 

@@ -4,7 +4,7 @@
 import type { Instrument } from '../instrument.ts';
 
 const HARMONICS = [0, 1, 0.5, 0.3, 0.17, 0.11, 0.07, 0.045, 0.03, 0.02, 0.012];
-/** The prototype's nominal note length, which sets how long the string rings: struck steps vs. played notes. */
+/** The prototype's nominal note length, which sets how long the string rings: struck keys vs. played notes. */
 const RING = { struck: 1.7, held: 1.6 };
 
 interface Voice {

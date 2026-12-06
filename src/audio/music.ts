@@ -83,8 +83,6 @@ function apply(out: Output): void {
     done?.(out.done);
   }
   scheduler.run(transport.active);
-  const wake = transport.wake();
-  scheduler.wake(wake === null ? null : wake - t);
   state.set(transport.state());
 }
 
@@ -94,7 +92,7 @@ function load(id: string): Promise<void> {
     const piece = pieceById(id);
     if (!piece) return Promise.resolve();
     p = piece.notes().then((m) => {
-      transport.load(id, toScore(m.default, piece.stretch ?? 1));
+      transport.load(id, toScore(m.default, piece.stretch ?? 1, m.beats));
       state.set(transport.state());
     });
     loads.set(id, p);
@@ -114,10 +112,13 @@ function command(run: (now: number) => Output, after?: () => void): void {
   else void load(id).then(go, (error: unknown) => console.error(error));
 }
 
-/** Start a playback command: settle the previous playback, take the new completion callback, schedule at once. */
-function start(run: (now: number) => Output, done: ((ended: boolean) => void) | null): void {
+/**
+ * Start a playback command and schedule at once. `done` is given only by a play-through, whose completion callback
+ * it replaces; a hover, a taste or a touch leaves the callback of a play-through it did not interrupt.
+ */
+function start(run: (now: number) => Output, done?: ((ended: boolean) => void) | null): void {
   command(run, () => {
-    onDone = done;
+    if (done !== undefined) onDone = done;
     apply(transport.tick(now(), ahead()));
   });
 }
@@ -156,9 +157,12 @@ export const music = {
   piano: piano as Pick<Signal<Piano>, 'get' | 'subscribe'>,
   /** Turn sound on or off. Call from a user gesture: turning it on creates or resumes the audio context there. */
   setSound,
-  /** Play the next step of the current piece, paced to its written rhythm (touches, clicks, scrolling). */
+  /**
+   * Play the next beat of the current piece in its written rhythm: what every touch does (a strum, a click, a
+   * scroll tick). Touched again while it sounds, the beat after follows in time.
+   */
   next(options: NextOptions = {}): void {
-    command((t) => transport.next(t, options));
+    start((t) => transport.next(t, options));
   },
   /** Play through from the shared position. `done(true)` when the piece ends, `done(false)` if stopped. */
   play(done?: (ended: boolean) => void): void {
@@ -171,11 +175,11 @@ export const music = {
   /** Something rests on the staff (true) or has left it (false): play while it stays. */
   hover(on: boolean): void {
     if (!on) return command((t) => transport.hover(t, false));
-    start((t) => transport.hover(t, true), null);
+    start((t) => transport.hover(t, true));
   },
   /** A second or two of the piece at its own tempo, from the shared position. */
   taste(ms?: number): void {
-    start((t) => transport.taste(t, ms), null);
+    start((t) => transport.taste(t, ms));
   },
   /**
    * Sound one key by itself, outside the piece (a key of the bottom bar's keyboard pressed). Struck and left to

@@ -1,6 +1,6 @@
-// Pieces and their notes (ARCHITECTURE.md § Music). A piece's MIDI arrives as a compact flat array (made at build
-// time by tools/midi); here it is decoded into notes and grouped into steps — the notes that sound together, which
-// is what one touch plays. Pure: no DOM, no audio.
+// Pieces and their notes (ARCHITECTURE.md § Music). A piece's MIDI arrives as a compact flat array and a list of
+// where its beats begin (both made at build time by tools/midi); here they become a score: the notes, and the beats
+// — what one touch plays. Pure: no DOM, no audio.
 
 /** A piece's text in both languages. The one place localized text lives outside the dictionaries. */
 export interface Localized {
@@ -31,7 +31,7 @@ export interface PieceMeta {
   /** Pause after the last note before the piece comes round again, in ms. */
   tail: number;
   /** The converted MIDI, loaded lazily as its own chunk: `() => import('./<id>.mid')`. */
-  notes: () => Promise<{ default: readonly number[] }>;
+  notes: () => Promise<{ default: readonly number[]; beats?: readonly number[] }>;
 }
 
 export interface Piece extends PieceMeta {
@@ -56,19 +56,18 @@ export interface Note {
   v: number;
 }
 
-/** A step: the notes that sound together. `a` is the index of its first note. */
-export interface Step {
-  a: number;
-  n: readonly Note[];
-}
-
 export interface Score {
   notes: readonly Note[];
-  steps: readonly Step[];
+  /** The index of the first note of each beat, ascending from 0. One touch plays from one to the next. */
+  beats: readonly number[];
+  /** A beat's usual length, ms: the median time from one beat's first note to the next's. */
+  beatMs: number;
 }
 
-/** Notes closer together than this (scaled by the stretch) are one step: a chord, or a rolled chord. */
+/** Notes closer together than this (scaled by the stretch) sound together: a chord, or a rolled chord. */
 const CHORD_MS = 45;
+/** A beat's length when a piece is too short to say. */
+const DEFAULT_BEAT_MS = 500;
 
 /** Decode the compact array, slowing it by `stretch`. */
 export function decode(flat: readonly number[], stretch = 1): Note[] {
@@ -86,32 +85,24 @@ export function decode(flat: readonly number[], stretch = 1): Note[] {
   return notes;
 }
 
-/**
- * Group notes into steps. A trill would take a dozen touches to get through, so its alternations are passed over:
- * a single note that repeats the one two steps back, while the step before it repeats the one three back, is skipped.
- */
-export function group(notes: readonly Note[], stretch = 1): Step[] {
-  const groups: Step[] = [];
+/** Without beats from the converter, every chord is its own beat. */
+function chords(notes: readonly Note[], stretch: number): number[] {
+  const starts: number[] = [];
   for (let q = 0; q < notes.length;) {
+    starts.push(q);
     let e = q + 1;
     while (e < notes.length && (notes[e] as Note).t - (notes[q] as Note).t < CHORD_MS * stretch) e++;
-    groups.push({ a: q, n: notes.slice(q, e) });
     q = e;
   }
-  // The pitch of a one-note step; a value no pitch can equal for a chord.
-  const single = (y: number): number => {
-    const n = (groups[y] as Step).n;
-    return n.length === 1 ? (n[0] as Note).p : -1 - y;
-  };
-  return groups.filter((_, x) => {
-    if (x < 3) return true;
-    const trill =
-      single(x) >= 0 && single(x) === single(x - 2) && single(x - 1) >= 0 && single(x - 1) === single(x - 3);
-    return !trill;
-  });
+  return starts;
 }
 
-export function toScore(flat: readonly number[], stretch = 1): Score {
+export function toScore(flat: readonly number[], stretch = 1, beats?: readonly number[]): Score {
   const notes = decode(flat, stretch);
-  return { notes, steps: group(notes, stretch) };
+  const starts = beats && beats.length > 0 ? beats : chords(notes, stretch);
+  const gaps = starts
+    .slice(1)
+    .map((k, i) => (notes[k] as Note).t - (notes[starts[i] as number] as Note).t)
+    .sort((x, y) => x - y);
+  return { notes, beats: starts, beatMs: gaps[(gaps.length - 1) >> 1] ?? DEFAULT_BEAT_MS };
 }

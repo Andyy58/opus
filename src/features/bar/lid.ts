@@ -65,8 +65,8 @@ export function startLid(bar: HTMLElement, button: HTMLButtonElement, edge: Edge
   // move with the lid instead of jumping when it lands.
   let room = '';
   const put = (y: number, drop: number): void => {
-    edge.setLid(y);
     const tab = Math.min(y, drop);
+    edge.setLid(y, tab);
     bar.style.setProperty('--lid', `${y.toFixed(1)}px`);
     bar.style.setProperty('--tab', `${tab.toFixed(1)}px`);
     const kb = `${(FLAT + drop - tab).toFixed(1)}px`;

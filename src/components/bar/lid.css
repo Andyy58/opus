@@ -1,11 +1,14 @@
 /* The bottom bar's lid tab, the closed (flat) bar, and the phone layout (components/bar/Bar.astro). */
 
-/* The lid: a tab on the bar's top edge. */
+/* The lid: a tab standing on the bar's top edge, 23px tall. Like the keys it reaches 12px past the string and is
+   cut to the string's shape (--tab-edge, set by features/bar/edge.ts while the string moves), so the line is its
+   foot and never lies across it. */
 .kb .lid {
   position: absolute;
   right: 16px;
   top: -23px;
-  height: 26px;
+  height: 35px;
+  clip-path: var(--tab-edge, inset(0 0 12px 0));
   display: flex;
   align-items: flex-start;
   gap: 7px;
@@ -19,14 +22,11 @@
   line-height: 1.2;
   z-index: 2;
   translate: 0 var(--tab, 0px);
-  transition:
-    color 0.35s,
-    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: color 0.35s;
 }
 
 .kb .lid:hover {
   color: var(--ink);
-  transform: translateY(-2px);
 }
 
 .kb .lid i {

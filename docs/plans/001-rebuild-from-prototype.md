@@ -51,8 +51,10 @@ Later, each its own plan: dark theme; careful Chinese copy (the owner's).
   pieces, the sampled piano and its samples load after the first gesture. Left for the owner: listen, look, and say
   when `reference/` can go.
 
-- 2026-12-05 — The owner's first walk-through: eight things changed (strumming, the roll, works hover, the lid,
-  the header, the duet, the Coda's heading, a frame of lag); listed in docs/decisions.md.
+- 2026-12-05 — The owner's first walk-through. The music model changed: a touch now plays a beat, not a step
+  (beats are read from the MIDI at build time). Also the roll, works hover, the lid and its tab, the header, the
+  duet, the Coda's heading and a frame of lag. The harness documents were revised to match and decisions.md was
+  consolidated. All in docs/decisions.md.
 
 ## Decisions made along the way
 

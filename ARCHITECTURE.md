@@ -14,14 +14,16 @@ Code lives in `src/`, in layers. A layer may import only from the layers listed 
 | `platform/` | The browser, wrapped once: frame loop, theme tokens, i18n runtime, preferences, telemetry | `core`, `content` |
 | `audio/` | The only owner of `AudioContext`: engine, instruments, the `music` facade | `core`, `content`, `platform` |
 | `stage/` | Canvas layers: wash, petals, ripples, strings | `core`, `platform` |
-| `features/` | One folder per thing on the page (header, staff, roll, works, notes, coda, keyboard, meter) | all of the above |
+| `features/` | One folder per behaviour on the page (header, reveal, sound, play, staff, roll, works, coda, meter, bar, telemetry) | all of the above |
 | `components/`, `layouts/`, `pages/` | Astro markup; loads features as client scripts | all of the above |
 
 Two further rules:
 
 - **Features do not import each other.** They share state through signals (below). A feature can be deleted without
   touching another.
-- **Other layers see `audio/` only through `@/audio`** (its `index.ts`), never its internals.
+- **Other layers see `audio/` only through `@/audio`** (its `index.ts`), never its internals. `stage/` is used the
+  same way, through `@/stage`; the one exception is `components/stage/Stage.astro`, which reads the wash's table
+  from `@/stage/wash` at build time.
 
 `tools/` holds build-time code (the MIDI converter and its Vite plugin). `scripts/` holds the repo checks.
 `reference/` is the frozen prototype. None of them is imported by `src/`.
@@ -36,28 +38,34 @@ signals — language, theme, colour (`bloom`), sound on/off, transport state. Fe
 All sound comes from one engine, so every source behaves the same.
 
 ```
-content/pieces/<id>.mid + <id>.ts ──(tools/midi, build time)──▶ compact note data
-core/score.ts      decode notes, group them into steps (chords)
+content/pieces/<id>.mid + <id>.ts ──(tools/midi, build time)──▶ compact notes + where each beat begins
+core/score.ts      decode the notes; a score is its notes, its beats and a beat's usual length
 core/transport.ts  one shared position per piece; decides what sounds next and when   ← pure, tested
 audio/engine.ts    the AudioContext, master chain, reverb, unlock on first gesture
 audio/instrument.ts  interface Instrument { load(); noteOn(pitch, velocity, when, duration); allOff(when?, fade?) }
 audio/instruments/   synth.ts (instant, no download) · sampled.ts (lazy, real piano samples)
+audio/scheduler.ts   the look-ahead timer
 audio/music.ts     the facade every feature uses
 ```
 
-- **One position.** Real-time playback, a touch, a scroll tick and the sound-on "taste" all advance the same position
-  in the current piece. Rules for pacing (never faster than written, and the rest) are in docs/design.md § Music and
-  are implemented once, in `core/transport.ts`.
-- **`music`** exposes `next()`, `play()`, `stop()`, `hover()`, `taste()`, `use(pieceId)`, `strike(pitch)` (one key
-  by itself, outside the piece), a state signal, and `onNote()` for anything that draws notes. Features call nothing
-  else to make sound.
+- **One position.** A touch, real-time playback and the sound-on "taste" all move the same position in the current
+  piece. The rules for what a touch plays are docs/design.md § Music; they are implemented once, in
+  `core/transport.ts`, and nowhere else.
+- **Two ways of playing.** `next()` plays one beat in its written rhythm; called again while that beat sounds, the
+  following beat joins it at its written time, one beat deep (`wait: false` declines; `turning: true` is for
+  streams of touches from scrolling or cranking, which count only near the end of the beat). `play()`, `hover()`
+  and `taste()` play in real time until stopped, and a stop rewinds to the first note not yet heard.
+- **`music`** exposes those, `stop()`, `use(pieceId)`, `strike(pitch)` (one key by itself, outside the piece),
+  `warm()` (fetch the current piece's notes), the signals `soundOn`, `state` and `piano`, and `onNote()` for
+  anything that draws notes. Features call nothing else to make sound.
 - **Instruments are swappable.** The engine talks to the `Instrument` interface only. The synth plays immediately;
-  the sampled piano loads after the first gesture and replaces it when ready. A different sound library is a new file
-  in `audio/instruments/` and one line in the engine.
+  the sampled piano loads when sound is first turned on and replaces it when ready. A different sound library is a
+  new file in `audio/instruments/` and one line in `music.ts`.
 - **Adding a piece** is dropping `<id>.mid` and `<id>.ts` (titles in both languages, composer, tempo marking, key
   signature, optional start offset and tempo stretch) into `src/content/pieces/`. The registry finds it; the Vite
-  plugin converts the MIDI at build time (sustain pedal folded into note lengths, leading silence trimmed); each
-  piece is its own lazily loaded chunk. The browser never parses MIDI.
+  plugin converts the MIDI at build time (sustain pedal folded into note lengths, leading silence trimmed, a beat
+  marked at each quarter note of the file's own grid); each piece is its own lazily loaded chunk. The browser
+  never parses MIDI.
 - **Scheduling** uses the audio clock with a short look-ahead. The look-ahead timer in `audio/scheduler.ts` is the one
   permitted interval in the codebase.
 
@@ -66,7 +74,8 @@ audio/music.ts     the facade every feature uses
 `platform/frame.ts` owns the only `requestAnimationFrame`. Layers and features register a callback and, optionally,
 the element they draw into. The loop skips callbacks whose element is off screen, stops entirely when the tab is hidden
 or nothing is awake, and hands each callback a clamped `dt`. Scroll and pointer handlers only record input; work happens
-in the frame.
+in the frame. A layer unregisters when it has nothing to draw and registers again when it wakes; the loop remembers
+whether its element was on screen, so it draws in the frame it woke in.
 
 ## Languages
 
@@ -93,7 +102,9 @@ Do these always; do not go further without a measurement.
 
 - One frame loop; no work for off-screen or idle layers; nothing animates while the tab is hidden.
 - Canvas backing stores capped at device-pixel-ratio 2; resize through `ResizeObserver`, not per frame.
-- Animate `transform` and `opacity`; never animate layout properties. Read layout once per frame, then write.
+- Animate `transform` and `opacity`; never animate layout properties. Read layout once per frame, then write. A
+  fixed-position thing that must move with another (the meter with the lid) may follow a custom property, as long
+  as nothing in the page's flow is sized by it.
 - Scroll and pointer listeners are passive and do no work themselves.
 - Audio is scheduled on the audio clock; voices are capped; finished nodes are released.
 - Fonts are self-hosted and subset; Chinese uses system faces. A piece's notes load at the
@@ -103,9 +114,14 @@ Do these always; do not go further without a measurement.
 ## Testing
 
 Vitest, Node environment, no DOM. Tests cover behaviour that would be costly to get wrong and is pure enough to test
-cheaply: the transport's pacing and shared position, MIDI conversion, colour accounting, dictionary-driven formatting.
+cheaply: the transport's beats and shared position, MIDI conversion, colour accounting, dictionary-driven formatting.
 One test per behaviour. No tests of markup, styling, or call sequences; no browser or end-to-end tests. Visual and
 audible behaviour is checked by running the site.
+
+Vitest keeps transformed modules on disk (`node_modules/.vitest-cache`), keyed by each file's own content. A
+plugin whose output depends on more than that must opt out, as the MIDI plugin does; otherwise a change to the
+plugin is tested against stale output. If a test result makes no sense after changing build-time code, delete that
+folder.
 
 ## Telemetry
 
