@@ -186,6 +186,10 @@ export const music = {
     if (engine && instrument) instrument.noteOn(pitch, velocity, engine.context.currentTime, 0);
     notify(pitch, velocity, false, 0);
   },
+  /** Fetch the current piece's notes ahead of the first touch, so that touch is answered without a wait. */
+  warm(): void {
+    void load(transport.state().id);
+  },
   /** Make another piece current; each piece keeps its own position. */
   use(id: string): void {
     command((t) => transport.use(t, id));

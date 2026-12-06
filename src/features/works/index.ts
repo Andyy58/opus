@@ -1,5 +1,6 @@
 // The works catalogue (docs/design.md § Sections, "Works"): each row's head button opens and closes its description
-// (one row is open at a time, the first to begin with), the rule under each row is a string that hovering across or opening plucks, opening or
+// (one row is open at a time, the first to begin with), a mouse crossing a row plays a soft step, and resting on the
+// catalogue plays the piece in real time until the cursor leaves, as resting on the staff does, the rule under each row is a string that hovering across or opening plucks, opening or
 // clicking a row plays the next step of the piece at an even loudness, and hovering or focusing a row makes its
 // incipit sing. The markup and styles are components/sections/Works.astro.
 import { music } from '@/audio';
@@ -16,6 +17,8 @@ const PLUCK_WIDTH = 7;
 /** Clicks play an even, moderate step (docs/design.md § Music); a mouse crossing a row, a slightly softer one. */
 const VELOCITY = 0.6;
 const HOVER_VELOCITY = 0.55;
+/** A cursor that stays on the catalogue this long is resting there, and the piece plays, ms. */
+const REST_MS = 260;
 
 /** The live highlight, as `--hi` mixes it in CSS: ink in monochrome, moving to the rose as the page blooms. */
 function highlight(): string {
@@ -63,7 +66,8 @@ function wire(row: Row, rows: readonly Row[]): void {
   el.addEventListener('pointerenter', (e) => {
     pluck(row, e.clientX);
     if (e.pointerType === 'touch') return;
-    music.next({ velocity: HOVER_VELOCITY });
+    // Answered now or not at all: crossing several rows quickly must not leave notes sounding afterwards.
+    music.next({ velocity: HOVER_VELOCITY, wait: false });
     row.hovered = true;
     sing(el);
   });
@@ -102,6 +106,21 @@ export function initWorks(root: ParentNode = document): void {
     wire(row, rows);
     rows.push(row);
   }
+
+  // Resting on the catalogue plays the piece, as resting on the staff does; leaving it stops. Moving from row to
+  // row keeps it going.
+  let rest = 0;
+  let resting = false;
+  list.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch' || resting) return;
+    resting = true;
+    rest = window.setTimeout(() => music.hover(true), REST_MS);
+  });
+  list.addEventListener('pointerleave', () => {
+    resting = false;
+    clearTimeout(rest);
+    if (music.state.get().held) music.hover(false);
+  });
 
   // An open row's rule takes the page's colour as it arrives.
   bloom.subscribe(() => {

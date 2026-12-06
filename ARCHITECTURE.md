@@ -96,8 +96,8 @@ Do these always; do not go further without a measurement.
 - Animate `transform` and `opacity`; never animate layout properties. Read layout once per frame, then write.
 - Scroll and pointer listeners are passive and do no work themselves.
 - Audio is scheduled on the audio clock; voices are capped; finished nodes are released.
-- Fonts are self-hosted and subset; Chinese uses system faces. Pieces and piano samples load after the first
-  gesture, not with the page.
+- Fonts are self-hosted and subset; Chinese uses system faces. A piece's notes load at the
+  visitor's first movement and the piano samples when sound is turned on, not with the page.
 - Reduced-motion and save-data preferences are honoured.
 
 ## Testing

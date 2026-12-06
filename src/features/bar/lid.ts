@@ -1,7 +1,8 @@
 // The lid (docs/design.md § Bottom bar). Closing it brings the string down over the bar: whatever it passes is cut
 // away, keys and all, until it reaches the bottom; then the bar becomes one line of small text and the string lifts
 // to sit beside it. Opening runs the other way: the string drops, then rises and uncovers the keys. The choice is
-// remembered, and the bar's height is published on <html> as --kb so the page and the meter can make room.
+// remembered. The room the page leaves for the bar is published on <html> as --kb and moves with the lid's tab,
+// so the meter and the end of the page glide with it; the hero is sized by the open height and never reflows.
 import { onFrame } from '@/platform/frame';
 import { getPref, setPref } from '@/platform/prefs';
 import { t } from '@/platform/i18n';
@@ -59,10 +60,17 @@ export function startLid(bar: HTMLElement, button: HTMLButtonElement, edge: Edge
     }
     if (glyph) glyph.textContent = shut ? '⌃' : '⌄';
   };
+  // The string at `y` below the open bar's top edge. The tab rides it down as far as the closed bar's edge
+  // (`drop`), and the room the page leaves for the bar (--kb) follows the tab, so the meter and the page's end
+  // move with the lid instead of jumping when it lands.
+  let room = '';
   const put = (y: number, drop: number): void => {
     edge.setLid(y);
+    const tab = Math.min(y, drop);
     bar.style.setProperty('--lid', `${y.toFixed(1)}px`);
-    bar.style.setProperty('--tab', `${Math.min(y, drop).toFixed(1)}px`);
+    bar.style.setProperty('--tab', `${tab.toFixed(1)}px`);
+    const kb = `${(FLAT + drop - tab).toFixed(1)}px`;
+    if (kb !== room) root.style.setProperty('--kb', (room = kb));
   };
   const lift = (y: number): void => bar.style.setProperty('--lid', `${y.toFixed(1)}px`);
   const flatten = (): void => {
@@ -76,6 +84,9 @@ export function startLid(bar: HTMLElement, button: HTMLButtonElement, edge: Edge
     bar.classList.remove('busy', 'leaving');
     bar.style.removeProperty('--lid');
     bar.style.removeProperty('--tab');
+    // Open again: back to the stylesheet's own height, which follows the screen's width.
+    if (!shut) root.style.removeProperty('--kb');
+    room = '';
     edge.setLid(0);
   };
 
@@ -98,7 +109,6 @@ export function startLid(bar: HTMLElement, button: HTMLButtonElement, edge: Edge
     glide(0, FLAT / 2, MS.drop, lift, () => {
       // The string drops to the bottom as the text goes, then rises and uncovers the keys.
       bar.classList.remove('flat', 'leaving');
-      root.style.removeProperty('--kb');
       edge.setFlat(false);
       const h = bar.offsetHeight;
       put(h, h - FLAT);

@@ -1,18 +1,26 @@
-// The pixel-art duet behind the Coda fades in only at the very end of the page (docs/design.md § Sections): a
-// sentinel at the foot of the Coda is watched, and the duet shows while it is within END_PX of the screen's bottom.
-// Markup: [data-duet] (gets .on) and [data-coda-end] (the sentinel).
+// The pixel-art duet behind the Coda (docs/design.md § Sections): it fades in only when the page is scrolled right
+// to its end and is in full colour, and goes again when either stops being true. "The end" is the spacer under the
+// Coda that makes room for the bottom bar ([data-page-end], components/Page.astro) being wholly on screen.
+// Markup: [data-duet] gets .on; the fade and its delay are the Coda's styles.
+import { bloom } from '@/stage';
 
-/** How close to the end counts as the end (the prototype's 150 px). */
-const END_PX = 150;
+/** How much of the end spacer must be on screen: all of it, less a little for fractional scroll positions. */
+const AT_END = 0.9;
 
 export function initDuet(): void {
   const duet = document.querySelector<HTMLElement>('[data-duet]');
-  const end = document.querySelector<HTMLElement>('[data-coda-end]');
+  const end = document.querySelector<HTMLElement>('[data-page-end]');
   if (!duet || !end) return;
+  let atEnd = false;
+  const show = (): void => {
+    duet.classList.toggle('on', atEnd && bloom.get() >= 1);
+  };
   new IntersectionObserver(
     ([entry]) => {
-      if (entry) duet.classList.toggle('on', entry.isIntersecting);
+      atEnd = (entry?.intersectionRatio ?? 0) >= AT_END;
+      show();
     },
-    { rootMargin: `0px 0px ${END_PX}px 0px` },
+    { threshold: AT_END },
   ).observe(end);
+  bloom.subscribe(show);
 }

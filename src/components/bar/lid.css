@@ -38,6 +38,10 @@
 }
 
 /* Lid closed (flat): the bar is one line of small text — state · piece · composer · time — and the string beside it. */
+.kb.flat {
+  height: 38px; /* FLAT in features/bar/lid.ts */
+}
+
 .kb.flat::before {
   inset: 0;
   clip-path: none;
@@ -152,7 +156,7 @@
 
 @media (width < 640px) {
   :root {
-    --kb: 58px;
+    --kb-open: 58px;
   }
 
   .kb .ctl {

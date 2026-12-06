@@ -3,7 +3,8 @@
 // every command returns what should sound; the audio layer turns that into sound and calls tick() on its timer.
 //
 //   · next   — one step for a touch or a scroll tick, never faster than the written rhythm (85–900 ms between steps),
-//              two touches may wait their turn, the rest are let go;
+//              two touches may wait their turn, the rest are let go; a touch may also decline to wait, so that
+//              a gesture is never answered after it is over;
 //   · play   — the recording in real time from the position, scheduled a little ahead; stopping rewinds to the first
 //              note not yet heard. `hover` is play while something rests on the staff; `taste` is play for 1–2 s.
 // So the staff picks up where scrolling got to, and scrolling carries on from the note where the staff stopped.
@@ -33,6 +34,8 @@ export interface NextOptions {
   /** 0–1, default 0.8. */
   velocity?: number;
   free?: boolean;
+  /** false: sound now or not at all, never from the queue (a strum, a hover). Default true. */
+  wait?: boolean;
 }
 
 export interface TransportState {
@@ -127,6 +130,7 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
     if (playback) return empty();
     const out = empty();
     if (due - now <= 0 && queue.length === 0) strike(o, now, out);
+    else if (o.wait === false) return out;
     else if (queue.length < QUEUE) queue.push(o);
     else if (!o.free) queue[QUEUE - 1] = o;
     return out;

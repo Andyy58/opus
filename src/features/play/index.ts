@@ -96,6 +96,11 @@ export function startPlay(): void {
   // A tap has no pointermove before it, so pointerdown records the place too.
   addEventListener('pointermove', point, { passive: true });
   addEventListener('pointerdown', point, { passive: true });
+  // The piece's notes are fetched at the visitor's first movement of any kind, so the first touch is answered
+  // at once instead of after a download.
+  for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll'] as const) {
+    addEventListener(type, () => music.warm(), { passive: true, once: true });
+  }
   lastY = scrollY;
   addEventListener(
     'scroll',

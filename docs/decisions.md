@@ -174,3 +174,23 @@ need hand-kept hashes and could only be tested in production. Costs accepted: st
 (`style-src-attr 'unsafe-inline'`, for the custom properties that carry layout values), inline scripts written with
 `is:inline` must add their own hash, and `frame-ancestors` stays an `X-Frame-Options` header. The samples' host is
 the only third-party origin, until the samples are self-hosted.
+
+## 2026-12-05 — Owner's first walk-through
+
+What the owner asked for after trying the built site, and what was decided. The rules are in docs/design.md.
+
+- **One gesture, one step.** A sweep across the staff asked for a step per line crossed; the first sounded and the
+  transport queued two more, so every strum played three, the last two after the hand had gone. A strum is now one
+  touch and declines to wait (`next({ wait: false })`), as does a cursor crossing a works row. Clicks, page
+  scrolling and the roll still queue two deep. A strum's speed still colours its loudness, over a narrower range.
+- **The roll plays as it turns**, however it is moved (one step a month and one where a role begins), as in the
+  prototype; the rebuild had limited this to "Play through".
+- **Resting on the works catalogue plays the piece**, like resting on the staff.
+- **The lid no longer jolts the page.** The hero is sized by the open bar's height, so it never reflows; the room
+  the page leaves for the bar follows the lid's tab while it moves. (The prototype jumped here too.)
+- **A layer that wakes draws in the same frame.** The frame loop remembers whether an element was on screen, so the
+  roll's fill no longer trails the playhead by a frame or two each time scrolling resumes.
+- **The header's nav is centred** (a three-column grid) and the sides give up, in turn, the switch's "turn on", the
+  movement's marking, the colour tag and finally the nav as the page narrows.
+- **The duet waits**: only at the very end of the page, only in full colour, and after a pause.
+- **The Coda's heading has looser leading**, so "play" no longer touches "something".

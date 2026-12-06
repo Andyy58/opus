@@ -15,6 +15,8 @@ const MAX_DT = 1 / 20;
 
 const entries = new Set<Entry>();
 const byElement = new Map<Element, Set<Entry>>();
+/** Whether each element was on screen when last heard of, so a layer that wakes again draws in the same frame. */
+const seen = new WeakMap<Element, boolean>();
 let observer: IntersectionObserver | null = null;
 let handle = 0;
 let last = 0;
@@ -23,6 +25,7 @@ let listening = false;
 function observe(entry: Entry & { element: Element }): void {
   observer ??= new IntersectionObserver((records) => {
     for (const record of records) {
+      seen.set(record.target, record.isIntersecting);
       for (const e of byElement.get(record.target) ?? []) e.visible = record.isIntersecting;
     }
     schedule();
@@ -95,7 +98,8 @@ function listen(): void {
  */
 export function onFrame(callback: FrameCallback, element?: Element | null): () => void {
   listen();
-  const entry: Entry = { callback, element: element ?? null, visible: !element };
+  // An element seen on screen before is taken to be there still; the observer corrects it within a frame if not.
+  const entry: Entry = { callback, element: element ?? null, visible: element ? (seen.get(element) ?? false) : true };
   entries.add(entry);
   if (entry.element) observe(entry as Entry & { element: Element });
   schedule();

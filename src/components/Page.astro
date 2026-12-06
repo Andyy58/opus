@@ -35,6 +35,7 @@ const { locale } = Astro.props;
     <Notes locale={locale} />
     <Coda locale={locale} />
   </main>
+  <div class="bar-room" data-page-end aria-hidden="true"></div>
   <Meter locale={locale} />
   <Bar locale={locale} />
 </Base>
@@ -52,3 +53,11 @@ const { locale } = Astro.props;
   startSound();
   startPlay();
 </script>
+
+<style>
+  /* Room for the fixed bottom bar at the end of the page: --kb is the height the bar takes up (features/bar).
+     It is an element, not padding, so the Coda's duet can tell when the page is scrolled right to its end. */
+  .bar-room {
+    height: var(--kb, 0px);
+  }
+</style>

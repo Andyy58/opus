@@ -61,6 +61,15 @@ describe('transport', () => {
     expect(run(t, 10, 5000).map(([, p]) => p)).toEqual([[62], [64, 67]]);
   });
 
+  it('drops a touch that will not wait, instead of sounding it after the gesture', () => {
+    const t = setup();
+    expect(pitches(t.next(0, { wait: false }))).toEqual([60]);
+    // Too soon for the next step (written 100 ms later): gone, not queued.
+    expect(t.next(30, { wait: false }).notes).toEqual([]);
+    expect(run(t, 30, 1000)).toEqual([]);
+    expect(pitches(t.next(1000, { wait: false }))).toEqual([62]);
+  });
+
   it('shares one position: playback continues after touched steps, and stopping rewinds to the first unheard note', () => {
     const t = setup();
     t.next(0);

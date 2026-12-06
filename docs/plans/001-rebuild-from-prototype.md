@@ -51,6 +51,9 @@ Later, each its own plan: dark theme; careful Chinese copy (the owner's).
   pieces, the sampled piano and its samples load after the first gesture. Left for the owner: listen, look, and say
   when `reference/` can go.
 
+- 2026-12-05 — The owner's first walk-through: eight things changed (strumming, the roll, works hover, the lid,
+  the header, the duet, the Coda's heading, a frame of lag); listed in docs/decisions.md.
+
 ## Decisions made along the way
 
 Record here anything decided while executing that is local to this plan; anything lasting goes to `docs/decisions.md`.

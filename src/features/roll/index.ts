@@ -2,7 +2,8 @@
 // stays the content, the roll (components/experience/Roll.astro) appears above it, and one role shows at a time.
 // The roll scrolls sideways on its own (drag, swipe, two-finger scroll, ← → when focused) and never by itself; the
 // role under the playhead is the one shown. Choosing a role glides to it; "Play through" runs the playhead across
-// the whole roll and strikes each role it reaches. Scroll and pointer handlers only record; the work is in onFrame.
+// the whole roll. However it moves, the roll plays one step of the piece for each month that passes, and strikes
+// each role the playhead reaches. Scroll and pointer handlers only record; the work is in onFrame.
 import { music } from '@/audio';
 import { atNow, monthAt, monthSpec, progress, target, timeline, under } from '@/core/roll';
 import { roles, rollSpan } from '@/content/experience';
@@ -73,6 +74,7 @@ function run(section: HTMLElement, parts: Parts): void {
   let locked = -1;
   let started: boolean[] = line.notes.map(() => false);
   let shownLabel = '';
+  let lastMonth = Number.NaN;
   /** The first frame shows the current role without plucking. */
   let opened = false;
   let stop: (() => void) | null = null;
@@ -132,8 +134,10 @@ function run(section: HTMLElement, parts: Parts): void {
   function strike(i: number): void {
     const el = noteEls[i];
     if (!el) return;
+    // Restart the logo's strike if it is still running from the last pass.
+    el.classList.remove('hit');
+    void el.offsetWidth;
     el.classList.add('hit');
-    music.next({ velocity: VELOCITY });
     const r = el.getBoundingClientRect();
     addRipple(r.left + 16, r.top + 16, 0.9);
     spawn(r.left + 16, r.top, 3, true);
@@ -146,6 +150,7 @@ function run(section: HTMLElement, parts: Parts): void {
     const pos = scroller.scrollLeft;
     const at = line.start + pos / geo.ppm;
     const best = under(line.notes, at);
+    let struck = false;
     line.notes.forEach((note, i) => {
       const el = noteEls[i];
       if (!el) return;
@@ -156,9 +161,17 @@ function run(section: HTMLElement, parts: Parts): void {
         `${Math.max(0, Math.min(room, pos + geo!.gutter + 10 - geo!.x(note.a))).toFixed(1)}px`,
       );
       const now = at >= note.a;
-      if (now && !started[i] && through) strike(i);
+      if (now && !started[i] && opened) {
+        strike(i);
+        struck = true;
+      }
       started[i] = now;
     });
+    // Cranking the roll plays the piece like a music box: one step for each month that passes and one where a
+    // role begins, all at the same weight.
+    const month = Math.floor(at);
+    if (opened && (struck || month !== lastMonth)) music.next({ velocity: VELOCITY });
+    lastMonth = month;
     if (locked < 0) select.show(best, opened);
     opened = true;
     const label = atNow(at, line)

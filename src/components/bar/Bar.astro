@@ -1,7 +1,8 @@
 ---
 // The bottom bar (docs/design.md § Bottom bar): play/pause and what is playing on the left, the keyboard, a string
 // for its top edge, a lid tab, and the programme (Programme.astro). Behaviour is features/bar. The bar's height is
-// published as --kb on <html> (68 px open, 58 px on phones, 38 px with the lid closed) for the page and the meter.
+// published as --kb on <html> (68 px open, 58 px on phones, 38 px with the lid closed) for the page and the meter;
+// it moves with the lid's tab while the lid closes or opens.
 import { translate, type Locale } from '@/content/i18n';
 import { pieces } from '@/content/pieces';
 import { pieceDurations } from '@/features/bar/durations';

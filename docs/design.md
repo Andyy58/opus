@@ -32,9 +32,16 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   switch all advance that same position.
 - Interaction plays the next step (a note or chord) of the piece. It is never faster than the written rhythm
   (and never tighter than 85 ms or looser than 900 ms between steps); extra touches queue two deep, then drop.
+- One gesture, one step. A sweep across the staff is one touch however many lines it crosses, and so is a cursor
+  crossing a works row: each is answered at once or not at all, never by notes that sound after the hand has gone.
+  Only clicks and turning (scrolling the page, cranking the roll) may wait in the queue.
+- A strum's speed colours its loudness a little: a narrow range, never startling.
 - Scrolling plays one step for about every 110 px.
 - Turning sound on plays one to two seconds of the piece at its normal tempo, from the shared position.
 - Hovering the staff plays in real time for as long as the cursor rests; stopping rewinds to the first unheard note.
+  Resting on the works catalogue does the same.
+- Turning the experience roll plays like a music box: one step for each month that passes the playhead and one
+  where a role begins, however the roll is moved.
 - Clicking things (works, roles) plays the next step at an even, moderate loudness. No accented notes.
 - The pieces: 彩云追月 (Andante ♩ = 92), Chopin Étude Op. 25 No. 5, middle section (Più lento ♩ = 128), Ravel's
   Pavane (Assez doux ♩ = 70). The piece is chosen from the programme in the bottom bar, nowhere else.
@@ -60,7 +67,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 
 - Top left: the favicon mark, then the name (it joins once the hero title has scrolled away), then the marking of
   the movement being read.
-- Then the movement nav, the colour tag, the language seal, and the sound switch.
+- Then the movement nav, the colour tag, the language seal, and the sound switch. The nav sits in the middle of the
+  page and stays there while the things beside it change width.
 
 ## Language
 
@@ -78,18 +86,20 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   progress through it. The keyboard gutter is wide enough to read as a keyboard. "Play through" runs briskly.
 - **Works.** A thematic catalogue: number, title and tags, an eight-note incipit derived from the title, year; rows
   open to a description and link, one at a time, the first open to begin with. Row rules are strings that can be
-  plucked; a mouse crossing a row plucks its rule and plays a soft step.
+  plucked; a mouse crossing a row plucks its rule and plays a soft step, and resting on the catalogue plays.
 - **Notes.** A short bio in the owner's voice, a Studies card (the university seal, degree, dates), and Ensemble
   (languages, libraries, tools). No instrument lists, key changes or tune pickers here.
-- **Coda.** The invitation and links. At the very bottom only, a faint pixel-art duet fades in behind the text: a
-  violinist at the left, a pianist at the right. The opus number sits small near the bottom ("Op. 01").
+- **Coda.** The invitation and links. Only when the page is scrolled right to its end and is in full colour, a
+  faint pixel-art duet fades in behind the text, after a moment's pause: a violinist at the left, a pianist at the
+  right. The opus number sits small near the bottom ("Op. 01").
 
 ## Bottom bar
 
 - A piano keyboard. Its top edge is a string that every sounding note plucks above its key; the keys are cut to the
   string's shape, so the line is the keys' edge and never lies across them.
 - The lid can be closed. Closed, the bar is one line of small text — state, piece, composer, time — and the string
-  alone across the bottom.
+  alone across the bottom. The lid's tab, the meter and the end of the page move with the lid; the page above never
+  jumps.
 - The programme (piece list) opens from the bar.
 - Pressing a key sounds that key's own pitch, outside the piece, and turns the sound on. A piece played to its end
   is answered with a shower of petals. One hidden tune (seven notes, in any key) fills the page with colour.

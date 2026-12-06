@@ -1,5 +1,5 @@
 // The hero staff (docs/design.md § Sections, Overture): the page's navigation and an instrument at once. Its five
-// lines are strings: a pointer crossing one plucks it and plays the next step of the piece, so a sweep strums;
+// lines are strings: a pointer crossing them plucks each and plays one step of the piece for the whole sweep;
 // resting the cursor on the staff plays the piece in real time until it moves on or leaves (a tap starts and stops
 // it on touch screens). Every note that sounds strikes the line it is written on. The clef, key and time signatures
 // and tempo follow the current piece; four noteheads are the section links, their labels in the current language.
@@ -21,6 +21,10 @@ const REST = 0.004;
 const STILL_MS = 260;
 /** After a note strikes a line, the line ignores further notes this long, so a chord or a run cannot jitter it. */
 const LINE_REST = 130;
+/** One sweep across the lines is one touch: line crossings closer together than this share a step, ms. */
+const SWEEP_MS = 200;
+/** A strum's loudness: a slow one to a fast one. Narrow, so speed colours the note without startling. */
+const STRUM = { soft: 0.5, loud: 0.76, fast: 4.5 };
 /** A new piece picked while resting on the staff starts after this pause, ms. */
 const RESUME_MS = 350;
 
@@ -150,6 +154,7 @@ export function startStaff(section: HTMLElement | null): void {
   let still = 0;
   let pointer = 'mouse';
   let lastY: number | null = null;
+  let strummed = -Infinity;
   const where = (e: PointerEvent | MouseEvent): [number, number] => {
     const r = canvas.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
@@ -189,8 +194,15 @@ export function startStaff(section: HTMLElement | null): void {
         const r = canvas.getBoundingClientRect();
         for (const line of lines) {
           pluck(line, x, amp);
-          music.next({ velocity: Math.min(1, 0.35 + Math.abs(amp) / 5) });
           spawn(r.left + x, r.top + layout.y0 + line * layout.s, 1, Math.random() < 0.5);
+        }
+        // However many lines the sweep crosses it is one touch, answered now or not at all: never by notes
+        // that sound after the hand has gone (docs/design.md § Music).
+        const now = performance.now();
+        if (now - strummed > SWEEP_MS) {
+          strummed = now;
+          const speed = Math.min(1, Math.abs(amp) / STRUM.fast);
+          music.next({ velocity: STRUM.soft + (STRUM.loud - STRUM.soft) * speed, wait: false });
         }
       }
     }

@@ -1,6 +1,7 @@
 ---
 // V. Coda (docs/design.md § Sections): the invitation in three lines, the links, the spring line, the final barline,
-// the footer, and — only at the very end of the page — a faint pixel-art duet behind it all (features/coda/duet.ts).
+// the footer, and — only at the very end of the page, once it is in full colour — a faint pixel-art duet behind it
+// all (features/coda/duet.ts).
 // The duet's paths are the prototype's, as they are; their provenance is in docs/tech-debt.md.
 import { translate, type Key, type Locale } from '@/content/i18n';
 import { movements, site } from '@/content/site';
@@ -50,7 +51,6 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
     </p>
     <Footer locale={locale} />
   </div>
-  <span class="end" data-coda-end aria-hidden="true"></span>
 </section>
 
 <script>
@@ -80,7 +80,8 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
     margin-top: 14px;
     font-size: clamp(54px, 10vw, 150px);
     font-weight: 500;
-    line-height: 0.9;
+    /* Tight, but loose enough that a descender never touches the ascender under it ("play" over "something"). */
+    line-height: 1;
     letter-spacing: -0.02em;
   }
 
@@ -152,14 +153,6 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
     border-right: 6px solid var(--ink);
   }
 
-  .end {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 1px;
-    height: 1px;
-  }
-
   /* The duet: two faint pixel silhouettes on the bottom edge, one at each side. --px is one art pixel, kept to
    * whole pixels so the blocks stay even; the piano runs off the right edge as it does in the art. */
   .duet {
@@ -182,9 +175,11 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
     }
   }
 
+  /* It takes a breath before it comes: the delay is on arriving only, so it leaves at once. */
   .duet:global(.on) {
     opacity: 0.13;
     transform: none;
+    transition-delay: 1.1s;
   }
 
   .duet svg {
