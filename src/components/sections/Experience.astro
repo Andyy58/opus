@@ -153,6 +153,10 @@ const { locale } = Astro.props;
   }
 
   .xctl button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
     height: 36px;
     min-width: 36px;
     padding: 0 12px;
@@ -164,6 +168,16 @@ const { locale } = Astro.props;
       background 0.2s,
       color 0.2s,
       opacity 0.2s;
+  }
+
+  /* Play through: the sign and its words, evenly set in. */
+  .xctl [data-roll-play] {
+    padding: 0 18px 0 16px;
+  }
+
+  .xctl [data-roll-icon] {
+    font-size: 0.8em;
+    line-height: 1;
   }
 
   .xctl button:hover {
@@ -219,6 +233,10 @@ const { locale } = Astro.props;
 
     .chips :global(.logo) {
       --size: 30px !important;
+    }
+
+    .xctl [data-roll-play] {
+      padding: 0 12px;
     }
   }
 </style>

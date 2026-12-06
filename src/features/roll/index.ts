@@ -1,9 +1,11 @@
 // II. Experience as a piano roll (docs/design.md § Sections). Enhances the section's markup in place: the role list
 // stays the content, the roll (components/experience/Roll.astro) appears above it, and one role shows at a time.
 // The roll scrolls sideways on its own (drag, swipe, two-finger scroll, ← → when focused) and never by itself; the
-// role under the playhead is the one shown. Choosing a role glides to it; "Play through" runs the playhead across
-// the whole roll. However it moves, the roll plays the piece while it turns (a touch for each month that passes), and strikes
-// each role the playhead reaches. Scroll and pointer handlers only record; the work is in onFrame.
+// role under the playhead is the one shown. Choosing a role (its chip, its note, or the gutter key on its row) glides
+// to it; holding an arrow key turns the roll steadily; "Play through" winds back to the start, then runs the
+// playhead across the whole roll. The roll ends at today's date. However it is moved, the roll plays the piece while
+// it turns (a touch for each month that passes) and strikes each role the playhead reaches; only the winding back is
+// silent. Scroll and pointer handlers only record; the work is in onFrame.
 import { music } from '@/audio';
 import { atNow, monthAt, monthSpec, progress, target, timeline, under } from '@/core/roll';
 import { roles, rollSpan } from '@/content/experience';
@@ -16,6 +18,8 @@ import { Selection } from './selection';
 
 /** Playhead speed in play-through: milliseconds per month of roll (the prototype's brisk 290). */
 const MS_PER_MONTH = 290;
+/** A held arrow key turns the roll at this many months a second. */
+const HELD_MONTHS_PER_S = 9;
 
 interface Parts {
   roll: HTMLElement;
@@ -61,6 +65,7 @@ function run(section: HTMLElement, parts: Parts): void {
     monthAt(new Date()),
     rollSpan.lead,
   );
+  const rows = roles.map((r) => r.roll.row);
   section.dataset['live'] = '';
   const select = new Selection(section, roles);
 
@@ -68,6 +73,10 @@ function run(section: HTMLElement, parts: Parts): void {
   let relabel = (): void => {};
   let dirty = true;
   let through = false;
+  /** Winding back before a play-through: nothing sounds and nothing is struck. */
+  let quiet = false;
+  /** The way a held arrow key is turning the roll; 0 when none is held. */
+  let held = 0;
   /** While a chosen role is being glided to, it stays shown (the detail does not flick through the ones passed). */
   let locked = -1;
   let started: boolean[] = line.notes.map(() => false);
@@ -91,6 +100,8 @@ function run(section: HTMLElement, parts: Parts): void {
   function halt(): void {
     driver.halt();
     locked = -1;
+    quiet = false;
+    held = 0;
     if (through) setThrough(false);
     wake();
   }
@@ -159,7 +170,7 @@ function run(section: HTMLElement, parts: Parts): void {
         `${Math.max(0, Math.min(room, pos + geo!.gutter + 10 - geo!.x(note.a))).toFixed(1)}px`,
       );
       const now = at >= note.a;
-      if (now && !started[i] && opened) {
+      if (now && !started[i] && opened && !quiet) {
         strike(i);
         struck = true;
       }
@@ -168,7 +179,7 @@ function run(section: HTMLElement, parts: Parts): void {
     // Cranking the roll plays the piece like a music box: a touch for each month that passes and one where a
     // role begins; the music keeps going while the roll keeps turning.
     const month = Math.floor(at);
-    if (opened && (struck || month !== lastMonth)) music.next({ turning: true });
+    if (opened && !quiet && (struck || month !== lastMonth)) music.next({ turning: true });
     lastMonth = month;
     if (locked < 0) select.show(best, opened);
     opened = true;
@@ -190,12 +201,7 @@ function run(section: HTMLElement, parts: Parts): void {
 
   function build(): void {
     const keep = geo ? scroller.scrollLeft / geo.ppm : null;
-    ({ layout: geo, relabel } = layout(
-      parts,
-      line,
-      roles.map((r) => r.roll.row),
-      rollSpan.rows,
-    ));
+    ({ layout: geo, relabel } = layout(parts, line, rows, rollSpan.rows));
     // It opens on the present, and never moves unless it is moved.
     scroller.scrollLeft = keep === null ? geo.max : keep * geo.ppm;
     wake();
@@ -212,10 +218,23 @@ function run(section: HTMLElement, parts: Parts): void {
   }).observe(roll);
   scroller.addEventListener('scroll', wake, { passive: true });
   scroller.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!dir) return;
     e.preventDefault();
-    stepBy(e.key === 'ArrowRight' ? 1 : -1);
+    if (!e.repeat) return stepBy(dir);
+    // Held down: the roll turns steadily, where stepping again at every repeat would stutter.
+    if (held === dir || reducedMotion.get() || !geo) return;
+    halt();
+    held = dir;
+    driver.run((dir * geo.ppm * HELD_MONTHS_PER_S) / 60);
+    wake();
   });
+  const letGo = (): void => {
+    if (held) driver.run(0);
+    held = 0;
+  };
+  scroller.addEventListener('keyup', letGo);
+  scroller.addEventListener('blur', letGo);
   scroller.addEventListener('pointerdown', (e) => {
     halt();
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
@@ -237,16 +256,32 @@ function run(section: HTMLElement, parts: Parts): void {
     }),
   );
   select.onChoose(choose);
+  // A key of the gutter chooses the role written on its row (the newest, should two ever share one).
+  section.querySelectorAll<HTMLElement>('[data-roll-gut] > b').forEach((key, row) =>
+    key.addEventListener('click', () => {
+      if (!driver.dragged) choose(rows.lastIndexOf(row));
+    }),
+  );
   prev.addEventListener('click', () => stepBy(-1));
   next.addEventListener('click', () => stepBy(1));
   play.addEventListener('click', () => {
     if (through) return halt();
     halt();
-    for (const el of noteEls) el.classList.remove('hit');
-    scroller.scrollLeft = 0;
-    started = line.notes.map((n) => line.start >= n.a);
     setThrough(true);
-    driver.glideTo(geo?.max ?? 0, (line.end - line.start) * MS_PER_MONTH, true, () => setThrough(false));
+    const run = (): void => {
+      quiet = false;
+      locked = -1;
+      for (const el of noteEls) el.classList.remove('hit');
+      started = line.notes.map((n) => line.start >= n.a);
+      driver.glideTo(geo?.max ?? 0, (line.end - line.start) * MS_PER_MONTH, true, () => setThrough(false));
+    };
+    if (scroller.scrollLeft < 2) run();
+    else {
+      // It winds back to the beginning first, silently and showing the role it was on, and plays from there.
+      quiet = true;
+      locked = select.current;
+      driver.glideTo(0, glideMs(0), false, run);
+    }
     wake();
   });
   lang.subscribe(() => {

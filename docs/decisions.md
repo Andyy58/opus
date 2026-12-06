@@ -44,6 +44,13 @@ pedal support. The samples load from smplr's public host (about 2.7 MB for the f
 stay there: the owner approved the sound and decided against self-hosting, which would add megabytes of audio to
 the repository for little gain. If that host is ever unreachable, the synth still plays.
 
+**Loudness is the recording's.** A note is sent to the piano at the MIDI velocity it was recorded with. The
+prototype reshaped velocities for its synth (`(v / 100) ^ 1.3`), which on the sampled piano pushed a seventh of the
+étude's notes into the fortissimo samples and the loudest to full force; the owner heard them as far too loud. Two
+things made it sound different from one time to the next: touches had their own, flatter loudness (since removed),
+and the first, small download holds two of the five velocity layers — notes outside them were dropped by `smplr`
+until the full set arrived, and are now played within those two layers meanwhile.
+
 ## 2026-12-05 — Languages: `/` and `/zh/`, switched in place
 
 Both pages are prerendered from the same dictionaries; the switch swaps text without a load so music continues, and
@@ -145,6 +152,11 @@ in its written rhythm, and a touch during a beat lets the next beat join it in t
 - **Turning stops soon.** Scrolling and the roll send a stream of touches; one that comes early in a beat does not
   ask for another, so the music ends within about a beat of the turning.
 - **The roll plays however it is moved**, as in the prototype; the rebuild had first limited this to "Play through".
+- **The roll, second walk-through.** "Play through" winds back to the start first, silently, and then plays (it
+  used to snap there). A gutter key chooses the role on its row. A held arrow key turns the roll steadily; stepping
+  again at every key repeat restarted the glide each time and stuttered. The roll already ended at the visitor's
+  date; a test now covers the case where the newest role has ended (empty roll after it, that role still shown).
+  The hint under the roll no longer says the page never waits for it; the rule itself stands.
 - **Resting on the works catalogue plays**, like resting on the staff; a cursor only crossing a row plays one beat
   or nothing.
 

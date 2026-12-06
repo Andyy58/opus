@@ -52,7 +52,7 @@ export interface Note {
   t: number;
   p: number;
   h: number;
-  /** Loudness, (velocity / 100) ^ 1.3: about 0–1, a little above 1 for the loudest notes. */
+  /** Loudness as recorded: the MIDI velocity over 127, so 0–1. Not reshaped: the piano plays what was played. */
   v: number;
 }
 
@@ -79,7 +79,7 @@ export function decode(flat: readonly number[], stretch = 1): Note[] {
       t,
       p: flat[q + 1] as number,
       h: ((flat[q + 2] as number) / 100) * stretch,
-      v: Math.pow((flat[q + 3] as number) / 100, 1.3),
+      v: (flat[q + 3] as number) / 127,
     });
   }
   return notes;

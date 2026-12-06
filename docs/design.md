@@ -89,8 +89,11 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 - **Overture (hero).** The name, one line of description, and a staff that is both the nav (noteheads labelled with
   the sections) and an instrument.
 - **Experience.** Work only, as a piano roll scrolled sideways on its own; the page never waits for it and it never
-  scrolls itself. It opens on the current role. Company logos are the noteheads. Each role's pill fills to show
-  progress through it. The keyboard gutter is wide enough to read as a keyboard. "Play through" runs briskly.
+  scrolls itself. The roll ends at today's date: a role still going runs up to it, and after a role that has ended
+  there is empty roll. It opens there, showing the newest role. Company logos are the noteheads. Each role's pill
+  fills to show progress through it. The keyboard gutter is wide enough to read as a keyboard, and a key chooses the
+  role on its row. Holding an arrow key turns the roll steadily; a single press steps to the next role. "Play
+  through" winds back to the start, silently, then runs briskly.
 - **Works.** A thematic catalogue: number, title and tags, an eight-note incipit derived from the title, year; rows
   open to a description and link, one at a time, the first open to begin with. Row rules are strings that can be
   plucked; a mouse crossing a row plucks its rule and plays a beat, and resting on the catalogue plays.

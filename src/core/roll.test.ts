@@ -27,4 +27,14 @@ describe('roll timeline', () => {
     expect(current && current.a < line.end).toBe(true);
     expect(under(line.notes, line.end)).toBe(2);
   });
+
+  it('runs on to the real date after the newest role has ended, empty from there, still showing that role', () => {
+    const now = monthAt(new Date(2026, 11, 5));
+    const line = timeline(roles.slice(0, 2), now);
+
+    expect(line.end).toBe(now);
+    expect(line.notes[1]?.b).toBeCloseTo(month('2025-11') + 0.6);
+    expect(line.notes[1]).toMatchObject({ open: false });
+    expect(under(line.notes, line.end)).toBe(1);
+  });
 });

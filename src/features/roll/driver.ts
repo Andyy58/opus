@@ -1,5 +1,5 @@
-// Moves the roll's scroller from the frame loop: glides (a selection, or the play-through), a mouse grab-and-throw,
-// and the coast after a throw. Input handlers only record; step() does the work once per frame. Touch, trackpads
+// Moves the roll's scroller from the frame loop: glides (a selection, or the play-through), a steady turn while an
+// arrow key is held, a mouse grab-and-throw, and the coast after a throw or a turn. Input handlers only record; step() does the work once per frame. Touch, trackpads
 // and the wheel scroll the scroller natively; any such scroll during a glide is noticed in step() and wins.
 
 /** A glide's easing: in-out quadratic, or linear for the play-through. */
@@ -22,6 +22,8 @@ interface Glide {
 export class Driver {
   private glide: Glide | null = null;
   private coast = 0;
+  /** The speed a held key asks for, px per frame at 60 Hz; 0 when none is held. */
+  private cruise = 0;
   /** Where step() last put the scroller; NaN when it is not driving. */
   private put = Number.NaN;
   private press: { x0: number; s0: number; x: number; lx: number; lt: number; v: number } | null = null;
@@ -36,7 +38,7 @@ export class Driver {
 
   /** Anything to do on the next frame. */
   get busy(): boolean {
-    return this.glide !== null || this.coast !== 0 || this.press !== null;
+    return this.glide !== null || this.coast !== 0 || this.cruise !== 0 || this.press !== null;
   }
 
   /** Glide to `to` over `ms` (0: jump on the next frame); `done` runs when it arrives, not if it is cut short. */
@@ -47,10 +49,20 @@ export class Driver {
     this.put = from;
   }
 
-  /** Stop any glide or coast where it is. */
+  /** Turn steadily at `v` px per frame (at 60 Hz), gathering speed; at 0 it coasts to a stop. */
+  run(v: number): void {
+    if (v !== 0 && this.cruise === 0) {
+      this.glide = null;
+      this.put = this.el.scrollLeft;
+    }
+    this.cruise = v;
+  }
+
+  /** Stop any glide, turn or coast where it is. */
   halt(): void {
     this.glide = null;
     this.coast = 0;
+    this.cruise = 0;
     this.put = Number.NaN;
   }
 
@@ -92,7 +104,7 @@ export class Driver {
       if (this.dragged) this.el.scrollLeft = p.s0 - d;
       return;
     }
-    if (!this.glide && !this.coast) return;
+    if (!this.glide && !this.coast && !this.cruise) return;
     // The visitor scrolled it themselves (touch, wheel, trackpad): let go.
     if (Math.abs(this.el.scrollLeft - this.put) > SLACK) {
       this.halt();
@@ -111,7 +123,9 @@ export class Driver {
       return;
     }
     const frames = dt * 60;
+    if (this.cruise) this.coast += (this.cruise - this.coast) * (1 - 0.82 ** frames);
     this.write(this.el.scrollLeft + this.coast * frames);
+    if (this.cruise) return;
     this.coast *= 0.945 ** frames;
     if (Math.abs(this.coast) < 0.4) this.halt();
   }

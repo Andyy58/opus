@@ -185,7 +185,7 @@ export const music = {
    * Sound one key by itself, outside the piece (a key of the bottom bar's keyboard pressed). Struck and left to
    * ring; listeners hear it like any other note. The piece's position does not move.
    */
-  strike(pitch: number, velocity = 0.8): void {
+  strike(pitch: number, velocity = 0.63): void {
     const engine = soundOn.get() ? unlock() : null;
     if (engine && instrument) instrument.noteOn(pitch, velocity, engine.context.currentTime, 0);
     notify(pitch, velocity, false, 0);

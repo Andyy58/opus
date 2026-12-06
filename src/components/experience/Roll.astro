@@ -1,6 +1,7 @@
 ---
-// The piano roll's markup (docs/design.md § Sections, "Experience"): the keyboard gutter, the scroller with one note
-// per role (experience/RollNote.astro), the playhead, and the right-hand fade. Shown only once features/roll has taken over the section ([data-live]);
+// The piano roll's markup (docs/design.md § Sections, "Experience"): the scroller with the keyboard gutter (it stays
+// at the left edge; a key chooses the role on its row) and one note per role (experience/RollNote.astro), the
+// playhead, and the right-hand fade. Shown only once features/roll has taken over the section ([data-live]);
 // it places the notes and draws the month ruler. Without scripts the role list below it is the whole section.
 import { translate, type Locale } from '@/content/i18n';
 import { roles, rollSpan } from '@/content/experience';
@@ -15,11 +16,6 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
 ---
 
 <div class="roll" data-roll data-reveal>
-  <div class="gut" aria-hidden="true" data-roll-gut>
-    {keys.map((sharp) => (
-      <b class:list={{ sharp }} />
-    ))}
-  </div>
   <div
     class="scroller"
     tabindex="0"
@@ -29,6 +25,11 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
     data-roll-scroller
     data-no-ripple
   >
+    <div class="gut" aria-hidden="true" data-roll-gut>
+      {keys.map((sharp) => (
+        <b class:list={{ sharp }} />
+      ))}
+    </div>
     <div class="track" data-roll-track>
       <div class="ticks" aria-hidden="true" data-roll-ticks></div>
       {roles.map((role) => (
@@ -60,6 +61,7 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
   .scroller {
     position: absolute;
     inset: 0;
+    display: flex;
     overflow: auto hidden;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -82,30 +84,39 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
 
   .track {
     position: relative;
+    flex: none;
     height: 100%;
     overflow: hidden;
   }
 
+  /* Inside the scroller, so the roll can still be dragged, swiped and wheeled from here; it stays at the left edge
+     and takes no room of its own (the track runs underneath it). */
   .gut {
-    position: absolute;
+    position: sticky;
     left: 0;
-    top: 0;
-    bottom: 0;
     z-index: 4;
+    box-sizing: border-box;
     display: flex;
+    flex: none;
     flex-direction: column;
     width: 68px;
+    height: 100%;
+    margin-right: -68px;
     padding-top: 30px;
     border-right: 1px solid var(--ink);
     background: var(--paper);
-    pointer-events: none;
   }
 
   .gut b {
     position: relative;
     flex: 1;
     border-bottom: 1px solid var(--rule);
+    cursor: pointer;
     transition: background 0.25s;
+  }
+
+  .gut b:hover {
+    background: color-mix(in srgb, var(--hi) 22%, var(--paper));
   }
 
   .gut b:last-child {
@@ -232,6 +243,7 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
   @media (max-width: 760px) {
     .gut {
       width: 42px;
+      margin-right: -42px;
     }
   }
 </style>

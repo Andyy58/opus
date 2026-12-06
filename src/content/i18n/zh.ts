@@ -86,7 +86,7 @@ export const zh = {
   roll: {
     playThrough: '从头播放',
     stop: '停止',
-    hint: '横向拖动、滑动或双指滚动纸卷 · ← → · 它像八音盒一样转动，页面不会等它',
+    hint: '横向拖动、滑动或双指滚动纸卷 · ← → · 它像八音盒一样转动',
     now: '现在 · {date}',
     internship: '实习',
     nowPlaying: '正在演奏',

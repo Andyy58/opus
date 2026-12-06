@@ -96,7 +96,7 @@ export const en = {
   roll: {
     playThrough: 'Play through',
     stop: 'Stop',
-    hint: 'Drag, swipe or two-finger scroll the roll sideways · ← → · it turns like a music box, and the page never waits for it',
+    hint: 'Drag, swipe or two-finger scroll the roll sideways · ← → · it turns like a music box',
     now: 'Now · {date}',
     internship: 'Internship',
     nowPlaying: 'Now playing',
