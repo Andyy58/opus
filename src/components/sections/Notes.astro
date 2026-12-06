@@ -27,16 +27,22 @@ const ensemble = [
     <MovementHead locale={locale} id="notes" />
     <div class="notes">
       <div class="bio" data-reveal>
-        {bio.map((text, i) => <p data-i18n={`notes.bio.${i}`}>{text}</p>)}
+        {bio.map((text, i) => (
+          <p data-i18n={`notes.bio.${i}`}>{text}</p>
+        ))}
         <p>
-          <span data-i18n="notes.bioLast">{t('notes.bioLast')}</span>{' '}<a href={linkedin} target="_blank" rel="noopener" data-i18n="notes.bioLink">{t('notes.bioLink')}</a><span
-            data-i18n="notes.bioEnd">{t('notes.bioEnd')}</span
-          >
+          <span data-i18n="notes.bioLast">{t('notes.bioLast')}</span>{' '}
+          <a href={linkedin} target="_blank" rel="noopener" data-i18n="notes.bioLink">
+            {t('notes.bioLink')}
+          </a>
+          <span data-i18n="notes.bioEnd">{t('notes.bioEnd')}</span>
         </p>
       </div>
       <div class="side" data-reveal>
         <div>
-          <h3 class="mono" data-i18n="notes.studies">{t('notes.studies')}</h3>
+          <h3 class="mono" data-i18n="notes.studies">
+            {t('notes.studies')}
+          </h3>
           <div class="school">
             <span class="crest">
               <Image
@@ -50,27 +56,29 @@ const ensemble = [
             <div>
               <h4 data-i18n="notes.school">{t('notes.school')}</h4>
               <p>
-                <span data-i18n="notes.degree">{t('notes.degree')}</span>{' '}<em data-i18n="notes.coop">{t('notes.coop')}</em>
+                <span data-i18n="notes.degree">{t('notes.degree')}</span>{' '}
+                <em data-i18n="notes.coop">{t('notes.coop')}</em>
               </p>
               <span class="mono dates">
-                <span data-date={dates}>{formatDate(locale, dates)}</span>{' '}<span data-i18n="notes.expected">{t('notes.expected')}</span>
+                <span data-date={dates}>{formatDate(locale, dates)}</span>{' '}
+                <span data-i18n="notes.expected">{t('notes.expected')}</span>
               </span>
             </div>
           </div>
         </div>
         <div>
-          <h3 class="mono" data-i18n="notes.ensemble">{t('notes.ensemble')}</h3>
+          <h3 class="mono" data-i18n="notes.ensemble">
+            {t('notes.ensemble')}
+          </h3>
           <dl class="ens">
-            {
-              ensemble.map((row) => (
-                <>
-                  <dt class="mono" data-i18n={row.label}>
-                    {t(row.label)}
-                  </dt>
-                  <dd data-i18n={row.items}>{t(row.items)}</dd>
-                </>
-              ))
-            }
+            {ensemble.map((row) => (
+              <>
+                <dt class="mono" data-i18n={row.label}>
+                  {t(row.label)}
+                </dt>
+                <dd data-i18n={row.items}>{t(row.items)}</dd>
+              </>
+            ))}
           </dl>
         </div>
       </div>

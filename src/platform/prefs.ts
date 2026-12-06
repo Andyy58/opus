@@ -4,6 +4,8 @@
 export interface Prefs {
   lang: string;
   theme: string;
+  /** The bottom bar's lid: 'shut' or 'open'. */
+  lid: string;
 }
 export type PrefKey = keyof Prefs;
 

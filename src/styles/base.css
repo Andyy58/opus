@@ -25,6 +25,8 @@ body {
   line-height: var(--leading);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  /* room for the fixed bottom bar, which sets --kb to its current height (features/bar) */
+  padding-bottom: var(--kb, 0px);
 }
 
 h1,

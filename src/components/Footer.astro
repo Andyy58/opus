@@ -12,11 +12,13 @@ const t = (key: Key) => translate(locale, key);
 ---
 
 <footer class="foot mono">
-  <span lang="it" data-i18n="footer.fine">{t('footer.fine')}</span>
+  <span lang="it" data-i18n="footer.fine">
+    {t('footer.fine')}
+  </span>
   {' · '}
   <span data-i18n="footer.copyright">{t('footer.copyright')}</span>
   {' · '}
-  <span data-i18n="footer.opus">{t('footer.opus')}</span>{' '}{opusNumber()}
+  <span data-i18n="footer.opus">{t('footer.opus')}</span> {opusNumber()}
 </footer>
 
 <style>

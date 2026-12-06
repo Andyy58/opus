@@ -1,0 +1,132 @@
+// Drawing the hero staff: five lines (strings), the treble clef, the current piece's key and time signatures and
+// tempo marking, and the four section noteheads with their labels. Signs swing with the staff as a whole; every
+// colour is a token (ink, and the highlight that turns from grey to rose as the page blooms).
+import type { Str } from '@/core/strings';
+import { lineOf, NAV_STEPS, type StaffLayout } from '@/core/staff';
+import type { Key } from '@/content/i18n';
+import { lang, t } from '@/platform/i18n';
+import { token } from '@/platform/theme';
+import { css, drawString, mix, rgbOf } from '@/stage';
+
+export const LABELS: readonly Key[] = ['movements.experience', 'movements.works', 'movements.notes', 'movements.coda'];
+const SHORT: readonly Key[] = [
+  'movementsShort.experience',
+  'movementsShort.works',
+  'movementsShort.notes',
+  'movementsShort.coda',
+];
+
+const CLEF = '\u{1D11E}';
+const SHARP = '♯';
+const FLAT = '♭';
+
+type Face = (px: number) => string;
+const MUSIC: Face = (px) => `${px}px "Noto Music", "Apple Symbols", "Segoe UI Symbol", "Bravura", serif`;
+const SIGN: Face = (px) => `600 ${px}px ${token('--serif')}`;
+
+export interface StaffScene {
+  layout: StaffLayout;
+  strings: readonly Str[];
+  /** Highlighted notehead, or -1. */
+  hot: number;
+  bloom: number;
+  tempo: string;
+  meter: readonly [number, number];
+}
+
+/** The label drawn under notehead `i` at this width. */
+export function label(i: number, narrow: boolean): string {
+  const key = (narrow ? SHORT : LABELS)[i];
+  return key ? t(key) : '';
+}
+
+/** The CSS font of the labels (Chinese is never slanted). */
+export function labelFont(size: number, hot: boolean): string {
+  const italic = hot && lang.get() === 'en' ? 'italic ' : '';
+  return `${italic}500 ${size}px ${token('--serif')}`;
+}
+
+/** Ink metrics of signs, measured once per glyph and face; fonts arriving late invalidate them. */
+const inks = new Map<string, { a: number; d: number }>();
+export function forgetInks(): void {
+  inks.clear();
+}
+
+/** Set a sign by its ink rather than its font's metrics: `h` is how tall the ink is, `y` where its top goes. */
+function sign(ctx: CanvasRenderingContext2D, ch: string, face: Face, x: number, y: number, h: number): void {
+  const id = ch + face(1);
+  let m = inks.get(id);
+  if (!m) {
+    ctx.font = face(100);
+    const r = ctx.measureText(ch);
+    m = { a: r.actualBoundingBoxAscent, d: r.actualBoundingBoxDescent };
+    inks.set(id, m);
+  }
+  const k = h / Math.max(1, m.a + m.d);
+  ctx.font = face(100 * k);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(ch, x, y + m.a * k);
+}
+
+export function drawStaff(ctx: CanvasRenderingContext2D, scene: StaffScene): void {
+  const { layout: l, strings, hot } = scene;
+  const { s, y0, width: w } = l;
+  const ink = token('--ink');
+  const hi = css(mix(rgbOf('--mute'), rgbOf('--bloom-hi'), Math.min(1, scene.bloom * 1.3)));
+  // The clef, key and time signature sway together with the staff as a whole.
+  const sway = (x: number): number => (strings.reduce((a, str) => a + str.at(x / w), 0) / 5) * 0.7;
+
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.85;
+  strings.forEach((str, i) => drawString(ctx, str, 0, w, y0 + i * s));
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = ink;
+
+  // An engraved G clef is 7 spaces tall, from 1.4 above the top line, which puts its curl on the G line.
+  ctx.textAlign = 'left';
+  sign(ctx, CLEF, MUSIC, l.cx, y0 - s * 1.39 + sway(l.cx), s * 7.02);
+  ctx.textAlign = 'center';
+  l.key.steps.forEach((st, i) => {
+    const x = l.key.x[i] ?? 0;
+    const top = l.key.flat ? y0 + (st * s) / 2 - s * 1.55 : y0 + (st * s) / 2 - s * 1.15;
+    sign(ctx, l.key.flat ? FLAT : SHARP, MUSIC, x, top + sway(x), l.key.flat ? s * 2.1 : s * 2.3);
+  });
+  // Each figure of the time signature fills its half of the staff.
+  sign(ctx, String(scene.meter[0]), SIGN, l.sigX, y0 + s * 0.07 + sway(l.sigX), s * 1.86);
+  sign(ctx, String(scene.meter[1]), SIGN, l.sigX, y0 + s * 2.07 + sway(l.sigX), s * 1.86);
+  ctx.textAlign = 'left';
+  ctx.font = `italic 600 ${l.tempoSize}px ${token('--serif')}`;
+  ctx.fillText(scene.tempo, l.cx, l.tempoY);
+
+  NAV_STEPS.forEach((step, i) => {
+    const x = l.noteX[i] ?? 0;
+    const y = y0 + (step * s) / 2 + (strings[lineOf(step)]?.at(x / w) ?? 0);
+    const on = hot === i;
+    const grow = on ? 1.15 : 1;
+    ctx.fillStyle = on ? hi : ink;
+    ctx.strokeStyle = on ? hi : ink;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.36);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, s * 0.66 * grow, s * 0.46 * grow, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    if (step > 4) {
+      ctx.moveTo(x + s * 0.6, y - s * 0.12);
+      ctx.lineTo(x + s * 0.6, y - s * 3.5);
+    } else {
+      ctx.moveTo(x - s * 0.6, y + s * 0.12);
+      ctx.lineTo(x - s * 0.6, y + s * 3.5);
+    }
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = labelFont(l.labelSize, on);
+    ctx.fillText(label(i, l.narrow), x, l.labelY);
+  });
+}

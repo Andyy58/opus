@@ -115,3 +115,12 @@
   --water: #467cb0;
   --bloom-hi: #d03e68;
 }
+
+/* ── Bottom bar (plan 001 M5): the programme's drop shadow (the prototype's ink at half strength). */
+:root {
+  --bar-shadow: rgb(27 24 21 / 50%);
+}
+
+[data-theme='dark'] {
+  --bar-shadow: rgb(27 24 21 / 50%);
+}

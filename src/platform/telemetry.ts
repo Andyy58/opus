@@ -1,0 +1,95 @@
+// Telemetry: the only way the site reports anything about a visit (ARCHITECTURE.md § Telemetry). Events are a
+// closed, typed list whose properties are ids and enumerations only — never free text, never anything personal.
+// They are recorded centrally by features/telemetry, which observes signals and the DOM, so no other code calls
+// track(). Reports go to a sink; the tracker sink hands them to the analytics script loaded by layouts/Base.astro
+// in production, and drops them silently when that script is absent (development, previews, blocked, Do Not Track).
+// This is the only file that may touch the tracker's global (eslint enforces it).
+import type { Locale } from '@/content/i18n';
+import type { MovementId } from '@/content/site';
+import type { WorkId } from '@/content/works';
+
+/** Where an outbound link goes, as a category: never the URL itself. */
+export type OutboundId = 'github' | 'linkedin' | 'resume' | 'project' | 'other';
+
+/** Every event the site may report, with its properties. Add an event here first; see ARCHITECTURE.md § Telemetry. */
+export interface Events {
+  /** The visitor turned the sound on or off. */
+  sound: { on: boolean };
+  /** The visitor chose another piece from the programme. */
+  piece: { id: string };
+  /** The visitor switched language. */
+  language: { to: Locale };
+  /** A movement became the one being read, the first time in this page view. */
+  movement: { id: MovementId };
+  /** A works row was opened, the first time in this page view. */
+  work: { id: WorkId };
+  /** An external link was followed. */
+  outbound: { to: OutboundId };
+  /** The page reached full colour, once per page view. */
+  'colour-full': Record<string, never>;
+  /** An uncaught error: its message, cut short. Reported only through reportError(). */
+  error: { message: string };
+}
+export type EventName = keyof Events;
+type Props = Readonly<Record<string, string | number | boolean>>;
+
+/** Receives every report. Swap it with setSink() (e.g. in a test, or for another provider). */
+export interface TelemetrySink {
+  track(event: string, props?: Props): void;
+}
+
+/** Reports nothing. The sink wherever there is no browser. */
+export const noopSink: TelemetrySink = { track() {} };
+
+interface Tracker {
+  track?: (event: string, data?: Props) => unknown;
+}
+
+/** Hands reports to the analytics script's global when it is there; queues nothing, drops silently otherwise. */
+const trackerSink: TelemetrySink = {
+  track(event, props) {
+    const tracker = (globalThis as { umami?: Tracker }).umami;
+    if (typeof tracker?.track !== 'function') return;
+    try {
+      tracker.track(event, props && Object.keys(props).length > 0 ? props : undefined);
+    } catch {
+      // Analytics must never break the page.
+    }
+  },
+};
+
+let sink: TelemetrySink = typeof window === 'undefined' ? noopSink : trackerSink;
+
+/** Replace the sink; returns the previous one. */
+export function setSink(next: TelemetrySink): TelemetrySink {
+  const previous = sink;
+  sink = next;
+  return previous;
+}
+
+type Args<E extends EventName> = Events[E] extends Record<string, never> ? [] : [props: Events[E]];
+
+/** Report an event. Only features/telemetry calls this. */
+export function track<E extends Exclude<EventName, 'error'>>(event: E, ...props: Args<E>): void {
+  sink.track(event, props[0]);
+}
+
+const MAX_ERRORS = 3;
+const MAX_MESSAGE = 80;
+const reported = new Set<string>();
+
+/** Report an uncaught error: message only, cut to ~80 characters, each message once, at most three a page view. */
+export function reportError(error: unknown): void {
+  if (reported.size >= MAX_ERRORS) return;
+  const raw = error instanceof Error ? error.message || error.name : typeof error === 'string' ? error : 'unknown';
+  // Addresses can carry a query string; the kind of error is what matters, so they are cut out.
+  const message =
+    raw
+      .replace(/\b[a-z][\w+.-]*:\/\/\S+/gi, '<url>')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, MAX_MESSAGE) || 'unknown';
+  if (reported.has(message)) return;
+  reported.add(message);
+  sink.track('error', { message });
+}

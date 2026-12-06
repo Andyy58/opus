@@ -16,3 +16,10 @@ One line each: what the shortcut is, and what would retire it. Remove the line w
 - Piano samples load from smplr's public host, and the full set is about 20 MB → self-host a trimmed set (two or
   three velocity layers) once the owner has approved the sound; then add the content-security policy.
 - Chinese titles and subtitles of the pieces (`src/content/pieces/*.ts`) are rough, like the rest of the Chinese.
+- The content-security policy (still to come) must allow the analytics proxy: `script-src` and `connect-src` need
+  `'self'` for `/stats/script.js` and `/stats/api/send` → include them when the policy is written.
+- The Netlify analytics proxy forwards the visitor's address only as Netlify passes it on (`X-Forwarded-For`) →
+  after the first production deploy, check that Umami's countries look plausible; if every visit comes from one
+  place, move the collector proxy into a small edge function that sets the header.
+- Umami's tracker is proxied unpinned (whatever `cloud.umami.is/script.js` serves) → acceptable for a first-party
+  analytics script from the chosen provider; pin or self-host it if it ever misbehaves.

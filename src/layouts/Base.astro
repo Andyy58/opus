@@ -1,9 +1,9 @@
 ---
-// The HTML document shell shared by every page: language, metadata, favicons, fonts, global styles, and the
-// no-flash theme script. Page content goes in the default slot.
+// The HTML document shell shared by every page: language, metadata, favicons, fonts, global styles, the
+// no-flash theme script, and (in production) the analytics script. Page content goes in the default slot.
 import { Font } from 'astro:assets';
 import { htmlLang, localeRoot, locales, translate, type Key, type Locale } from '@/content/i18n';
-import { site } from '@/content/site';
+import { analytics, site } from '@/content/site';
 import { themeBootScript } from '@/platform/theme';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
@@ -38,6 +38,23 @@ const canonical = new URL(localeRoot[locale], site.url).href;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
     <Font cssVariable="--font-mono" />
+    {
+      /* Analytics, production builds only (ARCHITECTURE.md § Telemetry): cookieless, first-party, Do Not Track
+         honoured, no query strings or fragments, and counted only on the production domain. */
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          defer
+          src={analytics.script}
+          data-website-id={analytics.websiteId}
+          data-host-url={analytics.host}
+          data-domains={analytics.domains}
+          data-do-not-track="true"
+          data-exclude-search="true"
+          data-exclude-hash="true"
+        />
+      )
+    }
   </head>
   <body>
     <slot />

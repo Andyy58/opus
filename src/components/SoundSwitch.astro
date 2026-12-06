@@ -1,6 +1,7 @@
 ---
-// The sound switch in the header. Inert until M2, which wires [data-sound], toggles aria-pressed and the .on class,
-// and swaps the label's data-i18n keys (sound.off + sound.turnOn ↔ sound.on; the <i> part hides on narrow screens) so the language switch keeps it right.
+// The sound switch in the header. features/sound wires [data-sound]: it toggles aria-pressed and the .on class, and
+// swaps the label's data-i18n key (sound.off + sound.turnOn ↔ sound.on) so the language switch keeps it right; the
+// <i> part hides while on, and on narrow screens. .nudge shakes it when someone plays a silent page.
 import { translate, type Key, type Locale } from '@/content/i18n';
 import SoundIcon from './SoundIcon.astro';
 
@@ -12,11 +13,28 @@ const { locale } = Astro.props;
 const t = (key: Key) => translate(locale, key);
 ---
 
-<button type="button" class="snd mono" data-sound aria-pressed="false" title={t('sound.title')} data-i18n-attr="title:sound.title">
+<button
+  type="button"
+  class="snd mono"
+  data-sound
+  aria-pressed="false"
+  title={t('sound.title')}
+  data-i18n-attr="title:sound.title"
+>
   <SoundIcon />
-  <span class="bars" aria-hidden="true"><b></b><b></b><b></b></span>
+  <span class="bars" aria-hidden="true">
+    <b></b>
+    <b></b>
+    <b></b>
+  </span>
   <span class="label">
-    <span data-i18n="sound.off">{t('sound.off')}</span><i>{' '}<span data-i18n="sound.turnOn">{t('sound.turnOn')}</span></i>
+    <span data-i18n="sound.off" data-sound-label>
+      {t('sound.off')}
+    </span>
+    <i>
+      {' '}
+      <span data-i18n="sound.turnOn">{t('sound.turnOn')}</span>
+    </i>
   </span>
 </button>
 
@@ -73,8 +91,31 @@ const t = (key: Key) => translate(locale, key);
     color: var(--paper);
   }
 
-  .snd.on > :global(.ico) {
+  .snd.on > :global(.ico),
+  .snd.on .label i {
     display: none;
+  }
+
+  .snd:global(.nudge) {
+    animation: shake 0.65s;
+  }
+
+  @keyframes shake {
+    15% {
+      transform: translateX(-7px) rotate(-4deg);
+    }
+
+    35% {
+      transform: translateX(7px) rotate(4deg);
+    }
+
+    55% {
+      transform: translateX(-5px) rotate(-2deg);
+    }
+
+    75% {
+      transform: translateX(3px);
+    }
   }
 
   .snd.on .bars {
@@ -125,7 +166,8 @@ const t = (key: Key) => translate(locale, key);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .snd {
+    .snd,
+    .snd:global(.nudge) {
       animation: none;
     }
   }

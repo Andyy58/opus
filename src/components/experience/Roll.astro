@@ -1,0 +1,237 @@
+---
+// The piano roll's markup (docs/design.md § Sections, "Experience"): the keyboard gutter, the scroller with one note
+// per role (experience/RollNote.astro), the playhead, and the right-hand fade. Shown only once features/roll has taken over the section ([data-live]);
+// it places the notes and draws the month ruler. Without scripts the role list below it is the whole section.
+import { translate, type Locale } from '@/content/i18n';
+import { roles, rollSpan } from '@/content/experience';
+import RollNote from './RollNote.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as readonly number[]).includes(i));
+---
+
+<div class="roll" data-roll data-reveal>
+  <div class="gut" aria-hidden="true" data-roll-gut>
+    {keys.map((sharp) => (
+      <b class:list={{ sharp }} />
+    ))}
+  </div>
+  <div
+    class="scroller"
+    tabindex="0"
+    role="region"
+    aria-label={translate(locale, 'roll.timeline')}
+    data-i18n-attr="aria-label:roll.timeline"
+    data-roll-scroller
+    data-no-ripple
+  >
+    <div class="track" data-roll-track>
+      <div class="ticks" aria-hidden="true" data-roll-ticks></div>
+      {roles.map((role) => (
+        <RollNote locale={locale} role={role} />
+      ))}
+    </div>
+  </div>
+  <div class="head" aria-hidden="true" data-roll-playhead>
+    <span class="mono" data-roll-head></span>
+  </div>
+  <div class="fade" aria-hidden="true"></div>
+</div>
+
+<style>
+  .roll {
+    position: relative;
+    display: none;
+    height: clamp(228px, 32vh, 290px);
+    margin-top: 16px;
+    overflow: hidden;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  :global([data-live]) .roll {
+    display: block;
+  }
+
+  .scroller {
+    position: absolute;
+    inset: 0;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    outline: 0;
+    cursor: grab;
+  }
+
+  .scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scroller:global(.drag) {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .scroller:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--hi);
+  }
+
+  .track {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .gut {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    width: 68px;
+    padding-top: 30px;
+    border-right: 1px solid var(--ink);
+    background: var(--paper);
+    pointer-events: none;
+  }
+
+  .gut b {
+    position: relative;
+    flex: 1;
+    border-bottom: 1px solid var(--rule);
+    transition: background 0.25s;
+  }
+
+  .gut b:last-child {
+    border-bottom: 0;
+  }
+
+  .gut b.sharp::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -22%;
+    z-index: 1;
+    width: 62%;
+    height: 44%;
+    border-radius: 0 2px 2px 0;
+    background: var(--ink);
+  }
+
+  .gut b:global(.on) {
+    background: var(--hi);
+  }
+
+  /* Ruler and row lines, drawn by features/roll/ruler.ts. */
+  .ticks :global(.ruler),
+  .ticks :global(.rowline) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+  }
+
+  .ticks :global(.ruler) {
+    top: 30px;
+    background: var(--rule);
+  }
+
+  .ticks :global(.rowline) {
+    top: 0;
+    background: var(--faint);
+  }
+
+  .ticks :global(.mo),
+  .ticks :global(.yr) {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+  }
+
+  .ticks :global(.mo) {
+    top: 22px;
+    background: var(--faint);
+  }
+
+  .ticks :global(.mo span) {
+    position: absolute;
+    top: -15px;
+    left: 5px;
+    color: var(--mute);
+    font-size: 9.5px;
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+
+  .ticks :global(.yr) {
+    top: 0;
+    background: var(--rule);
+  }
+
+  .ticks :global(.yr span) {
+    position: absolute;
+    top: 2px;
+    left: 7px;
+    font-family: var(--serif);
+    font-size: 19px;
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .head {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 5;
+    width: 0;
+    border-left: 1.5px solid var(--hi);
+    pointer-events: none;
+  }
+
+  .head::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: -1px;
+    border: 5px solid transparent;
+    border-top: 8px solid var(--hi);
+  }
+
+  .head span {
+    position: absolute;
+    bottom: 6px;
+    left: 8px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: var(--hi);
+    color: var(--paper);
+    white-space: nowrap;
+  }
+
+  .fade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    z-index: 3;
+    width: 70px;
+    background: linear-gradient(90deg, transparent, var(--paper));
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  @media (max-width: 760px) {
+    .gut {
+      width: 42px;
+    }
+  }
+</style>

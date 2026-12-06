@@ -1,0 +1,95 @@
+---
+// The bottom bar (docs/design.md § Bottom bar): play/pause and what is playing on the left, the keyboard, a string
+// for its top edge, a lid tab, and the programme (Programme.astro). Behaviour is features/bar. The bar's height is
+// published as --kb on <html> (68 px open, 58 px on phones, 38 px with the lid closed) for the page and the meter.
+import { translate, type Locale } from '@/content/i18n';
+import { pieces } from '@/content/pieces';
+import { pieceDurations } from '@/features/bar/durations';
+import { lidBootScript } from '@/features/bar/lid';
+import { clock } from '@/features/bar/status';
+import { prefReadExpression } from '@/platform/prefs';
+import Programme from './Programme.astro';
+import './bar.css';
+import './lid.css';
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale: Locale = Astro.props.locale ?? (Astro.currentLocale === 'zh' ? 'zh' : 'en');
+const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
+const durations = await pieceDurations();
+const first = pieces[0];
+---
+
+<section
+  class="kb"
+  data-bar
+  data-no-ripple
+  aria-label={t('bar.region')}
+  data-i18n-attr="aria-label:bar.region"
+  data-durations={JSON.stringify(durations)}
+>
+  <div class="wire" aria-hidden="true">
+    <canvas data-bar-wire></canvas>
+  </div>
+  <button class="lid mono" type="button" data-bar-lid aria-expanded="true" aria-controls="bar-body">
+    <span data-i18n="bar.closeLid">{t('bar.closeLid')}</span>
+    <i aria-hidden="true">⌄</i>
+  </button>
+  <div class="body" id="bar-body">
+    <div class="ctl">
+      <button class="pl" type="button" data-bar-play aria-label={t('bar.play')}>
+        <svg viewBox="0 0 11 12" aria-hidden="true">
+          <path data-icon="play" d="M0 0l11 6-11 6z" fill="currentColor"></path>
+          <path data-icon="pause" d="M0 0h4v12H0zM7 0h4v12H7z" fill="currentColor"></path>
+        </svg>
+      </button>
+      <button
+        class="pc"
+        type="button"
+        data-bar-piece
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls="bar-programme"
+        title={t('bar.choose')}
+        data-i18n-attr="title:bar.choose"
+      >
+        <span class="l1">
+          <span class="nm" data-bar-title>
+            {first?.title[locale]}
+          </span>
+          <i class="car" aria-hidden="true">
+            ⌃
+          </i>
+        </span>
+        <span class="l2 mono">
+          <span class="st" data-bar-state data-i18n="bar.underHands">
+            {t('bar.underHands')}
+          </span>
+          <span class="by" data-bar-by>
+            {first?.composer[locale]}
+          </span>
+          <span class="tm" data-bar-time>
+            {clock(0)} / {clock(first ? (durations[first.id] ?? 0) : 0)}
+          </span>
+        </span>
+      </button>
+    </div>
+    <div
+      class="keys"
+      data-bar-keys
+      tabindex="0"
+      role="group"
+      aria-label={t('bar.keyboard')}
+      data-i18n-attr="aria-label:bar.keyboard"
+    ></div>
+  </div>
+</section>
+<Programme locale={locale} durations={durations} />
+<script is:inline set:html={lidBootScript(prefReadExpression('lid'))} />
+<script>
+  import { startBar } from '@/features/bar';
+
+  startBar(document.querySelector<HTMLElement>('[data-bar]'));
+</script>

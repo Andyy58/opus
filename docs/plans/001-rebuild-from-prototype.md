@@ -19,14 +19,14 @@ worked on at the same time because they own different folders.
       and its taste.
 - [x] **M3 — Stage.** ∥ Colour accounting (tested), the meter and its wreath; wash; petals; ripples; string physics
       and renderer.
-- [ ] **M4 — Sections.** Hero staff (nav and instrument); experience roll; works rows with incipits and strings;
+- [x] **M4 — Sections.** Hero staff (nav and instrument); experience roll; works rows with incipits and strings;
       notes; coda with the duet.
-- [ ] **M5 — Bottom bar.** Keyboard, the string edge and key clipping, the lid, the programme.
+- [x] **M5 — Bottom bar.** Keyboard, the string edge and key clipping, the lid, the programme.
 - [ ] **M6 — Finish.** Accessibility pass, performance pass, content-security policy, metadata, README.
       Remove `reference/` from the repo (the owner wants the prototype kept here only as a reference while building)
       and drop the pointers to it from `AGENTS.md`.
 
-Later, each its own plan: dark theme; telemetry provider; careful Chinese copy.
+Later, each its own plan: dark theme; careful Chinese copy (the owner's).
 
 ## Progress log
 
@@ -36,6 +36,12 @@ Later, each its own plan: dark theme; telemetry provider; careful Chinese copy.
 - 2026-12-05 — M1, M2 and M3 done in parallel by three sub-agents and integrated. The three MIDI files convert to
   exactly the prototype's note arrays. Piano samples load from smplr's host for now (see decisions.md), so
   "self-hosted samples" in M2 is deferred. Sound, scroll-play and note-to-colour wiring are not connected yet.
+- 2026-12-05 — M4 and M5 done by four sub-agents (staff, roll, works, bottom bar) with a fifth wiring sound,
+  scroll-play, note-to-colour and Umami telemetry; integrated and reviewed against the prototype at 1440 × 900 and
+  375 × 812 in both languages. Review fixes: works rows open one at a time with the first open and a mouse crossing
+  a row plays a soft step (as the prototype); the hidden tune and the petals at the end of a piece were ported; the
+  colour and canvas helpers are exported from `@/stage` instead of being imported from its files. Not yet checked
+  by ear or at full frame rate: the sampled piano's sound, animation feel, reduced-motion paths.
 
 ## Decisions made along the way
 

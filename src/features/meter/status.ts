@@ -15,7 +15,7 @@ export function tipKeys(v: number): { long: Key; short: Key } | null {
   return null;
 }
 
-/** Fill a status text: `{n}` becomes the whole percentage, formatted for the language. */
-export function fillStatus(text: string, v: number, locale: string): string {
-  return text.replace('{n}', new Intl.NumberFormat(locale).format(Math.round(v * 100)));
+/** The `{n}` of a status text: the whole percentage, formatted for the language. */
+export function percent(v: number, locale: string): string {
+  return new Intl.NumberFormat(locale).format(Math.round(v * 100));
 }

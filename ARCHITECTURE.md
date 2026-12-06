@@ -11,7 +11,7 @@ Code lives in `src/`, in layers. A layer may import only from the layers listed 
 | --- | --- | --- |
 | `core/` | Pure logic and types: score decoding, the transport, colour accounting, string physics, signals | nothing |
 | `content/` | Words and data: dictionaries, experience, works, pieces, site config | `core` |
-| `platform/` | The browser, wrapped once: frame loop, theme tokens, i18n runtime, preferences | `core`, `content` |
+| `platform/` | The browser, wrapped once: frame loop, theme tokens, i18n runtime, preferences, telemetry | `core`, `content` |
 | `audio/` | The only owner of `AudioContext`: engine, instruments, the `music` facade | `core`, `content`, `platform` |
 | `stage/` | Canvas layers: wash, petals, ripples, strings | `core`, `platform` |
 | `features/` | One folder per thing on the page (header, staff, roll, works, notes, coda, keyboard, meter) | all of the above |
@@ -48,8 +48,9 @@ audio/music.ts     the facade every feature uses
 - **One position.** Real-time playback, a touch, a scroll tick and the sound-on "taste" all advance the same position
   in the current piece. Rules for pacing (never faster than written, and the rest) are in docs/design.md § Music and
   are implemented once, in `core/transport.ts`.
-- **`music`** exposes `next()`, `play()`, `stop()`, `hover()`, `taste()`, `use(pieceId)`, a state signal, and
-  `onNote()` for anything that draws notes. Features call nothing else to make sound.
+- **`music`** exposes `next()`, `play()`, `stop()`, `hover()`, `taste()`, `use(pieceId)`, `strike(pitch)` (one key
+  by itself, outside the piece), a state signal, and `onNote()` for anything that draws notes. Features call nothing
+  else to make sound.
 - **Instruments are swappable.** The engine talks to the `Instrument` interface only. The synth plays immediately;
   the sampled piano loads after the first gesture and replaces it when ready. A different sound library is a new file
   in `audio/instruments/` and one line in the engine.
@@ -105,6 +106,28 @@ Vitest, Node environment, no DOM. Tests cover behaviour that would be costly to 
 cheaply: the transport's pacing and shared position, MIDI conversion, colour accounting, dictionary-driven formatting.
 One test per behaviour. No tests of markup, styling, or call sequences; no browser or end-to-end tests. Visual and
 audible behaviour is checked by running the site.
+
+## Telemetry
+
+Anonymous, cookieless counts of how the page is used, through Umami Cloud (decided in docs/decisions.md).
+
+- **One module.** `platform/telemetry.ts` is the only code that knows an analytics provider exists: `track(event,
+  props)` over the typed `Events` list, `reportError(error)`, and a swappable sink (no-op by default; the tracker sink
+  hands events to the provider's global when it is present and drops them silently when it is not). Nothing else may
+  touch the provider's global (eslint enforces it).
+- **Observed centrally.** `features/telemetry/` records every event by watching signals (`music.soundOn`,
+  `music.state`, `lang`, `bloom`) and the DOM (intersection of `[data-movement]`, `aria-expanded` inside
+  `[data-work]`, clicks on outbound links, uncaught errors). Other features never call `track()`; they stay unaware.
+- **Loading.** `layouts/Base.astro` adds the tracker in production builds only, `defer`, from `/stats/script.js`;
+  `netlify.toml` proxies that path and the collector (`/stats/api/send`) to Umami, so the browser talks only to our
+  domain. The script counts only on the production hostname (previews and localhost send nothing) and honours Do
+  Not Track; query strings and fragments are not collected. Settings live in `content/site.ts` (`analytics`).
+- **Privacy.** No cookies, no storage, no identifiers, no personal data. Event properties are ids and enumerations
+  (a movement id, a link category such as `github`) — never a URL, never text a visitor typed. The one exception is an
+  error's message, cut to about 80 characters with addresses removed, each message once, at most three a page view.
+- **Adding an event.** Add it to `Events` in `platform/telemetry.ts` with id/enum-only properties, record it in
+  `features/telemetry/` from a signal or DOM observation, list it with its reason in the decisions entry, and check
+  it on a production build with a stub (`window.umami = { track: (...a) => log.push(a) }`).
 
 ## Build and deploy
 

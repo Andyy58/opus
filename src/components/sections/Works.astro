@@ -1,72 +1,35 @@
 ---
-// III. Works (docs/design.md § Sections): a thematic catalogue — number, title and tags, incipit, year — each row
-// with its description and link. Hooks for M4: each row is <article data-work="<id>">; [data-incipit="<title>"]
-// reserves the incipit's place (the English title seeds its notes, so both languages draw the same one);
-// [data-more] is the region M4 makes collapsible (open here, so everything reads without scripts).
-import { formatDate, list, translate, type DateSpec, type Key, type Locale } from '@/content/i18n';
+// III. Works (docs/design.md § Sections): a thematic catalogue — number, title and tags, incipit, year — one
+// WorkRow per entry. Rows open to their description and link; the rule under each is a string. Behaviour is in
+// features/works. Without scripts every row stays open and the rules are plain borders.
+import type { Locale } from '@/content/i18n';
 import { works } from '@/content/works';
 import MovementHead from '../MovementHead.astro';
+import WorkRow from '../works/WorkRow.astro';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const t = (key: Key, vars?: Record<string, number>) => translate(locale, key, vars);
 ---
 
 <section id="works" class="pad" data-movement="works" aria-labelledby="works-title">
   <div class="wrap">
     <MovementHead locale={locale} id="works" />
-    <div class="works">
-      {
-        works.map((work, i) => {
-          const base = `works.items.${work.id}` as const;
-          const no = { n: i + 1 };
-          const years: DateSpec | undefined = work.ongoing ? `yearNow:${work.year}` : undefined;
-          const topics = list(locale, `${base}.topics`);
-          return (
-            <article class="work" data-work={work.id} aria-labelledby={`work-${work.id}`} data-reveal>
-              <span class="no" data-i18n="works.no" data-i18n-vars={JSON.stringify(no)}>
-                {t('works.no', no)}
-              </span>
-              <div class="hd">
-                <h3 id={`work-${work.id}`} data-i18n={`${base}.title`}>
-                  {t(`${base}.title`)}
-                </h3>
-                <p class="tags mono">
-                  {work.tags.join(' · ')}
-                  {topics.map((topic, k) => (
-                    <>
-                      {' · '}
-                      <span data-i18n={`${base}.topics.${k}`}>{topic}</span>
-                    </>
-                  ))}
-                </p>
-              </div>
-              <span class="inc" data-incipit={translate('en', `${base}.title`)} aria-hidden="true" />
-              {years ? (
-                <span class="yr mono" data-date={years}>
-                  {formatDate(locale, years)}
-                </span>
-              ) : (
-                <span class="yr mono">{work.year}</span>
-              )}
-              <div class="more" data-more>
-                <div>
-                  <p data-i18n={`${base}.desc`}>{t(`${base}.desc`)}</p>
-                  <a class="mono" href={work.url} target="_blank" rel="noopener" data-i18n="works.view">
-                    {t('works.view')}
-                  </a>
-                </div>
-              </div>
-            </article>
-          );
-        })
-      }
+    <div class="works" data-works>
+      {works.map((work, i) => (
+        <WorkRow locale={locale} work={work} n={i + 1} />
+      ))}
     </div>
   </div>
 </section>
+
+<script>
+  import { initWorks } from '@/features/works';
+
+  initWorks();
+</script>
 
 <style>
   .pad {
@@ -75,113 +38,5 @@ const t = (key: Key, vars?: Record<string, number>) => translate(locale, key, va
 
   .works {
     margin-top: 38px;
-  }
-
-  .work {
-    --sh: clamp(14px, 1.7vw, 24px);
-
-    position: relative;
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1.35fr) minmax(170px, 0.7fr) 92px;
-    align-items: center;
-    gap: 6px clamp(16px, 2.6vw, 36px);
-    padding: 26px 0 30px;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .no {
-    color: var(--mute);
-    white-space: nowrap;
-    font-size: 19px;
-    font-style: italic;
-  }
-
-  .hd {
-    min-width: 0;
-  }
-
-  h3 {
-    font-size: clamp(28px, 3.6vw, 52px);
-    font-weight: 500;
-    line-height: 1.04;
-    letter-spacing: -0.015em;
-  }
-
-  .tags {
-    margin-top: 10px;
-    color: var(--mute);
-  }
-
-  /* The incipit's place: a small staff, 220 × 56 in the prototype's drawing. */
-  .inc {
-    display: block;
-    justify-self: end;
-    width: 100%;
-    max-width: 250px;
-    aspect-ratio: 220 / 56;
-  }
-
-  .yr {
-    justify-self: end;
-    color: var(--mute);
-    white-space: nowrap;
-  }
-
-  .more {
-    grid-column: 2 / 4;
-    display: grid;
-    grid-template-rows: 1fr;
-  }
-
-  .more > div {
-    overflow: hidden;
-  }
-
-  .more p {
-    max-width: 38em;
-    margin: 14px 0 12px;
-    font-size: clamp(18px, 1.5vw, 21px);
-  }
-
-  .more a {
-    display: inline-block;
-    margin: 2px 0 4px;
-    padding-bottom: 2px;
-    border-bottom: 1px solid var(--ink);
-    text-decoration: none;
-    transition:
-      color 0.4s ease-in,
-      border-color 0.4s ease-in;
-  }
-
-  .more a:hover {
-    color: var(--hi);
-    border-color: var(--hi);
-  }
-
-  @media (max-width: 760px) {
-    .work {
-      grid-template-columns: minmax(44px, auto) minmax(0, 1fr);
-      align-items: start;
-    }
-
-    .no {
-      padding-top: 7px;
-    }
-
-    .yr {
-      display: none;
-    }
-
-    .inc {
-      grid-column: 2;
-      justify-self: start;
-      max-width: 210px;
-      margin-top: 4px;
-    }
-
-    .more {
-      grid-column: 2;
-    }
   }
 </style>

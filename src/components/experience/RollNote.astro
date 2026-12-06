@@ -1,0 +1,172 @@
+---
+// One role as a note on the piano roll: the logo is the notehead, the organisation and length are the label, and a
+// copy of the pill filled to --p shows progress through the role. features/roll sets its place (--x, --y, width),
+// --p, and --sx, which keeps the name pinned at the keys while the note runs off the left.
+import { formatDate, type DateSpec, type Locale } from '@/content/i18n';
+import type { Role } from '@/content/experience';
+import RoleLogo from './RoleLogo.astro';
+
+interface Props {
+  locale: Locale;
+  role: Role;
+}
+
+const { locale, role } = Astro.props;
+const spec: DateSpec = role.months ? `months:${role.months}` : `sinceMonth:${role.start}`;
+const date = formatDate(locale, spec);
+---
+
+<button type="button" tabindex="-1" class:list={['note', { open: !role.end }]} data-note={role.id}>
+  <RoleLogo role={role} size={42} />
+  <span class="lbs">
+    <span class="lbt">
+      <span lang="en">{role.org}</span>
+      <small data-date={spec}>{date}</small>
+    </span>
+  </span>
+  <span class="fill" aria-hidden="true">
+    <span class="lbs">
+      <span class="lbt">
+        <span lang="en">{role.org}</span>
+        <small data-date={spec}>{date}</small>
+      </span>
+    </span>
+  </span>
+</button>
+
+<style>
+  .note {
+    --p: 0%;
+    --sx: 0px;
+    --x: 0px;
+    --y: 0px;
+
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 32px;
+    padding: 0;
+    border: 1.5px solid var(--ink);
+    border-radius: 16px;
+    background: none;
+    color: var(--ink);
+    transform: translate(var(--x), var(--y));
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+
+  .note:hover {
+    transform: translate(var(--x), calc(var(--y) - 3px));
+  }
+
+  .note:global(.cur) {
+    border-color: var(--hi);
+    box-shadow: 0 6px 22px -10px var(--hi);
+  }
+
+  .lbs {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 0 14px 0 44px;
+    border-radius: 14px;
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* A role scrolled partly off the left keeps its name pinned at the keys (--sx, set by the feature). */
+  .lbt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: translateX(var(--sx));
+  }
+
+  .lbt small {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  /* The same pill, border included, cut off square at the playhead; its label copy is set in by the border. */
+  .fill {
+    position: absolute;
+    inset: -1.5px;
+    border-radius: 17.5px;
+    background: var(--ink);
+    color: var(--paper);
+    clip-path: inset(0 calc(100% - var(--p)) 0 0);
+    transition: background 0.3s;
+  }
+
+  .fill .lbs {
+    inset: 1.5px;
+  }
+
+  .note:global(.cur) .fill {
+    background: var(--hi);
+  }
+
+  .note :global(.logo) {
+    position: absolute;
+    left: -5px;
+    top: 50%;
+    z-index: 2;
+    margin-top: -21px;
+    transform: translateX(var(--sx));
+    transition: border-color 0.3s;
+  }
+
+  .note:global(.cur) :global(.logo) {
+    border-color: var(--hi);
+  }
+
+  .note:global(.hit) :global(.logo) {
+    animation: strike 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @keyframes strike {
+    30% {
+      transform: translateX(var(--sx)) scale(1.32) rotate(-8deg);
+    }
+  }
+
+  .note.open {
+    border-right: 0;
+    border-radius: 16px 0 0 16px;
+  }
+
+  .note.open .lbs {
+    border-radius: 14px 0 0 14px;
+  }
+
+  .note.open .fill {
+    right: 0;
+    border-radius: 17.5px 0 0 17.5px;
+  }
+
+  .note.open::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    width: 400px;
+    border-top: 1.5px dashed var(--ink);
+    opacity: 0.4;
+  }
+
+  @media (max-width: 760px) {
+    .lbs {
+      font-size: 17px;
+    }
+  }
+</style>

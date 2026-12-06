@@ -42,6 +42,8 @@ skip or delete a check to get past it; if a rule is wrong, say so and propose th
 6. **A piece of music is two files**: `src/content/pieces/<id>.mid` and `<id>.ts`. Nothing else is needed to add one.
 7. **Files stay small** (300 lines of code at most). Split by responsibility, not by line count.
 8. **`core/` is pure**: no DOM, no `window`, no audio. If it needs the outside world, take it as an argument.
+9. **Telemetry only through `@/platform/telemetry`**, recorded in `features/telemetry/`. Event properties are ids and
+   enumerations only: nothing personal, no URLs, no free text. See ARCHITECTURE.md § Telemetry.
 
 ## Working agreements
 

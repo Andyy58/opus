@@ -24,6 +24,22 @@
     X-Frame-Options = "DENY"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=()"
 
+# Analytics, served from our own domain (ARCHITECTURE.md § Telemetry): Netlify proxies (status 200) the Umami Cloud
+# tracker and its collector, so the visitor's browser connects to no third-party host and the future
+# content-security policy needs only 'self'. The script tag in src/layouts/Base.astro sets data-host-url to /stats, so the tracker posts
+# to /stats/api/send. Umami's docs name gateway.umami.is as the Cloud collector.
+[[redirects]]
+  from = "/stats/script.js"
+  to = "https://cloud.umami.is/script.js"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/stats/api/send"
+  to = "https://gateway.umami.is/api/send"
+  status = 200
+  force = true
+
 # Chinese-language browsers start on /zh/. The `nf_lang` cookie that the language seal sets
 # (src/platform/i18n.ts) takes precedence over Accept-Language, so a visitor's own choice always wins.
 [[redirects]]

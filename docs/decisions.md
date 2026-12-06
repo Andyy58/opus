@@ -129,3 +129,32 @@ To try the sampled piano without committing megabytes of audio, samples come fro
 
 Supersedes "No telemetry in the code". Umami Cloud, cookieless, behind `platform/telemetry`; see that entry's
 follow-up when the integration lands.
+
+## 2026-12-05 — Umami telemetry
+
+The integration that follows from the entry above; it supersedes "No telemetry in the code" (and with it the older
+"Telemetry behind an interface", whose seam it brings back). Rules in ARCHITECTURE.md § Telemetry and AGENTS.md
+hard rule 9.
+
+- **Provider and loading.** Umami Cloud, free tier, cookieless. The tracker loads only in production builds, from
+  `/stats/script.js`, and posts to `/stats/api/send`; both are Netlify proxy rewrites (status 200) to
+  `cloud.umami.is` and `gateway.umami.is` (the Cloud collector named in Umami's docs). First-party serving keeps the
+  visitor's browser off third-party hosts and leaves the coming content-security policy at `'self'`.
+- **Privacy posture.** No cookies or storage, no identifiers, Do Not Track honoured (`data-do-not-track`), query
+  strings and fragments not collected, counted only on `azyyang.dev` (`data-domains`), so previews and local
+  builds send nothing. Event properties are ids and enumerations only; the one free-form value is an error message,
+  cut to ~80 characters with addresses removed, deduplicated, at most three per page view.
+- **Events, and why each earns its place** (page views come from the tracker itself):
+  - `sound {on}` — whether visitors take up the site's central invitation (the initial value is not reported).
+  - `piece {id}` — whether the programme is found and which pieces people choose.
+  - `language {to}` — how much the Chinese page is used, to judge the effort the copy deserves.
+  - `movement {id}` — how far down people read; once per section per page view. The overture is left out: it is
+    the page view itself.
+  - `work {id}` — which projects people open; once per row per page view.
+  - `outbound {to}` — which links are followed, as `github`, `linkedin`, `resume`, `project` or `other`; never the URL.
+  - `colour-full` — whether anyone reaches full colour, the page's one reward.
+  - `error {message}` — to hear about breakage on browsers the owner does not test.
+- **Left out.** The bottom bar's lid and the roll's play-through: interface preferences that answer no question the
+  owner has asked, and each new event is one more thing to keep honest. Add them if a question comes up.
+- **Recorded centrally.** `features/telemetry/` observes signals and the DOM; no other feature calls `track()`, so
+  telemetry can be removed by deleting one folder, one platform module and the script tag.

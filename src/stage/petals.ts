@@ -32,11 +32,15 @@ interface Petal {
 }
 
 const MAX = 190;
+const STORM_GAP_MS = 34;
 const PINKS = ['--bloom-pink', '--bloom-blush', '--bloom-rose', '--bloom-mist'] as const;
 
 const petals: Petal[] = [];
 let layer: Surface | null = null;
 let energy = 0;
+/** Petals still owed by a storm, and the time banked towards the next one, ms. */
+let owed = 0;
+let banked = 0;
 let stop: (() => void) | null = null;
 
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
@@ -72,6 +76,13 @@ export function spawn(x: number, y: number, n = 1, up = false, opts: SpawnOption
   wake();
 }
 
+/** A shower from above the top edge: `n` petals, one about every 34 ms (the end of a piece, the hidden tune). */
+export function storm(n = 60): void {
+  if (!layer || reducedMotion.get()) return;
+  owed = Math.min(MAX, owed + n);
+  wake();
+}
+
 /** Music stirs the branches: a little energy (0–1) that briefly raises the rate of falling petals. */
 export function boost(d: number): void {
   if (reducedMotion.get() || bloom.get() <= 0) return;
@@ -94,7 +105,12 @@ function frame(dt: number): void {
   const k = dt * 60;
   const b = bloom.get();
   energy = energy > 0.01 ? energy * Math.pow(0.962, k) : 0;
-  if (Math.random() < rate(b) * k) spawn(Math.random() * L.width * 1.2 - L.width * 0.1, -12, 1);
+  const above = (): number => Math.random() * L.width * 1.2 - L.width * 0.1;
+  if (Math.random() < rate(b) * k) spawn(above(), -12, 1);
+  if (owed > 0) {
+    banked += dt * 1000;
+    for (; owed > 0 && banked >= STORM_GAP_MS; banked -= STORM_GAP_MS, owed--) spawn(above(), -14, 1);
+  } else banked = 0;
 
   L.clear();
   const { ctx, width: W, height: H } = L;
@@ -135,7 +151,7 @@ function frame(dt: number): void {
     ctx.restore();
   }
   // Asleep when nothing is in the air and nothing will come loose.
-  if (!petals.length && rate(b) === 0) {
+  if (!petals.length && owed === 0 && rate(b) === 0) {
     stop?.();
     stop = null;
   }
@@ -152,6 +168,7 @@ export function startPetals(canvas: HTMLCanvasElement): void {
     if (!reduce) return wake();
     petals.length = 0;
     energy = 0;
+    owed = 0;
     layer?.clear();
     stop?.();
     stop = null;

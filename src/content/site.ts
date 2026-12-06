@@ -31,6 +31,20 @@ export const site = {
   ] as ReadonlyArray<{ readonly id: LinkId; readonly href: string }>,
 } as const;
 
+/**
+ * Analytics (ARCHITECTURE.md § Telemetry): Umami Cloud, served first-party through the /stats/* rewrites in
+ * netlify.toml and counted only on the production domain. The website id is public by design.
+ */
+export const analytics = {
+  websiteId: '0d4dda0b-2b36-4d0d-9d86-605a6f625b85',
+  /** The tracker script, proxied from cloud.umami.is. */
+  script: '/stats/script.js',
+  /** Where the tracker sends (it appends /api/send), proxied to Umami's collector. */
+  host: `${site.url}/stats`,
+  /** Only visits on these hostnames count, so previews and localhost never do. */
+  domains: 'azyyang.dev',
+} as const;
+
 /** The LinkedIn address, linked from the bio as well as the Coda. */
 export const linkedin = 'https://linkedin.com/in/andyy58/';
 

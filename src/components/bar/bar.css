@@ -1,0 +1,242 @@
+/*
+ * The bottom bar (components/bar/Bar.astro, features/bar). Global because the keys are made by the script; every
+ * selector starts at .kb. Values from the prototype's kb.css.
+ */
+
+/* The bar's height, for the page's bottom padding and the meter. The script sets 38px here while the lid is closed. */
+:root {
+  --kb: 68px;
+}
+
+.kb {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--kb);
+  z-index: 40;
+  display: flex;
+}
+
+/* The string IS the top edge. The keys and the bar's ground reach 12 px higher than they show and are cut to the
+   string's shape (--edge, set by features/bar/edge.ts while it moves), so it never lies across a key. When the lid
+   closes the same cut follows the string down. */
+.kb::before {
+  content: '';
+  position: absolute;
+  inset: -12px 0 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  clip-path: var(--edge, inset(12px 0 0 0));
+}
+
+.kb .body {
+  position: absolute;
+  inset: -12px 0 0;
+  display: flex;
+  clip-path: var(--edge, inset(12px 0 0 0));
+}
+
+.kb .wire {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 3;
+  translate: 0 var(--lid, 0px);
+}
+
+.kb .wire canvas {
+  width: 100%;
+  height: 24px;
+}
+
+/* Left: play/pause and what is playing. */
+.kb .ctl {
+  flex: none;
+  width: clamp(214px, 21vw, 300px);
+  border-right: 1px solid var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 16px 0;
+  min-width: 0;
+}
+
+.kb .pl {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.35s,
+    color 0.35s;
+}
+
+.kb .pl:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.kb .pl svg {
+  width: 11px;
+  height: 12px;
+}
+
+.kb .pl [data-icon='pause'],
+.kb.cur .pl [data-icon='play'] {
+  display: none;
+}
+
+.kb.cur .pl [data-icon='pause'] {
+  display: inline;
+}
+
+.kb .pc {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  text-align: left;
+}
+
+.kb .l1 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.kb .nm {
+  font-size: 21px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.35s;
+}
+
+.kb .car {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--mute);
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 0.35s;
+}
+
+.kb .pc:hover .nm,
+.kb .pc:hover .car {
+  color: var(--hi);
+}
+
+.kb .pc:hover .car {
+  transform: translateY(-2px);
+}
+
+.kb .pc[aria-expanded='true'] .car {
+  transform: rotate(180deg);
+}
+
+.kb .l2 {
+  display: flex;
+  gap: 6px;
+  color: var(--mute);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.kb .l2 span + span::before {
+  content: '· ';
+}
+
+.kb .by {
+  display: none;
+}
+
+.kb .st {
+  transition: color 0.35s;
+}
+
+.kb.cur .st {
+  color: var(--hi);
+}
+
+/* The keys. */
+.kb .keys {
+  position: relative;
+  flex: 1;
+  display: flex;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.kb .keys .w {
+  flex: 1;
+  border-right: 1px solid var(--rule);
+  position: relative;
+  transition: background 0.6s;
+}
+
+.kb .keys .w:last-child {
+  border-right: 0;
+}
+
+.kb .keys .w span {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--mute);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.kb .keys .b {
+  position: absolute;
+  top: 0;
+  height: calc((100% - 12px) * 0.58 + 12px);
+  background: var(--ink);
+  border-radius: 0 0 4px 4px;
+  z-index: 2;
+  transform-origin: top;
+  transition:
+    background 0.6s,
+    transform 0.18s;
+}
+
+/* A key takes the accent the moment it sounds, then lets it go slowly. */
+.kb .keys .on.w {
+  background: color-mix(in srgb, var(--hi) 78%, transparent);
+  transition-duration: 0.04s;
+}
+
+.kb .keys .on.b {
+  background: var(--hi);
+  transform: scaleY(0.94);
+  transition-duration: 0.04s;
+}
+
+/* The keyboard is one tab stop; the arrow keys move this cursor. */
+.kb .keys:focus-visible .cursor {
+  box-shadow: inset 0 -3px 0 var(--hi);
+}
+
+.kb .keys:focus-visible .cursor.b {
+  box-shadow: inset 0 -3px 0 var(--paper);
+}

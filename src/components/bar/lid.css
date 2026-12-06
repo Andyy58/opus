@@ -1,0 +1,210 @@
+/* The bottom bar's lid tab, the closed (flat) bar, and the phone layout (components/bar/Bar.astro). */
+
+/* The lid: a tab on the bar's top edge. */
+.kb .lid {
+  position: absolute;
+  right: 16px;
+  top: -23px;
+  height: 26px;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 11px 0;
+  border: 1px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  background: var(--paper);
+  color: var(--mute);
+  font-size: 9.5px;
+  line-height: 1.2;
+  z-index: 2;
+  translate: 0 var(--tab, 0px);
+  transition:
+    color 0.35s,
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.kb .lid:hover {
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.kb .lid i {
+  font-style: normal;
+}
+
+.kb.busy .keys {
+  pointer-events: none;
+}
+
+/* Lid closed (flat): the bar is one line of small text — state · piece · composer · time — and the string beside it. */
+.kb.flat::before {
+  inset: 0;
+  clip-path: none;
+  animation: kb-in 0.45s both;
+}
+
+.kb.flat .body {
+  display: contents;
+}
+
+.kb.flat .keys {
+  display: none;
+}
+
+@keyframes kb-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.kb.flat .ctl {
+  order: 1;
+  width: auto;
+  max-width: 72vw;
+  border-right: 0;
+  padding: 0 14px 0 12px;
+  gap: 7px;
+  animation: kb-in 0.45s both;
+}
+
+.kb.flat.leaving .ctl,
+.kb.flat.leaving::before {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.kb.flat .wire {
+  order: 2;
+  position: relative;
+  top: auto;
+  flex: 1;
+  align-self: center;
+  min-width: 30px;
+  margin-right: 16px;
+}
+
+.kb.flat .pl {
+  width: 26px;
+  height: 26px;
+  border-color: transparent;
+}
+
+.kb.flat .pl svg {
+  width: 9px;
+  height: 10px;
+}
+
+.kb.flat .pc {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.kb.flat .l1,
+.kb.flat .l2 {
+  display: contents;
+}
+
+.kb.flat .l2 span,
+.kb.flat .nm {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.kb.flat .nm:lang(en) {
+  text-transform: uppercase;
+}
+
+.kb.flat .nm {
+  order: 2;
+  color: var(--ink);
+}
+
+.kb.flat .nm::before {
+  content: '· ';
+  color: var(--mute);
+}
+
+.kb.flat .st {
+  order: 1;
+}
+
+.kb.flat .by {
+  order: 3;
+  display: inline;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kb.flat .tm {
+  order: 4;
+}
+
+.kb.flat .car {
+  order: 5;
+}
+
+@media (width < 640px) {
+  :root {
+    --kb: 58px;
+  }
+
+  .kb .ctl {
+    width: 134px;
+    padding: 12px 9px 0;
+    gap: 8px;
+  }
+
+  .kb .pl {
+    width: 30px;
+    height: 30px;
+  }
+
+  .kb .nm {
+    font-size: 15px;
+  }
+
+  .kb:not(.flat) .car,
+  .kb .st,
+  .kb .keys .w span,
+  .kb.flat .by {
+    display: none;
+  }
+
+  .kb .l2 span + span::before,
+  .kb.flat .nm::before {
+    content: '';
+  }
+
+  .kb .lid {
+    right: 10px;
+    padding: 6px 10px 0;
+  }
+
+  /* Only the arrow shows; the words stay for assistive tech. */
+  .kb .lid span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .kb.flat .tm::before {
+    content: '· ';
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb.flat::before,
+  .kb.flat .ctl {
+    animation: none;
+  }
+}

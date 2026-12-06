@@ -1,10 +1,11 @@
 ---
 // I. Overture (docs/design.md § Sections): the name, one line of description, the large seal (a language switch),
-// and the staff — both the nav and an instrument. Hooks for later milestones:
-//   [data-staff]       the canvas M4 draws the staff into; it fills [data-staff-wrap], the whole hero
-//   .staff-nav         the real links to the four sections; M4 places them under its noteheads (and may restyle)
-//   [data-sound]       the call to action that turns the sound on (M2)
-//   [data-hint]        the hint line; M4 rewrites it with hint.hover / hint.tap and the current piece
+// and the staff — both the nav and an instrument (features/staff). Hooks:
+//   [data-staff]       the canvas the staff is drawn into; it fills [data-staff-wrap], the whole hero
+//   .staff-nav         the real links to the four sections: a plain nav without scripts; while the staff is drawn
+//                      (.live) each link lies transparent over its drawn label, still focusable, its ring visible
+//   [data-sound]       the call to action that turns the sound on
+//   [data-hint]        the hint line; features/staff sets it to hint.hover / hint.tap with the current piece
 import { translate, type Key, type Locale } from '@/content/i18n';
 import { movements } from '@/content/site';
 import Seal from '../Seal.astro';
@@ -24,29 +25,25 @@ const sections = movements.filter((m) => m.id !== 'overture');
   <div class="staff" data-staff-wrap>
     <canvas data-staff aria-hidden="true"></canvas>
     <nav class="staff-nav" aria-label={t('nav.staff')} data-i18n-attr="aria-label:nav.staff">
-      {
-        sections.map((m, i) => (
-          <a href={`#${m.id}`} style={`--i: ${i}`}>
-            <span class="long" data-i18n={`movements.${m.id}`}>
-              {t(`movements.${m.id}`)}
-            </span>
-            <span class="short" data-i18n={`movementsShort.${m.id as 'experience'}`} aria-hidden="true">
-              {t(`movementsShort.${m.id as 'experience'}`)}
-            </span>
-          </a>
-        ))
-      }
+      {sections.map((m, i) => (
+        <a href={`#${m.id}`} style={`--i: ${i}`}>
+          <span class="long" data-i18n={`movements.${m.id}`}>
+            {t(`movements.${m.id}`)}
+          </span>
+          <span class="short" data-i18n={`movementsShort.${m.id as 'experience'}`} aria-hidden="true">
+            {t(`movementsShort.${m.id as 'experience'}`)}
+          </span>
+        </a>
+      ))}
     </nav>
   </div>
   <div class="title">
     <h1 id="overture-title" aria-label={name} data-hero-title>
-      {
-        [...name].map((ch, i) => (
-          <span aria-hidden="true" style={`animation-delay: ${(0.15 + i * 0.06).toFixed(2)}s`}>
-            {ch === ' ' ? ' ' : ch}
-          </span>
-        ))
-      }
+      {[...name].map((ch, i) => (
+        <span aria-hidden="true" style={`animation-delay: ${(0.15 + i * 0.06).toFixed(2)}s`}>
+          {ch === ' ' ? ' ' : ch}
+        </span>
+      ))}
     </h1>
     <p data-i18n="site.description">{t('site.description')}</p>
   </div>
@@ -56,9 +53,17 @@ const sections = movements.filter((m) => m.id !== 'overture');
       <SoundIcon />
       <span data-i18n="sound.cta">{t('sound.cta')}</span>
     </button>
-    <em data-hint data-i18n="hint.idle">{t('hint.idle')}</em>
+    <em data-hint data-i18n="hint.idle">
+      {t('hint.idle')}
+    </em>
   </div>
 </section>
+
+<script>
+  import { startStaff } from '@/features/staff';
+
+  startStaff(document.querySelector<HTMLElement>('#overture'));
+</script>
 
 <style>
   section {
@@ -107,6 +112,23 @@ const sections = movements.filter((m) => m.id !== 'overture');
 
   .staff-nav .short {
     display: none;
+  }
+
+  /* While the staff is drawn: each link exactly over its drawn label (features/staff/nav.ts sets --x, --y, --size),
+   * its text transparent so the canvas shows; pointers fall through to the canvas, the keyboard still lands here. */
+  .staff-nav.live {
+    top: 0;
+    bottom: 0;
+    pointer-events: none;
+  }
+
+  .staff-nav.live a {
+    left: var(--x);
+    top: var(--y);
+    font-size: var(--size);
+    color: transparent;
+    transform: translate(-50%, -0.8em);
+    pointer-events: none;
   }
 
   .title {
@@ -164,7 +186,9 @@ const sections = movements.filter((m) => m.id !== 'overture');
     pointer-events: none;
   }
 
+  /* The piece's name may be Chinese (彩云追月): only a real italic face may slant, so Chinese stays upright. */
   .hint em {
+    font-synthesis: none;
     font-family: var(--serif);
     font-size: 17px;
     letter-spacing: 0;

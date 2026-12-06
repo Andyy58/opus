@@ -88,13 +88,11 @@ export const roles: readonly Role[] = [
 ];
 
 /**
- * The span of the roll: it starts a little before the first role and runs to "now", slightly past the start of the
- * current month so the open-ended bar has room to breathe. Nudges are fractions of a month, as in the prototype.
+ * The roll starts `lead` months before the first role and runs to "now", which is read from the visitor's clock at
+ * run time (core/roll.ts). `rows` is the height of the roll in rows; the gutter's black keys sit on `sharps`.
  */
 export const rollSpan = {
-  start: '2024-05' as YearMonth,
-  startNudge: -0.45,
-  now: '2026-12' as YearMonth,
-  nowNudge: 0.15,
+  lead: 0.45,
   rows: 5,
+  sharps: [1, 3, 4],
 } as const;

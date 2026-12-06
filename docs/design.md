@@ -77,7 +77,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   scrolls itself. It opens on the current role. Company logos are the noteheads. Each role's pill fills to show
   progress through it. The keyboard gutter is wide enough to read as a keyboard. "Play through" runs briskly.
 - **Works.** A thematic catalogue: number, title and tags, an eight-note incipit derived from the title, year; rows
-  open to a description and link. Row rules are strings that can be plucked.
+  open to a description and link, one at a time, the first open to begin with. Row rules are strings that can be
+  plucked; a mouse crossing a row plucks its rule and plays a soft step.
 - **Notes.** A short bio in the owner's voice, a Studies card (the university seal, degree, dates), and Ensemble
   (languages, libraries, tools). No instrument lists, key changes or tune pickers here.
 - **Coda.** The invitation and links. At the very bottom only, a faint pixel-art duet fades in behind the text: a
@@ -90,6 +91,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 - The lid can be closed. Closed, the bar is one line of small text — state, piece, composer, time — and the string
   alone across the bottom.
 - The programme (piece list) opens from the bar.
+- Pressing a key sounds that key's own pitch, outside the piece, and turns the sound on. A piece played to its end
+  is answered with a shower of petals. One hidden tune (seven notes, in any key) fills the page with colour.
 
 ## Type
 

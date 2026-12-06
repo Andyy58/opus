@@ -1,0 +1,286 @@
+---
+// One catalogue entry (components/sections/Works.astro): number, title and tags, incipit, year. The head is one
+// <button> (it covers the head) with aria-expanded / aria-controls that opens the row to its description and link
+// ([data-more]); features/works wires it, sets [data-open] on the row while open, and draws the rule (the canvas) as
+// a string. Without scripts the description stays visible and the rule is the border.
+import { formatDate, list, translate, type DateSpec, type Key, type Locale } from '@/content/i18n';
+import type { Work } from '@/content/works';
+import Incipit from './Incipit.astro';
+
+interface Props {
+  locale: Locale;
+  work: Work;
+  /** Catalogue number, from 1. */
+  n: number;
+}
+
+const { locale, work, n } = Astro.props;
+const t = (key: Key, vars?: Record<string, number>) => translate(locale, key, vars);
+const base = `works.items.${work.id}` as const;
+const no = { n };
+const years: DateSpec | undefined = work.ongoing ? `yearNow:${work.year}` : undefined;
+const topics = list(locale, `${base}.topics`);
+const more = `work-${work.id}-more`;
+---
+
+<article class="work" data-work={work.id} aria-labelledby={`work-${work.id}`} data-reveal>
+  <div class="head">
+    <span class="no" data-i18n="works.no" data-i18n-vars={JSON.stringify(no)}>
+      {t('works.no', no)}
+    </span>
+    <div class="hd">
+      <h3 id={`work-${work.id}`}>
+        <button class="toggle" type="button" aria-expanded="true" aria-controls={more}>
+          <span class="title" data-i18n={`${base}.title`}>
+            {t(`${base}.title`)}
+          </span>
+        </button>
+      </h3>
+      <p class="tags mono">
+        {work.tags.join(' · ')}
+        {topics.map((topic, k) => (
+          <>
+            {' · '}
+            <span data-i18n={`${base}.topics.${k}`}>{topic}</span>
+          </>
+        ))}
+      </p>
+    </div>
+    <Incipit title={translate('en', `${base}.title`)} />
+    {years ? (
+      <span class="yr mono" data-date={years}>
+        {formatDate(locale, years)}
+      </span>
+    ) : (
+      <span class="yr mono">{work.year}</span>
+    )}
+  </div>
+  <div class="more" id={more} data-more>
+    <div>
+      <p data-i18n={`${base}.desc`}>{t(`${base}.desc`)}</p>
+      <a class="mono" href={work.url} target="_blank" rel="noopener" data-i18n="works.view">
+        {t('works.view')}
+      </a>
+    </div>
+  </div>
+  <canvas class="rule" aria-hidden="true"></canvas>
+</article>
+
+<style>
+  .work {
+    --sh: clamp(14px, 1.7vw, 24px);
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    position: relative;
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1.35fr) minmax(170px, 0.7fr) 92px;
+    gap: 6px clamp(16px, 2.6vw, 36px);
+    padding: 26px 0 30px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* Once the strings draw the rules, the border only keeps its place. */
+  :global(.works[data-live]) .work {
+    border-bottom-color: transparent;
+  }
+
+  .head {
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .no {
+    color: var(--mute);
+    white-space: nowrap;
+    font-size: 19px;
+    font-style: italic;
+  }
+
+  .hd {
+    min-width: 0;
+  }
+
+  h3 {
+    font-size: clamp(28px, 3.6vw, 52px);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+  }
+
+  .toggle {
+    text-align: start;
+    line-height: inherit;
+  }
+
+  /* The button covers the whole head, so a click anywhere on the row's head opens it. */
+  .toggle::after {
+    content: '';
+    position: absolute;
+    inset: -12px 0;
+  }
+
+  .toggle:focus-visible {
+    outline: 0;
+  }
+
+  .toggle:focus-visible::after {
+    outline: 2px solid var(--hi);
+    outline-offset: 2px;
+  }
+
+  /* Hovered, focused or open: the title eases aside and a notehead settles in front of it. Nothing changes size. */
+  .title {
+    position: relative;
+    display: inline-block;
+    transition:
+      transform 0.7s var(--ease),
+      color 0.45s ease-in;
+  }
+
+  .title::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--sh) * -1);
+    top: 0.46em;
+    width: 0.3em;
+    height: 0.21em;
+    border-radius: 50%;
+    background: var(--hi);
+    opacity: 0;
+    transform: rotate(-22deg) scale(0.4);
+    transition:
+      opacity 0.45s ease-in,
+      transform 0.7s var(--ease);
+  }
+
+  .tags {
+    margin-top: 10px;
+    color: var(--mute);
+    transition: transform 0.7s var(--ease) 0.05s;
+  }
+
+  .work:is(:hover, :has(.toggle:focus-visible), [data-open]) :is(.title, .tags) {
+    transform: translateX(var(--sh));
+  }
+
+  .work:is(:hover, :has(.toggle:focus-visible), [data-open]) .title::before {
+    opacity: 1;
+    transform: rotate(-22deg) scale(1);
+  }
+
+  .work[data-open] .title {
+    color: var(--hi);
+  }
+
+  .head > :global(.inc) {
+    justify-self: end;
+  }
+
+  .yr {
+    justify-self: end;
+    color: var(--mute);
+    white-space: nowrap;
+  }
+
+  /* The collapsible region: open without scripts; with them, closed until the row is opened. */
+  .more {
+    grid-column: 2 / 4;
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.6s var(--ease);
+  }
+
+  .more > div {
+    min-height: 0;
+    overflow: hidden;
+    padding-left: var(--sh);
+    transition: visibility 0s;
+  }
+
+  @media (scripting: enabled) {
+    .work:not([data-open]) .more {
+      grid-template-rows: 0fr;
+    }
+
+    /* Hidden once closed, so its link leaves the tab order; shown at once when it opens. */
+    .work:not([data-open]) .more > div {
+      visibility: hidden;
+      transition-delay: 0.6s;
+    }
+  }
+
+  .more p {
+    max-width: 38em;
+    margin: 14px 0 12px;
+    font-size: clamp(18px, 1.5vw, 21px);
+  }
+
+  .more a {
+    display: inline-block;
+    margin: 2px 0 4px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--ink);
+    text-decoration: none;
+    transition:
+      color 0.4s ease-in,
+      border-color 0.4s ease-in;
+  }
+
+  .more a:hover {
+    color: var(--hi);
+    border-color: var(--hi);
+  }
+
+  /* The string strip straddles the row's bottom edge; the string rests on the edge and never swings out of it. */
+  .rule {
+    position: absolute;
+    left: 0;
+    bottom: -14px;
+    width: 100%;
+    height: 28px;
+    pointer-events: none;
+  }
+
+  @media (max-width: 760px) {
+    .work {
+      grid-template-columns: minmax(44px, auto) minmax(0, 1fr);
+    }
+
+    .head {
+      align-items: start;
+    }
+
+    .no {
+      padding-top: 7px;
+    }
+
+    .yr {
+      display: none;
+    }
+
+    .head > :global(.inc) {
+      grid-column: 2;
+      justify-self: start;
+      max-width: 210px;
+      margin-top: 4px;
+    }
+
+    .more {
+      grid-column: 2;
+    }
+  }
+
+  /* Reduced motion: the same states without travel. */
+  @media (prefers-reduced-motion: reduce) {
+    .work:is(:hover, :has(.toggle:focus-visible), [data-open]) :is(.title, .tags) {
+      transform: none;
+    }
+
+    .more {
+      transition: none;
+    }
+  }
+</style>

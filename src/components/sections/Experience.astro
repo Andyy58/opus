@@ -1,13 +1,15 @@
 ---
-// II. Experience (docs/design.md § Sections): the movement head, the row of role chips, and every role in full.
-// Hooks for M4: [data-roll] is the empty container the piano roll is built in; each role is an
-// <article data-role="<id>"> and each chip an <a data-chip="<id>">.
+// II. Experience (docs/design.md § Sections): the movement head, the role chips, and every role in full. That list is
+// the whole section without scripts. features/roll enhances it in place ([data-live] on the section): the chips
+// become buttons, the controls and the piano roll (experience/Roll.astro) appear, and the roles stack so one shows
+// at a time below the roll, with a plucked string along its top edge.
 import type { Locale } from '@/content/i18n';
 import { roles } from '@/content/experience';
 import { translate } from '@/content/i18n';
 import MovementHead from '../MovementHead.astro';
 import Role from '../experience/Role.astro';
 import RoleLogo from '../experience/RoleLogo.astro';
+import Roll from '../experience/Roll.astro';
 
 interface Props {
   locale: Locale;
@@ -16,85 +18,198 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<section id="experience" class="pad" data-movement="experience" data-mark-lang="it" aria-labelledby="experience-title">
+<section
+  id="experience"
+  class="pad"
+  data-movement="experience"
+  data-mark-lang="it"
+  aria-labelledby="experience-title"
+  data-xp
+>
   <div class="wrap">
     <MovementHead locale={locale} id="experience" />
-    <nav
-      class="chips"
-      aria-label={translate(locale, 'roll.roles')}
-      data-i18n-attr="aria-label:roll.roles"
-      data-reveal
-    >
-      {
-        roles.map((role) => (
+    <div class="xbar" data-reveal>
+      <nav class="chips" aria-label={translate(locale, 'roll.roles')} data-i18n-attr="aria-label:roll.roles">
+        {roles.map((role) => (
           <a href={`#role-${role.id}`} data-chip={role.id}>
             <RoleLogo role={role} size={26} />
             <span class="mono" lang="en">
               {role.org}
             </span>
           </a>
-        ))
-      }
-    </nav>
-    <div class="roll" data-roll></div>
-    <div class="roles">
-      {roles.map((role, i) => <Role locale={locale} role={role} n={i + 1} total={roles.length} />)}
+        ))}
+      </nav>
+      <div class="xctl mono">
+        <button
+          type="button"
+          aria-label={translate(locale, 'roll.prev')}
+          data-i18n-attr="aria-label:roll.prev"
+          data-roll-prev
+          data-no-ripple
+        >
+          ←
+        </button>
+        <button type="button" data-roll-play data-no-ripple>
+          <span aria-hidden="true" data-roll-icon>
+            ▶
+          </span>
+          <span class="lb" data-i18n="roll.playThrough">
+            {translate(locale, 'roll.playThrough')}
+          </span>
+        </button>
+        <button
+          type="button"
+          aria-label={translate(locale, 'roll.next')}
+          data-i18n-attr="aria-label:roll.next"
+          data-roll-next
+          data-no-ripple
+        >
+          →
+        </button>
+      </div>
+    </div>
+    <Roll locale={locale} />
+    <p class="mono cap" data-i18n="roll.hint">
+      {translate(locale, 'roll.hint')}
+    </p>
+    <div class="roles" data-roll-detail>
+      <canvas aria-hidden="true" data-roll-string></canvas>
+      {roles.map((role, i) => (
+        <Role locale={locale} role={role} n={i + 1} total={roles.length} />
+      ))}
     </div>
   </div>
 </section>
+
+<script>
+  import { initRoll } from '@/features/roll';
+
+  for (const section of document.querySelectorAll<HTMLElement>('[data-xp]')) initRoll(section);
+</script>
 
 <style>
   .pad {
     padding: clamp(70px, 11vh, 140px) 0;
   }
 
+  .xbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    margin-top: 26px;
+  }
+
   .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 26px;
   }
 
-  .chips a {
+  .chips > :global(*) {
     display: flex;
     align-items: center;
     gap: 9px;
     padding: 5px 14px 5px 5px;
     border: 1px solid var(--rule);
     border-radius: 99px;
+    background: none;
     color: var(--mute);
     text-decoration: none;
     transition:
       color 0.25s,
       border-color 0.25s,
+      background 0.25s,
       transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .chips a:hover {
+  .chips > :global(*:hover) {
     color: var(--ink);
     border-color: var(--ink);
     transform: translateY(-2px);
+  }
+
+  .chips > :global([aria-pressed='true']) {
+    color: var(--paper);
+    background: var(--hi);
+    border-color: var(--hi);
   }
 
   .chips :global(.logo) {
     border-width: 1px;
   }
 
-  .roll:empty {
+  .xctl,
+  .cap,
+  canvas {
     display: none;
   }
 
+  :global([data-live]) .xctl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .xctl button {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--ink);
+    border-radius: 99px;
+    background: none;
+    color: var(--ink);
+    transition:
+      background 0.2s,
+      color 0.2s,
+      opacity 0.2s;
+  }
+
+  .xctl button:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .xctl button:disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  :global([data-live]) .cap {
+    display: block;
+    margin: 12px 0 0;
+    color: var(--mute);
+  }
+
   .roles {
+    position: relative;
     margin-top: clamp(26px, 4.5vh, 50px);
   }
 
+  /* One role at a time: the panels share one grid cell, so the section keeps the height of the tallest. */
+  :global([data-live]) .roles {
+    display: grid;
+  }
+
+  :global([data-live]) canvas {
+    position: absolute;
+    left: 0;
+    top: -22px;
+    display: block;
+    width: 100%;
+    height: 44px;
+    pointer-events: none;
+  }
+
   @media (max-width: 760px) {
-    .chips a {
+    .chips > :global(*) {
       padding: 4px;
     }
 
     /* The name stays readable for assistive tech; the logo is what shows. */
-    .chips .mono {
+    .chips .mono,
+    .xctl .lb {
       position: absolute;
       width: 1px;
       height: 1px;

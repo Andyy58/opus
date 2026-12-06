@@ -231,6 +231,10 @@ export const zh = {
     play: '播放',
     again: '再来一次！',
     keyboard: '钢琴键盘',
+    region: '键盘与曲目',
+    playPiece: '播放{piece}',
+    pausePiece: '暂停{piece}',
+    hiddenTune: 'K. 265 — 你一定听过。✿',
   },
   footer: {
     fine: 'Fine',

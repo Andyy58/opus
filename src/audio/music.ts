@@ -177,6 +177,15 @@ export const music = {
   taste(ms?: number): void {
     start((t) => transport.taste(t, ms), null);
   },
+  /**
+   * Sound one key by itself, outside the piece (a key of the bottom bar's keyboard pressed). Struck and left to
+   * ring; listeners hear it like any other note. The piece's position does not move.
+   */
+  strike(pitch: number, velocity = 0.8): void {
+    const engine = soundOn.get() ? unlock() : null;
+    if (engine && instrument) instrument.noteOn(pitch, velocity, engine.context.currentTime, 0);
+    notify(pitch, velocity, false, 0);
+  },
   /** Make another piece current; each piece keeps its own position. */
   use(id: string): void {
     command((t) => transport.use(t, id));

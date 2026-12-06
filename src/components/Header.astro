@@ -21,21 +21,23 @@ const t = (key: Key) => translate(locale, key);
 <header class="top">
   <a class="id" href="#overture" aria-label={t('site.home')} data-i18n-attr="aria-label:site.home" data-header-id>
     <Mark id="header-mark" class="fav" />
-    <span class="who" data-i18n="site.name">{t('site.name')}</span>
+    <span class="who" data-i18n="site.name">
+      {t('site.name')}
+    </span>
     <em class="mk" data-header-mark></em>
   </a>
   <nav class="mono" aria-label={t('nav.label')} data-i18n-attr="aria-label:nav.label">
-    {
-      movements.map((m) => (
-        <a href={`#${m.id}`} data-nav={m.id}>
-          <i>{m.numeral}</i>
-          <span data-i18n={`movements.${m.id}`}>{t(`movements.${m.id}`)}</span>
-        </a>
-      ))
-    }
+    {movements.map((m) => (
+      <a href={`#${m.id}`} data-nav={m.id}>
+        <i>{m.numeral}</i>
+        <span data-i18n={`movements.${m.id}`}>{t(`movements.${m.id}`)}</span>
+      </a>
+    ))}
   </nav>
   <div class="right">
-    <span class="bloomtag mono" data-bloom-tag data-i18n="meter.mono">{t('meter.mono')}</span>
+    <span class="bloomtag mono" data-bloom-tag data-i18n="meter.mono">
+      {t('meter.mono')}
+    </span>
     <Seal locale={locale} size="small" />
     <SoundSwitch locale={locale} />
   </div>

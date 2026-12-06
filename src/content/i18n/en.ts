@@ -204,7 +204,8 @@ export const en = {
       "When I'm away from my IDE, I spend my time gaming, listening to music, or playing the piano. I also love hitting the badminton court and going for late-night walks :D",
     ],
     /** The last paragraph ends in the LinkedIn link: the words before it, the link, and what follows it. */
-    bioLast: "Have fun exploring my site! Just like me, it's always growing, evolving, and forever under construction, so what you see today might not be what you see next time. If you'd like to chat, feel free to reach out and connect with me on",
+    bioLast:
+      "Have fun exploring my site! Just like me, it's always growing, evolving, and forever under construction, so what you see today might not be what you see next time. If you'd like to chat, feel free to reach out and connect with me on",
     bioLink: 'LinkedIn',
     bioEnd: '!',
     studies: 'Studies',
@@ -241,6 +242,10 @@ export const en = {
     play: 'Play',
     again: 'Again!',
     keyboard: 'Piano keyboard',
+    region: 'Keyboard and programme',
+    playPiece: 'Play {piece}',
+    pausePiece: 'Pause {piece}',
+    hiddenTune: 'K. 265 — you know the one. ✿',
   },
   footer: {
     fine: 'Fine',

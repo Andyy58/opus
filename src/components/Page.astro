@@ -13,6 +13,7 @@ import Notes from './sections/Notes.astro';
 import Coda from './sections/Coda.astro';
 import Stage from './stage/Stage.astro';
 import Meter from './stage/Meter.astro';
+import Bar from './bar/Bar.astro';
 
 interface Props {
   locale: Locale;
@@ -35,13 +36,19 @@ const { locale } = Astro.props;
     <Coda locale={locale} />
   </main>
   <Meter locale={locale} />
-  {/* ── MOUNT bar ── M5: the bottom bar (keyboard, lid, programme) goes here, last in <body>. */}
+  <Bar locale={locale} />
 </Base>
 
 <script>
   import { initTheme } from '@/platform/theme';
   import { initReveal } from '@/features/reveal';
+  import { startTelemetry } from '@/features/telemetry';
+  import { startSound } from '@/features/sound';
+  import { startPlay } from '@/features/play';
 
+  startTelemetry();
   initTheme();
   initReveal();
+  startSound();
+  startPlay();
 </script>

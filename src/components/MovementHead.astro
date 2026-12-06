@@ -17,8 +17,12 @@ const markKey = `marks.${id}` as const;
 
 <div class="mv" data-reveal>
   <span class="num">{movement?.numeral}</span>
-  <h2 id={`${id}-title`} data-i18n={titleKey}>{translate(locale, titleKey)}</h2>
-  <span class="mark" lang={movement?.markLang} data-i18n={markKey}>{translate(locale, markKey)}</span>
+  <h2 id={`${id}-title`} data-i18n={titleKey}>
+    {translate(locale, titleKey)}
+  </h2>
+  <span class="mark" lang={movement?.markLang} data-i18n={markKey}>
+    {translate(locale, markKey)}
+  </span>
 </div>
 
 <style>

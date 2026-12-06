@@ -1,0 +1,38 @@
+---
+// The programme (docs/design.md § Bottom bar): every piece in the registry, opened from the bar's piece title, and the
+// short notice shown when the piece changes. Rendered from the registry, so a new piece file appears with no code
+// change; features/bar/programme.ts opens it, marks the current piece and switches the words with the language.
+import { translate, type Locale } from '@/content/i18n';
+import { pieces } from '@/content/pieces';
+import { clock } from '@/features/bar/status';
+import './programme.css';
+
+interface Props {
+  locale: Locale;
+  durations: Readonly<Record<string, number>>;
+}
+
+const { locale, durations } = Astro.props;
+---
+
+<div class="prog" id="bar-programme" data-bar-programme data-no-ripple>
+  <h4 class="mono" id="bar-programme-title" data-i18n="bar.programme">
+    {translate(locale, 'bar.programme')}
+  </h4>
+  <ul role="listbox" aria-labelledby="bar-programme-title">
+    {pieces.map((p, i) => (
+      <li role="option" data-id={p.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={-1}>
+        <span class="dot" aria-hidden="true" />
+        <span class="t" data-piece-text="title">
+          {p.title[locale]}
+        </span>
+        <span class="mono d">{clock(durations[p.id] ?? 0)}</span>
+        <span class="s">
+          <span data-piece-text="composer">{p.composer[locale]}</span> —{' '}
+          <span data-piece-text="subtitle">{p.subtitle[locale]}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+</div>
+<div class="bar-toast" role="status" data-bar-toast></div>

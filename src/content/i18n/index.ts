@@ -12,7 +12,11 @@ export { monthCount, monthName, monthYear, parseYearMonth, type YearMonth } from
 
 /** en's shape with every leaf widened (strings to string, lists to string[]): what each dictionary must provide. */
 type Shape<T> = {
-  readonly [K in keyof T]: T[K] extends string ? string : T[K] extends readonly string[] ? readonly string[] : Shape<T[K]>;
+  readonly [K in keyof T]: T[K] extends string
+    ? string
+    : T[K] extends readonly string[]
+      ? readonly string[]
+      : Shape<T[K]>;
 };
 export type Dict = Shape<typeof en>;
 
