@@ -13,6 +13,7 @@ export { add as addRipple, count as rippleCount } from './ripples';
 export { addString, drawString, type StringHandle, type StringOptions } from './strings';
 export { reducedMotion, surface, type Surface } from './canvas';
 export { css, mix, rgbOf, type RGB } from './color';
+export { WASH } from './wash';
 
 export interface StageElements {
   wash: HTMLElement | null;

@@ -23,12 +23,8 @@ One line each: what the shortcut is, and what would retire it. Remove the line w
   consoles ask.
 - Reduced-motion paths have been read in code but not checked on a real device, and the sampled piano's sound has
   not been approved → the owner's next walk-through; fix what it turns up.
-- The Pavane's MIDI was played in freely, so its "beats" are even slices of time, not the music's beats, and a
-  touch can begin or end mid-phrase → replace it with a file written out against a grid, or mark its beats by hand.
 - A touch now sounds several notes and each adds 1% of colour, so colour arrives two to three times faster per touch
   than when a touch was one chord → retune `NOTE` in `core/bloom.ts` if the owner finds it too quick.
-- Other layers reach `stage/` through `@/stage` by convention only → an import rule like the one for `@/audio`, if
-  the owner wants it enforced.
 - The Netlify analytics proxy forwards the visitor's address only as Netlify passes it on (`X-Forwarded-For`) →
   after the first production deploy, check that Umami's countries look plausible; if every visit comes from one
   place, move the collector proxy into a small edge function that sets the header.

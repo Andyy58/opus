@@ -1,7 +1,8 @@
 // The bar's top edge is a string (docs/design.md § Bottom bar): every sounding note plucks it above its own key, and
 // each time it is drawn the keys and the bar's ground are cut to its shape — a clip-path polygon in --edge, with
 // 12 px of key reaching above the bar to fill a rise — so the line is the keys' real edge and never lies across a
-// key. The same cut follows the string down when the lid closes (lid.ts sets `lid`). The lid's tab stands on the
+// key. The same cut follows the string down when the lid closes (lid.ts sets `lid`). The string also shows how far
+// through the piece the position is, in colour. The lid's tab stands on the
 // string and is cut to it from the other side (--tab-edge), so the line is the tab's foot as well.
 //
 // The string is stepped and drawn by the stage (addString) only while it moves; the polygon is rebuilt only in its
@@ -10,7 +11,7 @@
 import { music } from '@/audio';
 import { Str } from '@/core/strings';
 import { token } from '@/platform/theme';
-import { addString, bloom, reducedMotion } from '@/stage';
+import { addString, bloom, css, mix, reducedMotion, rgbOf } from '@/stage';
 
 /** How far the keys reach above the bar, px; must match the 12 px inset in Bar.astro's styles. */
 const ALLOWANCE = 12;
@@ -108,17 +109,29 @@ export function createEdge(bar: HTMLElement, canvas: HTMLCanvasElement, tab: HTM
     cut = true;
   };
 
-  // Ink at rest; while the piece plays itself, the accent as far as the page has bloomed.
-  const stroke = (): string => {
+  // The string is also the piece's progress: as far along it as the position is through the piece, it takes the
+  // highlight colour — ink in monochrome, the rose as the page blooms — and the rest stays ink.
+  const stroke = (ctx: CanvasRenderingContext2D, width: number): string | CanvasGradient => {
     const ink = token('--ink');
-    if (!music.state.get().playing) return ink;
-    return `color-mix(in srgb, ${ink}, ${token('--bloom-hi')} ${Math.round(bloom.get() * 100)}%)`;
+    const { time, duration } = music.state.get();
+    const done = duration > 0 ? Math.max(0, Math.min(1, time / duration)) : 0;
+    const b = bloom.get();
+    if (done === 0 || b === 0) return ink;
+    const played = css(mix(rgbOf('--ink'), rgbOf('--bloom-hi'), b));
+    const line = ctx.createLinearGradient(0, 0, width, 0);
+    line.addColorStop(0, played);
+    line.addColorStop(done, played);
+    line.addColorStop(done, ink);
+    line.addColorStop(1, ink);
+    return line;
   };
 
   const handle = addString({ canvas, str, stroke, after });
+  // Redrawn when the position or the piece changes, and as colour arrives.
   music.state.subscribe((s, was) => {
-    if (s.playing !== was.playing) handle.wake();
+    if (s.time !== was.time || s.duration !== was.duration || s.id !== was.id) handle.wake();
   });
+  bloom.subscribe(() => handle.wake());
 
   return {
     pluck(x, velocity) {

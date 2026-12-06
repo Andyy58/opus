@@ -28,7 +28,9 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 
 ## Music
 
-- Sound is off until the visitor turns it on. Nothing plays by itself.
+- Sound is off until the visitor turns it on. Nothing plays by itself. The choice is remembered: a visitor who left
+  sound on gets it back at their first click or key press on a later visit (a browser allows no earlier), with no
+  taste played.
 - There is one current piece and one position in it. Everything that plays — a touch, the staff, scrolling, the
   roll, play-through, the taste when sound is turned on — moves that same position.
 - **A touch plays a beat.** A strum, a click, a cursor crossing a works row, a notch of scrolling, a month passing
@@ -101,6 +103,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 
 - A piano keyboard. Its top edge is a string that every sounding note plucks above its key. The keys, and the lid's
   tab standing on it, are cut to the string's shape, so the line is their edge and never lies across them.
+- The string is also the piece's progress: from the left, as far as the position is through the piece, it takes the
+  highlight colour (ink in monochrome, the rose as the page blooms).
 - Pressing a key sounds that key's own pitch and turns the sound on.
 - The lid can be closed. Closed, the bar is one line of small text — state, piece, composer, time — and the string
   alone across the bottom. The tab, the meter and the end of the page move with the lid; the page above never jumps.

@@ -32,6 +32,7 @@ skip or delete a check to get past it; if a rule is wrong, say so and propose th
 
 1. **Imports only flow downward**, roughly `core → content → platform → audio / stage → features → components`;
    the exact table is ARCHITECTURE.md § Layers. Features never import each other; they talk through signals.
+   `audio/` and `stage/` are imported only through `@/audio` and `@/stage`.
 2. **All sound goes through `music`** (`@/audio`). Nothing outside `src/audio/` touches `AudioContext` or a sound library.
 3. **One frame loop.** `requestAnimationFrame` is called only in `src/platform/frame.ts`; everything else subscribes.
    No polling timers.

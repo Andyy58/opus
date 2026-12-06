@@ -14,8 +14,11 @@ const MARGIN = 3;
 export interface StringOptions {
   canvas: HTMLCanvasElement;
   str: Str;
-  /** The stroke colour each time it is drawn, e.g. () => token('--ink'). Defaults to ink. */
-  stroke?: () => string;
+  /**
+   * The stroke each time it is drawn, e.g. () => token('--ink'); it is given the context and the strip's width so it
+   * can paint a gradient along the string. Defaults to ink.
+   */
+  stroke?: (ctx: CanvasRenderingContext2D, width: number) => string | CanvasGradient;
   lineWidth?: number;
   /** Runs after every draw, e.g. to cut an element to the string's shape. */
   after?: () => void;
@@ -64,7 +67,7 @@ export function addString(opts: StringOptions): StringHandle {
     s.clear();
     str.step();
     str.contain(h / 2 - MARGIN);
-    ctx.strokeStyle = stroke();
+    ctx.strokeStyle = stroke(ctx, w);
     ctx.lineWidth = lineWidth;
     drawString(ctx, str, 0, w, h / 2);
     dirty = false;

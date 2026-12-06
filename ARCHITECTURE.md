@@ -21,9 +21,9 @@ Two further rules:
 
 - **Features do not import each other.** They share state through signals (below). A feature can be deleted without
   touching another.
-- **Other layers see `audio/` only through `@/audio`** (its `index.ts`), never its internals. `stage/` is used the
-  same way, through `@/stage`; the one exception is `components/stage/Stage.astro`, which reads the wash's table
-  from `@/stage/wash` at build time.
+- **Other layers see `audio/` only through `@/audio`, and `stage/` only through `@/stage`** (each one's `index.ts`),
+  never their internals. What is inside can then be reorganised without touching a feature, and each layer keeps
+  one place where its rules hold (who may make sound; who owns a canvas and when it is drawn).
 
 `tools/` holds build-time code (the MIDI converter and its Vite plugin). `scripts/` holds the repo checks.
 `reference/` is the frozen prototype. None of them is imported by `src/`.

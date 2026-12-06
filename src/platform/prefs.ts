@@ -6,6 +6,8 @@ export interface Prefs {
   theme: string;
   /** The bottom bar's lid: 'shut' or 'open'. */
   lid: string;
+  /** Sound: 'on' or 'off'. */
+  sound: string;
 }
 export type PrefKey = keyof Prefs;
 

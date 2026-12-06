@@ -97,7 +97,8 @@ AGENTS.md hard rule 9.
   enumerations only; the one free-form value is an error message, cut to ~80 characters with addresses removed,
   deduplicated, at most three per page view.
 - **Events, and why each earns its place** (page views come from the tracker itself):
-  - `sound {on}` — whether visitors take up the site's central invitation (the initial value is not reported).
+  - `sound {on}` — whether visitors take up the site's central invitation (the initial value is not reported, nor
+    is sound coming back from a remembered setting).
   - `piece {id}` — whether the programme is found and which pieces people choose.
   - `language {to}` — how much the Chinese page is used, to judge the effort the copy deserves.
   - `movement {id}` — how far down people read; once per section per page view. The overture is left out: it is
@@ -157,3 +158,20 @@ in its written rhythm, and a touch during a beat lets the next beat join it in t
 - **A layer that wakes draws in the same frame.** The frame loop remembers whether an element was on screen, so the
   roll's fill no longer trails the playhead each time scrolling resumes.
 - **Stage helpers come through `@/stage`.** Two features had imported them from files inside `src/stage/`.
+
+## 2026-12-05 — The stage is imported only through `@/stage`, and the check enforces it
+
+Asked of the owner and agreed. Sub-agents had twice reached into files inside `src/stage/`; a convention that is
+broken on first contact is worth a rule. The same reasoning as for `@/audio`: the inside can be reorganised freely,
+and the layer keeps one surface where its rules hold.
+
+## 2026-12-05 — The bar's string shows progress, and the Pavane stays
+
+The owner asked for the string along the bottom bar to show how far through the piece the position is: the played
+part takes the highlight colour, so it is ink in monochrome and shows as colour arrives. The Pavane's file was played
+in freely, so its beats are even slices rather than the music's own; the owner listened and is happy with it.
+
+## 2026-12-05 — The sound setting is remembered
+
+Asked for by the owner, so a returning visitor need not turn sound on each time. Browsers allow no sound before
+the visitor's first click or key press, so that is when it comes back; until then the switch truthfully says off.

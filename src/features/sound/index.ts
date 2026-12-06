@@ -2,12 +2,16 @@
 // action — turns sound on and off. Turning it on plays a short taste of the piece from the shared position. The
 // header switch says which state it is in; the call to action steps aside once sound is on (its .on class).
 //
+// The choice is remembered. A browser lets no page make sound before the visitor has clicked or pressed a key, so
+// a returning visitor who left sound on gets it back at their first click or key press anywhere, without a taste.
+//
 // Someone playing a silent page is nudged once: after a few notes the hint line ([data-hint]) points at the switch
 // for a moment and the switch shakes. The hint's own text belongs to the staff; this only borrows the line and puts
 // back whatever key it found, unless the staff has written something new meanwhile.
 import { music } from '@/audio';
 import type { Key, Vars } from '@/content/i18n';
 import { t } from '@/platform/i18n';
+import { getPref, setPref } from '@/platform/prefs';
 
 /** Notes played on a silent page before the nudge (the prototype's sixth touch). */
 const NUDGE_AFTER = 6;
@@ -86,6 +90,23 @@ function nudger(buttons: readonly HTMLElement[]): { cancel(): void } {
   return { cancel: () => restore?.() };
 }
 
+/**
+ * Sound was on when the visitor left: turn it on again at the first input the browser counts as theirs. A press on
+ * a sound switch is left to the switch.
+ */
+function restore(): void {
+  // What browsers accept as the visitor's own act: a key, a mouse press, the end of a touch.
+  const types = ['keydown', 'mousedown', 'pointerup', 'touchend'] as const;
+  const disarm = (): void => types.forEach((type) => removeEventListener(type, act, true));
+  function act(e: Event): void {
+    if (e.target instanceof Element && e.target.closest('[data-sound]')) return disarm();
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;
+    disarm();
+    if (!music.soundOn.get()) music.setSound(true);
+  }
+  types.forEach((type) => addEventListener(type, act, true));
+}
+
 let started = false;
 
 /** Wire every [data-sound] element. Idempotent; call once from the page's client script. */
@@ -108,6 +129,8 @@ export function startSound(): void {
   music.soundOn.subscribe((on) => {
     render(buttons, on);
     if (on) nudge.cancel();
+    setPref('sound', on ? 'on' : 'off');
   });
+  if (getPref('sound') === 'on') restore();
   render(buttons, music.soundOn.get());
 }

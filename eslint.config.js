@@ -57,6 +57,14 @@ const zones = [
     message: `Import audio only through its facade: \`import { … } from '@/audio'\`, never '@/audio/<file>'. If the facade lacks what you need, add it to src/audio/index.ts. See ${LAYERS} and § Music.`,
   },
   {
+    target: ['core', 'content', 'platform', 'audio', 'features', 'components', 'layouts', 'pages'].map(
+      (l) => `./src/${l}`,
+    ),
+    from: './src/stage',
+    except: ['./index.ts'],
+    message: `Import the stage only through its index: \`import { … } from '@/stage'\`, never '@/stage/<file>'. If the index lacks what you need, export it from src/stage/index.ts. See ${LAYERS}.`,
+  },
+  {
     target: './src',
     from: ['./tools', './scripts', './reference'],
     message: `src/ never imports tools/ (build time), scripts/ (repo checks) or reference/ (the frozen prototype). Rewrite what you need inside src/. See ${LAYERS}.`,

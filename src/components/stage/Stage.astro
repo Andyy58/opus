@@ -2,7 +2,7 @@
 // The stage: the wash behind the page, the water just above it, and the petals over everything. All decoration, so
 // all aria-hidden and never in the way of a pointer. The client script starts colour accounting and every layer
 // (src/stage). Page.astro includes this once.
-import { WASH } from '@/stage/wash';
+import { WASH } from '@/stage';
 
 const box = ([left, top, width, height]: readonly number[]) =>
   `left:${left}vw;top:${top}vh;width:${width}vw;height:${height}vh`;

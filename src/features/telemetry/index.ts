@@ -5,6 +5,7 @@ import { music } from '@/audio';
 import { movements, site, type MovementId } from '@/content/site';
 import type { WorkId } from '@/content/works';
 import { lang } from '@/platform/i18n';
+import { getPref } from '@/platform/prefs';
 import { reportError, track, type OutboundId } from '@/platform/telemetry';
 import { bloom } from '@/stage';
 
@@ -12,7 +13,13 @@ import { bloom } from '@/stage';
 const READING_BAND = '-50% 0px -49% 0px';
 
 function watchMusic(): void {
-  music.soundOn.subscribe((on) => track('sound', { on }));
+  // Sound coming back on because it was left on last time is the remembered setting, not a choice made now.
+  let remembered = getPref('sound') === 'on';
+  music.soundOn.subscribe((on) => {
+    const restored = on && remembered;
+    remembered = false;
+    if (!restored) track('sound', { on });
+  });
   // Only the programme changes the piece (docs/design.md § Music), so every change is the visitor's choice.
   music.state.subscribe((now, was) => {
     if (now.id !== was.id) track('piece', { id: now.id });
