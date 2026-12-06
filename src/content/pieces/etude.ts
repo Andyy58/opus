@@ -1,6 +1,7 @@
 // Chopin, Étude Op. 25 No. 5, the più lento middle section, from a MIDI of a performance.
 import { definePiece } from '@/core/score';
-import opening from './etude.mid?from=0&opening';
+// One track holds both hands: the right hand's figures lie from E4 up, the melody and the bass below.
+import opening from './etude.mid?from=0&split=64&opening';
 
 export default definePiece({
   order: 1,

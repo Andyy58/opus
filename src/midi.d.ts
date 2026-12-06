@@ -7,9 +7,10 @@ declare module '*.mid' {
   export default notes;
 }
 
-// `./<id>.mid?from=<note>&opening`: the piece's opening line from that note on — the top pitch (MIDI number) of each
-// of its first onsets (tools/midi/convert.ts `openingLine`).
+// `./<id>.mid?from=<note>&opening`: the right hand's first bars from that note on (tools/midi/convert.ts `opening`).
+// Further options go before `&opening`: `split=<pitch>` where one track holds both hands, `bpm=<tempo>` where the
+// file was played in freely and its grid does not follow the bars.
 declare module '*&opening' {
-  const pitches: readonly number[];
-  export default pitches;
+  const opening: import('@/core/score').Opening;
+  export default opening;
 }

@@ -8,6 +8,23 @@ export interface Localized {
   zh: string;
 }
 
+/** One bar of the right hand, as written out of the MIDI at build time. */
+export interface OpeningBar {
+  /** The bar's length as recorded, ms (before the piece's stretch). */
+  readonly ms: number;
+  /** Each chord: [when (0–1 through the bar), length (in bars), ...MIDI pitches]. */
+  readonly chords: readonly (readonly number[])[];
+}
+
+/** The right hand's first bars (tools/midi/convert.ts `opening`): what the page writes out of a piece. */
+export interface Opening {
+  /** The top note of each of the first four chords, MIDI pitches. */
+  readonly line: readonly number[];
+  /** Beats in a bar. */
+  readonly beats: number;
+  readonly bars: readonly OpeningBar[];
+}
+
 /** What a piece's `<id>.ts` default-exports (through definePiece). */
 export interface PieceMeta {
   /** Position in the programme, ascending. */
@@ -27,10 +44,10 @@ export interface PieceMeta {
   /** Index of the note playback starts from (to skip an introduction). Default 0. */
   start?: number;
   /**
-   * The piece's opening line from `start` on, as MIDI pitches: `import opening from './<id>.mid?from=<start>&opening'`.
-   * The hero staff writes its first four notes; the works catalogue takes its incipits from it.
+   * The right hand's first bars from `start` on: `import opening from './<id>.mid?from=<start>&opening'`. The hero
+   * staff writes its first four notes; each row of the works catalogue writes one bar and sings it in time.
    */
-  opening: readonly number[];
+  opening: Opening;
   /** How much slower than the MIDI the piece is played (1 = as recorded). Default 1. */
   stretch?: number;
   /** Pause after the last note before the piece comes round again, in ms. */
@@ -48,8 +65,8 @@ export interface Piece extends PieceMeta {
 export function definePiece(meta: PieceMeta): PieceMeta {
   if ((meta.stretch ?? 1) <= 0) throw new Error('definePiece: stretch must be positive.');
   if ((meta.start ?? 0) < 0) throw new Error('definePiece: start must not be negative.');
-  if (meta.opening.length < 8) {
-    throw new Error("definePiece: opening needs at least 8 notes; import it from './<id>.mid?from=<start>&opening'.");
+  if (meta.opening.line.length < 4 || meta.opening.bars.length === 0) {
+    throw new Error("definePiece: opening is empty; import it from './<id>.mid?from=<start>&opening'.");
   }
   if (Math.abs(meta.sharps) > 7) throw new Error('definePiece: sharps must be between -7 and 7.');
   return meta;

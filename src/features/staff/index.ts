@@ -74,7 +74,7 @@ export function startStaff(section: HTMLElement | null): void {
     drawStaff(s.ctx, {
       layout,
       strings,
-      steps: navSteps(p?.opening),
+      steps: navSteps(p?.opening.line),
       hot: hot(),
       bloom: bloom.get(),
       tempo: p?.tempo ?? '',

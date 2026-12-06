@@ -1,6 +1,6 @@
 // The Coda's links (docs/design.md § Sections): the rule under each is a string, as under the works' rows. A cursor
-// coming onto a link plucks it where it crossed and plays a beat; keyboard focus plucks it in the middle. The lift,
-// the colour and the sign's little strike are the Coda's styles. Without scripts the rule is a plain line.
+// coming onto a link plucks it where it crossed and plays a beat; keyboard focus plucks it in the middle. The lift
+// and the colour are the Coda's styles. Without scripts the rule is a plain line.
 import { music } from '@/audio';
 import { Str } from '@/core/strings';
 import { addString, reducedMotion } from '@/stage';

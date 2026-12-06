@@ -46,9 +46,6 @@ export const analytics = {
   domains: 'azyyang.dev',
 } as const;
 
-/** The LinkedIn address, linked from the bio as well as the Coda. */
-export const linkedin = 'https://linkedin.com/in/andyy58/';
-
 /** The degree in the Studies card: first and (expected) last month. */
 export const studies = { start: '2022-09', end: '2028-04' } as const;
 

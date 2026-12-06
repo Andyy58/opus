@@ -40,6 +40,8 @@ interface Events {
   notes: RawNote[];
   /** [tick, 1 if the pedal went down / 0 if it came up] */
   pedals: [tick: number, down: number][];
+  /** The first time signature, [beats, beat unit]; 4/4 when the file states none. */
+  meter: [number, number];
 }
 
 function read(bytes: Uint8Array): Events {
@@ -49,6 +51,7 @@ function read(bytes: Uint8Array): Events {
   const tempos: Events['tempos'] = [];
   const notes: RawNote[] = [];
   const pedals: Events['pedals'] = [];
+  let meter: Events['meter'] | null = null;
 
   tracks.forEach((events, track) => {
     let tick = 0;
@@ -56,6 +59,7 @@ function read(bytes: Uint8Array): Events {
     for (const e of events) {
       tick += e.deltaTime;
       if (e.type === 'setTempo') tempos.push([tick, e.microsecondsPerBeat]);
+      else if (e.type === 'timeSignature') meter ??= [e.numerator, e.denominator];
       else if (e.type === 'controller' && e.controllerType === 64) pedals.push([tick, e.value >= 64 ? 1 : 0]);
       else if (e.type === 'noteOn') {
         const list = sounding.get(e.noteNumber) ?? [];
@@ -71,7 +75,7 @@ function read(bytes: Uint8Array): Events {
   notes.sort(byTuple);
   pedals.sort(byTuple);
   tempos.sort(byTuple);
-  return { ppq, tempos, notes, pedals };
+  return { ppq, tempos, notes, pedals, meter: meter ?? [4, 4] };
 }
 
 /**
@@ -92,12 +96,9 @@ export function beatStarts(bytes: Uint8Array): number[] {
   return starts;
 }
 
-/** Convert the bytes of a Standard MIDI File into the compact note array. */
-export function convertMidi(bytes: Uint8Array): CompactNotes {
-  const { ppq, tempos, notes, pedals } = read(bytes);
-  if (notes.length === 0) return [];
-
-  const seconds = (tick: number): number => {
+/** Seconds from the start of the file to `tick`, by its tempo map. */
+function clock(tempos: Events['tempos'], ppq: number): (tick: number) => number {
+  return (tick) => {
     let t = 0;
     let last = 0;
     let us = DEFAULT_TEMPO;
@@ -109,6 +110,14 @@ export function convertMidi(bytes: Uint8Array): CompactNotes {
     }
     return t + ((tick - last) * us) / ppq / 1e6;
   };
+}
+
+/** Convert the bytes of a Standard MIDI File into the compact note array. */
+export function convertMidi(bytes: Uint8Array): CompactNotes {
+  const { ppq, tempos, notes, pedals } = read(bytes);
+  if (notes.length === 0) return [];
+
+  const seconds = clock(tempos, ppq);
 
   // If the pedal is down when a key lifts, the note rings until the pedal comes up.
   const pedalEnd = (tick: number): number => {
@@ -135,27 +144,91 @@ export function convertMidi(bytes: Uint8Array): CompactNotes {
   return flat;
 }
 
-/** Notes that begin within this many ms of one another are one chord. */
-const CHORD_MS = 40;
+/** What the page writes out of a piece: see `opening`. The shape is core/score.ts `Opening`. */
+export interface OpeningData {
+  line: number[];
+  beats: number;
+  bars: { ms: number; chords: number[][] }[];
+}
+
+export interface OpeningOptions {
+  /** Index of the note the page starts the piece from (the piece's `start`). */
+  from?: number | undefined;
+  /** In a file with one track for both hands, the right hand is every note at or above this pitch. */
+  split?: number | undefined;
+  /**
+   * For a file played in freely, whose own grid does not follow the bars: the tempo it is played at, in quarter
+   * notes a minute. Bars are then counted in time from the first note instead of on the grid.
+   */
+  bpm?: number | undefined;
+}
+
+/** Notes that begin within this fraction of a quarter note of the one before are one chord (a rolled one, too). */
+const CHORD = 0.1;
+/** A note this fraction of a quarter early belongs to the bar it leads into. */
+const EARLY = 1 / 16;
+const BARS = 8;
 
 /**
- * The piece's opening as one line: the top pitch of each of its first `count` onsets, starting at note `from`
- * (where the page starts the piece). The hero staff writes the first four as its noteheads and the works
- * catalogue takes its incipits from the rest.
+ * The right hand's first bars, from where the page starts the piece: for each bar its length as recorded (ms) and
+ * its chords as [when (0–1 through the bar), length (in bars), ...pitches], leaving out bars that repeat an earlier
+ * one; and `line`, the top note of the first four chords. The hero staff writes the line; the works catalogue writes a bar in each row and sings it in time.
+ *
+ * The right hand is its own track where the file has one (the track that lies highest); otherwise it is every note
+ * from `split` up. Bars lie on the file's grid, counted from the first note, unless `bpm` says to count them in time.
  */
-export function openingLine(notes: CompactNotes, from = 0, count = 64): number[] {
+export function opening(bytes: Uint8Array, { from = 0, split = 60, bpm }: OpeningOptions = {}): OpeningData {
+  const { ppq, tempos, notes, meter } = read(bytes);
+  const first = notes[from];
+  if (!first) return { line: [], beats: meter[0], bars: [] };
+  const seconds = clock(tempos, ppq);
+  const perBar = (4 * meter[0]) / meter[1]; // quarter notes in a bar
+  // A note's place in quarter notes from the first note, on the grid or in time.
+  const t0 = seconds(first[0]);
+  const at = (tick: number): number => (bpm ? ((seconds(tick) - t0) * bpm) / 60 : (tick - first[0]) / ppq);
+
+  const tracks = [...new Set(notes.map((n) => n[4]))];
+  const median = (track: number): number => {
+    const pitches = notes.filter((n) => n[4] === track).map((n) => n[1]);
+    pitches.sort((a, b) => a - b);
+    return pitches[pitches.length >> 1] ?? 0;
+  };
+  const top = tracks.reduce((best, t) => (median(t) > median(best) ? t : best), tracks[0] ?? 0);
+  const hand = notes.slice(from).filter((n) => (tracks.length > 1 ? n[4] === top : n[1] >= split));
+
+  const bars = new Map<number, number[][]>();
   const line: number[] = [];
-  let since = Infinity;
-  for (let q = from * 4; q + 3 < notes.length; q += 4) {
-    const pitch = notes[q + 1] as number;
-    since = q === from * 4 ? Infinity : since + (notes[q] as number);
-    if (since > CHORD_MS) {
-      if (line.length === count) break;
-      line.push(pitch);
-      since = 0;
+  let last = -Infinity;
+  for (const [tick, pitch, length] of hand) {
+    const q = at(tick);
+    const k = Math.floor((q + EARLY) / perBar);
+    if (k < 0) continue;
+    const chords = bars.get(k) ?? [];
+    bars.set(k, chords);
+    const chord = chords[chords.length - 1];
+    const span = at(tick + length) - q;
+    if (chord && q - last <= CHORD) {
+      chord.push(pitch);
+      chord[1] = Math.max(chord[1] as number, span / perBar);
     } else {
-      line[line.length - 1] = Math.max(line[line.length - 1] as number, pitch);
+      chords.push([Math.max(0, q / perBar - k), span / perBar, pitch]);
     }
+    last = q;
   }
-  return line;
+  const round = (x: number): number => Math.round(x * 1000) / 1000;
+  const out: OpeningData['bars'] = [];
+  const seen = new Set<string>();
+  for (const [k, raw] of [...bars].sort((a, b) => a[0] - b[0])) {
+    for (const c of raw) if (line.length < 4) line.push(Math.max(...c.slice(2)));
+    const chords = raw.map(([when = 0, len = 0, ...ps]) => [round(when), round(len), ...ps]);
+    // A bar that only repeats one already taken adds nothing to the catalogue; nor does a bar with one chord in it.
+    const same = JSON.stringify(chords);
+    if (chords.length < 2 || out.length === BARS || seen.has(same)) continue;
+    seen.add(same);
+    const ms = bpm
+      ? (perBar * 60000) / bpm
+      : (seconds(first[0] + (k + 1) * perBar * ppq) - seconds(first[0] + k * perBar * ppq)) * 1000;
+    out.push({ ms: Math.round(ms), chords });
+  }
+  return { line, beats: meter[0], bars: out };
 }

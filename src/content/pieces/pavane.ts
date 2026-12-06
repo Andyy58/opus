@@ -1,6 +1,7 @@
 // Ravel, Pavane pour une infante défunte, from a MIDI of a performance.
 import { definePiece } from '@/core/score';
-import opening from './pavane.mid?from=0&opening';
+// Played in freely, both hands on one track: bars are counted in time at the marked tempo, the right hand from C4.
+import opening from './pavane.mid?from=0&split=60&bpm=70&opening';
 
 export default definePiece({
   order: 3,

@@ -1,11 +1,12 @@
 // Vite plugin: `import notes, { beats } from './piece.mid'` (static or dynamic) yields the compact note array from
 // convert.ts and the indices of the notes that begin each beat, so the browser never parses MIDI
-// (ARCHITECTURE.md § Music). `import opening from './piece.mid?from=<note>&opening'` yields only the piece's
-// opening line from that note on (a few dozen pitches), small enough to ship with the page. Registered in astro.config.ts; Vitest picks it up
+// (ARCHITECTURE.md § Music). `import opening from './piece.mid?from=<note>&opening'` yields only the right hand's
+// first bars from that note on (convert.ts `opening`; `split=<pitch>` and `bpm=<tempo>` are its other options),
+// small enough to ship with the page. Registered in astro.config.ts; Vitest picks it up
 // through getViteConfig.
 import { readFile } from 'node:fs/promises';
 import type { ViteUserConfig } from 'astro';
-import { beatStarts, convertMidi, openingLine } from './convert.ts';
+import { beatStarts, convertMidi, opening } from './convert.ts';
 
 // Vite itself is Astro's dependency, not ours, so its Plugin type is reached through Astro's config type.
 type Plugin = Extract<NonNullable<ViteUserConfig['plugins']>[number], { name: string }>;
@@ -27,8 +28,9 @@ export function midiPlugin(): Plugin {
       const bytes = new Uint8Array(await readFile(file));
       const query = new URLSearchParams(id.slice(file.length + 1));
       if (query.has('opening')) {
-        const line = openingLine(convertMidi(bytes), Number(query.get('from') ?? 0));
-        return { code: `export default ${JSON.stringify(line)};\n`, map: null };
+        const number = (name: string): number | undefined => (query.has(name) ? Number(query.get(name)) : undefined);
+        const data = opening(bytes, { from: number('from'), split: number('split'), bpm: number('bpm') });
+        return { code: `export default ${JSON.stringify(data)};\n`, map: null };
       }
       const notes = JSON.stringify(convertMidi(bytes));
       const beats = JSON.stringify(beatStarts(bytes));

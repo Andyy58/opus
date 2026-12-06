@@ -182,7 +182,7 @@ export const en = {
         topics: ['Chrome extension'],
       },
       portfolio: {
-        title: 'Portfolio website (previous edition)',
+        title: 'Portfolio website (prev)',
         desc: 'The site before this one: my personal corner of the web and digital sandbox, built with React and Tailwind. Opus is its next movement.',
         topics: [],
       },
@@ -204,11 +204,11 @@ export const en = {
       'What I enjoy most is the engineering behind complex systems: how the parts play together, where the abstractions break down, and the trade-offs that keep the whole thing reliable and fast. Lately that has taken me to where traditional software engineering meets AI, building agentic systems and learning how the models underneath them work. Give me an unfamiliar area and something interesting to build in it, and I am happy.',
       "Away from the keyboard (the computer one) I'm usually at the other one: I play the piano, with some violin and guitar on the side, which is how this page ended up as a score. Otherwise it's music, games, badminton, and late-night walks :D",
     ],
-    /** The last paragraph ends in the LinkedIn link: the words before it, the link, and what follows it. */
+    /** The last paragraph ends by pointing to the Coda: the words before the link, the link, and what follows it. */
     bioLast:
-      "Have a wander, and play something while you're here. Like me, this site is forever under construction, so it may sound different next time. If anything catches your ear, or you'd just like to chat, find me on",
-    bioLink: 'LinkedIn',
-    bioEnd: '!',
+      "Have a wander, and play something while you're here. Like me, this site is forever under construction, so it may sound different next time. If anything catches your eye, or you just want to chat, I'd love to hear from you! You can find my contact",
+    bioLink: 'below',
+    bioEnd: '.',
     studies: 'Studies',
     school: 'University of Waterloo',
     schoolSeal: 'University of Waterloo seal',
@@ -231,7 +231,7 @@ export const en = {
       resume: 'Résumé',
     },
     /** The line under the links: one of these, chosen afresh at each visit. */
-    closing: ['Spring will be here soon.', "Let's go on a journey!", 'Did it reach you?', 'Music is freedom.'],
+    closing: ['Spring will be here soon.', "Let's go on a journey!", 'Did it reach you?'],
   },
   bar: {
     underHands: 'Under your hands',

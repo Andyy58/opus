@@ -42,7 +42,7 @@ Humans are welcome to work the same way: read AGENTS.md, run `pnpm check`.
 ## Adding a piece of music
 
 Drop two files into `src/content/pieces/`: `<id>.mid` and `<id>.ts` (titles in both languages, composer, tempo
-marking, key signature, and its opening line, imported as in the pieces already there). Nothing else is needed; see
+marking, key signature, and its opening bars, imported as in the pieces already there). Nothing else is needed; see
 ARCHITECTURE.md § Music. A touch plays one beat of the piece,
 and beats are read from the MIDI's own quarter-note grid, so a file written out against a grid plays best.
 

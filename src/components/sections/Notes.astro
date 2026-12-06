@@ -3,7 +3,7 @@
 // The university seal is greyscale until the page has colour (--bloom).
 import { Image } from 'astro:assets';
 import { formatDate, list, translate, type DateSpec, type Key, type Locale } from '@/content/i18n';
-import { linkedin, studies } from '@/content/site';
+import { studies } from '@/content/site';
 import seal from '@/assets/uwaterloo-seal.png';
 import MovementHead from '../MovementHead.astro';
 
@@ -32,7 +32,7 @@ const ensemble = [
         ))}
         <p>
           <span data-i18n="notes.bioLast">{t('notes.bioLast')}</span>{' '}
-          <a href={linkedin} target="_blank" rel="noopener" data-i18n="notes.bioLink">
+          <a href="#coda" data-i18n="notes.bioLink">
             {t('notes.bioLink')}
           </a>
           <span data-i18n="notes.bioEnd">{t('notes.bioEnd')}</span>
@@ -100,8 +100,8 @@ const ensemble = [
 
   .bio p {
     margin: 0 0 1em;
-    font-size: clamp(21px, 2vw, 28px);
-    line-height: 1.34;
+    font-size: clamp(18px, 1.55vw, 22px);
+    line-height: 1.45;
   }
 
   .bio p:first-child::first-letter {

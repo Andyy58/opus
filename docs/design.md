@@ -53,8 +53,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 - The pieces: Chopin Étude Op. 25 No. 5, middle section (Più lento ♩ = 128), which the page opens with; 彩云追月
   (Andante ♩ = 92); Ravel's Pavane (Assez doux ♩ = 70). The piece is chosen from the programme in the bottom bar,
   nowhere else.
-- The page is written in the piece it plays: the staff's four noteheads are the piece's first four notes, and each
-  work's incipit is a passage of it. Both change with the programme. A chord is written by its top note.
+- The page is written in the piece it plays, from its right hand: the staff's four noteheads are its first four
+  notes (a chord by its top note), and each work's incipit is one of its first bars. Both change with the programme.
 - The piano should sound like a piano: sampled, with the instant synth only as a stand-in while samples load.
 
 ## Petals and water
@@ -68,7 +68,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 ## Motion
 
 - Nothing overshoots its bounds. A vibrating line never leaves its row, and never hides what it borders.
-- Hover and focus changes ease in; text never jumps. Titles shift aside for a notehead; incipit notes "sing".
+- Hover and focus changes ease in; text never jumps. Titles shift aside for a notehead; an incipit "sings" its bar in time, at the
+  piece's tempo.
 - Switching language is animated: the page cross-fades, and anything that changes size (header buttons, the meter)
   glides to its new shape. No abrupt reflow anywhere.
 - Reduced-motion visitors get the same page without travel: fades at most, no falling, no drifting.
@@ -97,15 +98,16 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   fills to show progress through it. The keyboard gutter is wide enough to read as a keyboard, and a key chooses the
   role on its row. Holding an arrow key turns the roll steadily; a single press steps to the next role. "Play
   through" winds back to the start, silently, then runs briskly.
-- **Works.** A thematic catalogue: number, title and tags, an eight-note incipit (the row's passage of the current
-  piece), year; rows
+- **Works.** A thematic catalogue: number, title and tags, an incipit (one bar of the current piece's right
+  hand, its notes spaced as they fall in the bar), year; rows
   open to a description and link, one at a time, the first open to begin with. Row rules are strings that can be
   plucked; a mouse crossing a row plucks its rule and plays a beat, and resting on the catalogue plays.
-- **Notes.** A short bio in the owner's voice, a Studies card (the university seal, degree, dates), and Ensemble
+- **Notes.** A short bio in the owner's voice, set a little smaller than display text and ending by pointing to the
+  Coda for contact (no outside links in the prose), a Studies card (the university seal, degree, dates), and Ensemble
   (languages, libraries, tools). No instrument lists, key changes or tune pickers here.
 - **Coda.** The invitation and links, and the opus number small near the bottom ("Op. 01"). Each link has its sign
   (GitHub, LinkedIn, a sheet for the résumé) and a rule that is a string: a cursor coming onto it plucks the rule,
-  strikes the sign and plays a beat. Under the links, one short line, chosen afresh at each visit from a few. Behind the text, a
+  lifts the sign with the word and plays a beat. Under the links, one short line, chosen afresh at each visit from a few. Behind the text, a
   faint pixel-art duet: a violinist at the left, a pianist at the right. It comes only when the page is scrolled
   right to its end and is in full colour, only after a second there, and then very slowly; it leaves quickly.
 

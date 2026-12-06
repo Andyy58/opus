@@ -21,8 +21,12 @@ describe('MIDI conversion', () => {
     expect(cyzyBeats.slice(0, 5)).toEqual([0, 2, 7, 12, 17]);
   });
 
-  it("gives a piece's opening as one line, a chord by its top note: 彩云追月's theme begins E F♯ A B", () => {
-    expect(cyzyOpening.slice(0, 4)).toEqual([64, 66, 69, 71]);
-    expect(cyzyOpening).toHaveLength(64);
+  it("writes out the right hand's first bars: 彩云追月's theme begins E F♯ A B, in bars of four beats", () => {
+    expect(cyzyOpening.line).toEqual([64, 66, 69, 71]);
+    expect(cyzyOpening.beats).toBe(4);
+    expect(cyzyOpening.bars).toHaveLength(8);
+    // The first bar: E for a beat and a half, then F♯ A B C♯ E in quavers.
+    expect(cyzyOpening.bars[0]?.chords.map(([at]) => at)).toEqual([0, 0.375, 0.5, 0.625, 0.75, 0.875]);
+    expect(cyzyOpening.bars[0]?.chords.map((chord) => chord[2])).toEqual([64, 66, 69, 71, 73, 76]);
   });
 });

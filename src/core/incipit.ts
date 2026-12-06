@@ -1,7 +1,10 @@
-// A work's incipit: eight notes on a small five-line staff (docs/design.md § Sections, "Works"). They are a passage
-// of the piece the page is playing: each row of the catalogue takes the next eight notes of the piece's opening
-// line, so the first row begins as the piece does and the catalogue changes with the programme. Pure; the drawing
-// is components/works/Incipit.astro, redrawn by features/works when the piece changes.
+// A work's incipit: one bar of the right hand of the piece the page is playing, on a small five-line staff
+// (docs/design.md § Sections, "Works"). Each row of the catalogue takes the next bar of the piece's opening, so the
+// first row begins as the piece does and the catalogue changes with the programme. Every chord stands where it
+// falls in the bar, so the spacing is the rhythm; when the row sings, each lifts at its own moment and the bar
+// takes as long as it does in the piece. Pure: it returns numbers and SVG text; components/works/Incipit.astro draws
+// it at build time and features/works redraws it when the piece changes.
+import type { Opening, OpeningBar } from './score.ts';
 import { place } from './staff.ts';
 
 /** The drawing's box, in its own units (the prototype's viewBox). */
@@ -9,41 +12,63 @@ export const INCIPIT_WIDTH = 220;
 export const INCIPIT_HEIGHT = 56;
 /** The five staff lines, top to bottom. */
 export const INCIPIT_LINES: readonly number[] = [12, 20, 28, 36, 44];
-/** Notes in an incipit. */
-export const INCIPIT_NOTES = 8;
+/** Where the bar begins and how wide it is: a chord at time `at` (0–1) stands at LEFT + at × SPAN. */
+const LEFT = 18;
+const SPAN = 182;
+/** A note held this many beats or more is written with an open head. */
+const OPEN_BEATS = 1.8;
 
-export interface IncipitNote {
-  /** Centre of the notehead. */
+export interface IncipitChord {
+  /** When it sounds, 0–1 through the bar. */
+  readonly at: number;
+  /** Centre of its noteheads. */
   readonly x: number;
-  readonly y: number;
-  /** Staff position, 0 (top line) to 8 (bottom line), in half-spaces. */
-  readonly step: number;
-  /** The head's slant, as an SVG transform about its centre. */
-  readonly turn: string;
-  /** The stem, as an SVG path: it rises from the right of the head (low notes) or falls from its left (high ones). */
+  /** Each head's height and staff position (0 top line … 8 bottom line), highest first. */
+  readonly heads: readonly { readonly y: number; readonly step: number }[];
+  /** The stem, as an SVG path: up from the right of low notes, down from the left of high ones. */
   readonly stem: string;
-  /** The last note is a half note: an open head. */
-  readonly half: boolean;
+  /** Held long: open heads. */
+  readonly open: boolean;
 }
 
-/**
- * The incipit of catalogue row `row` (from 0) for a piece's opening line (MIDI pitches): the row's own eight notes
- * of it, each written where it sits on the staff. Rows past the end of the line come round to its beginning.
- */
-export function incipit(opening: readonly number[], row: number): IncipitNote[] {
-  const passages = Math.max(1, Math.floor(opening.length / INCIPIT_NOTES));
-  const from = (((row % passages) + passages) % passages) * INCIPIT_NOTES;
-  return opening.slice(from, from + INCIPIT_NOTES).map((pitch, k) => {
-    const step = place(pitch);
-    const x = 24 + k * 24.5;
-    const y = 12 + step * 4;
+/** The chords of one bar, each where it falls in the bar and its notes where they sit on the staff. */
+export function incipit(bar: OpeningBar, beats: number): IncipitChord[] {
+  return bar.chords.map(([at = 0, length = 0, ...pitches]) => {
+    const steps = [...new Set(pitches.map(place))].sort((a, b) => a - b);
+    const x = LEFT + at * SPAN;
+    const heads = steps.map((step) => ({ y: 12 + step * 4, step }));
+    const high = heads[0]?.y ?? 28;
+    const low = heads[heads.length - 1]?.y ?? 28;
+    const up = (high + low) / 2 >= 28;
     return {
+      at,
       x,
-      y,
-      step,
-      turn: `rotate(-22 ${x} ${y})`,
-      stem: step >= 4 ? `M${x + 4.3} ${y - 1}V${y - 21}` : `M${x - 4.3} ${y + 1}V${y + 21}`,
-      half: k === INCIPIT_NOTES - 1,
+      heads,
+      stem: up ? `M${x + 4.3} ${low - 1}V${high - 21}` : `M${x - 4.3} ${high + 1}V${low + 21}`,
+      open: length * beats >= OPEN_BEATS,
     };
   });
+}
+
+const round = (n: number): number => Math.round(n * 10) / 10;
+
+/**
+ * Catalogue row `row` (from 0) for a piece: the bar it writes, as the SVG text of its notes (one `<g class="n">` a
+ * chord, `--at` its moment in the bar), and how long the bar lasts as the page plays it, ms. Rows past the last bar
+ * come round to the first.
+ */
+export function incipitOf(opening: Opening, stretch: number, row: number): { notes: string; ms: number } {
+  const count = opening.bars.length;
+  const bar = opening.bars[((row % count) + count) % count];
+  if (!bar) return { notes: '', ms: 0 };
+  const notes = incipit(bar, opening.beats)
+    .map((c) => {
+      const x = round(c.x);
+      const heads = c.heads
+        .map((h) => `<ellipse cx="${x}" cy="${h.y}" rx="4.7" ry="3.3" transform="rotate(-22 ${x} ${h.y})"/>`)
+        .join('');
+      return `<g class="n${c.open ? ' half' : ''}" style="--at:${c.at}">${heads}<path d="${c.stem}"/></g>`;
+    })
+    .join('');
+  return { notes, ms: Math.round(bar.ms * stretch) };
 }
