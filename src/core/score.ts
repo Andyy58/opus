@@ -12,7 +12,7 @@ export interface Localized {
 export interface OpeningBar {
   /** The bar's length as recorded, ms (before the piece's stretch). */
   readonly ms: number;
-  /** Each chord: [when (0–1 through the bar), length (in bars), ...MIDI pitches]. */
+  /** Each chord: [when (0–1 through the bar), value (quarter notes: 0.5 a quaver, 1.5 a dotted crotchet), ...MIDI pitches]. */
   readonly chords: readonly (readonly number[])[];
 }
 
@@ -20,7 +20,7 @@ export interface OpeningBar {
 export interface Opening {
   /** The top note of each of the first four chords, MIDI pitches. */
   readonly line: readonly number[];
-  /** Beats in a bar. */
+  /** Quarter notes in a bar. */
   readonly beats: number;
   readonly bars: readonly OpeningBar[];
 }

@@ -99,7 +99,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   role on its row. Holding an arrow key turns the roll steadily; a single press steps to the next role. "Play
   through" winds back to the start, silently, then runs briskly.
 - **Works.** A thematic catalogue: number, title and tags, an incipit (one bar of the current piece's right
-  hand, its notes spaced as they fall in the bar), year; rows
+  hand, its notes spaced as they fall in the bar and written with their values: beams, flags, dots, triplets), year;
+  rows
   open to a description and link, one at a time, the first open to begin with. Row rules are strings that can be
   plucked; a mouse crossing a row plucks its rule and plays a beat, and resting on the catalogue plays.
 - **Notes.** A short bio in the owner's voice, set a little smaller than display text and ending by pointing to the

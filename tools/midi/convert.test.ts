@@ -25,8 +25,9 @@ describe('MIDI conversion', () => {
     expect(cyzyOpening.line).toEqual([64, 66, 69, 71]);
     expect(cyzyOpening.beats).toBe(4);
     expect(cyzyOpening.bars).toHaveLength(8);
-    // The first bar: E for a beat and a half, then F♯ A B C♯ E in quavers.
+    // The first bar: a dotted crotchet E, then F♯ A B C♯ E in quavers.
     expect(cyzyOpening.bars[0]?.chords.map(([at]) => at)).toEqual([0, 0.375, 0.5, 0.625, 0.75, 0.875]);
     expect(cyzyOpening.bars[0]?.chords.map((chord) => chord[2])).toEqual([64, 66, 69, 71, 73, 76]);
+    expect(cyzyOpening.bars[0]?.chords.map((chord) => chord[1])).toEqual([1.5, 0.5, 0.5, 0.5, 0.5, 0.5]);
   });
 });

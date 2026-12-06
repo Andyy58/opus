@@ -168,11 +168,35 @@ const CHORD = 0.1;
 /** A note this fraction of a quarter early belongs to the bar it leads into. */
 const EARLY = 1 / 16;
 const BARS = 8;
+/** The note values a chord may be written with, in quarter notes: semiquaver, triplet quaver, quaver, … semibreve. */
+const VALUES = [0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1, 1.5, 2, 3, 4];
+
+/**
+ * A hand never plays a run quite evenly: where most of a bar's chords share one value, those that came out as a
+ * neighbouring value (a triplet quaver heard as a quaver, say) are written with it too.
+ */
+function even(values: number[]): number[] {
+  const counts = new Map<number, number>();
+  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
+  const [most = 0, count = 0] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? [];
+  if (count < values.length * 0.6) return values;
+  return values.map((v) => (Math.max(v, most) / Math.min(v, most) <= 1.6 ? most : v));
+}
+
+/** The written value nearest to `quarters` (a played length is never exact), in quarter notes. */
+function value(quarters: number): number {
+  const nearest = VALUES.reduce((best, v) =>
+    Math.abs(Math.log(quarters / v)) < Math.abs(Math.log(quarters / best)) ? v : best,
+  );
+  return Math.round(nearest * 1000) / 1000;
+}
 
 /**
  * The right hand's first bars, from where the page starts the piece: for each bar its length as recorded (ms) and
- * its chords as [when (0–1 through the bar), length (in bars), ...pitches], leaving out bars that repeat an earlier
- * one; and `line`, the top note of the first four chords. The hero staff writes the line; the works catalogue writes a bar in each row and sings it in time.
+ * its chords as [when (0–1 through the bar), value (in quarter notes: how long until the next chord or the bar
+ * line, as the nearest written note value), ...pitches], leaving out bars that repeat an earlier one; `beats`, the
+ * quarter notes in a bar; and `line`, the top note of the first four chords. The hero staff writes the line; the
+ * works catalogue writes a bar in each row and sings it in time.
  *
  * The right hand is its own track where the file has one (the track that lies highest); otherwise it is every note
  * from `split` up. Bars lie on the file's grid, counted from the first note, unless `bpm` says to count them in time.
@@ -180,7 +204,7 @@ const BARS = 8;
 export function opening(bytes: Uint8Array, { from = 0, split = 60, bpm }: OpeningOptions = {}): OpeningData {
   const { ppq, tempos, notes, meter } = read(bytes);
   const first = notes[from];
-  if (!first) return { line: [], beats: meter[0], bars: [] };
+  if (!first) return { line: [], beats: (4 * meter[0]) / meter[1], bars: [] };
   const seconds = clock(tempos, ppq);
   const perBar = (4 * meter[0]) / meter[1]; // quarter notes in a bar
   // A note's place in quarter notes from the first note, on the grid or in time.
@@ -196,31 +220,29 @@ export function opening(bytes: Uint8Array, { from = 0, split = 60, bpm }: Openin
   const top = tracks.reduce((best, t) => (median(t) > median(best) ? t : best), tracks[0] ?? 0);
   const hand = notes.slice(from).filter((n) => (tracks.length > 1 ? n[4] === top : n[1] >= split));
 
+  // Each bar's chords as [when, in quarter notes from the bar line, ...pitches].
   const bars = new Map<number, number[][]>();
   const line: number[] = [];
   let last = -Infinity;
-  for (const [tick, pitch, length] of hand) {
+  for (const [tick, pitch] of hand) {
     const q = at(tick);
     const k = Math.floor((q + EARLY) / perBar);
     if (k < 0) continue;
     const chords = bars.get(k) ?? [];
     bars.set(k, chords);
     const chord = chords[chords.length - 1];
-    const span = at(tick + length) - q;
-    if (chord && q - last <= CHORD) {
-      chord.push(pitch);
-      chord[1] = Math.max(chord[1] as number, span / perBar);
-    } else {
-      chords.push([Math.max(0, q / perBar - k), span / perBar, pitch]);
-    }
+    if (chord && q - last <= CHORD) chord.push(pitch);
+    else chords.push([Math.max(0, q - k * perBar), pitch]);
     last = q;
   }
   const round = (x: number): number => Math.round(x * 1000) / 1000;
   const out: OpeningData['bars'] = [];
   const seen = new Set<string>();
   for (const [k, raw] of [...bars].sort((a, b) => a[0] - b[0])) {
-    for (const c of raw) if (line.length < 4) line.push(Math.max(...c.slice(2)));
-    const chords = raw.map(([when = 0, len = 0, ...ps]) => [round(when), round(len), ...ps]);
+    for (const c of raw) if (line.length < 4) line.push(Math.max(...c.slice(1)));
+    // A chord lasts until the next one, or the bar line: that is the value it is written with.
+    const values = even(raw.map(([when = 0], i) => value((raw[i + 1]?.[0] ?? perBar) - when)));
+    const chords = raw.map(([when = 0, ...pitches], i) => [round(when / perBar), values[i] as number, ...pitches]);
     // A bar that only repeats one already taken adds nothing to the catalogue; nor does a bar with one chord in it.
     const same = JSON.stringify(chords);
     if (chords.length < 2 || out.length === BARS || seen.has(same)) continue;
@@ -230,5 +252,5 @@ export function opening(bytes: Uint8Array, { from = 0, split = 60, bpm }: Openin
       : (seconds(first[0] + (k + 1) * perBar * ppq) - seconds(first[0] + k * perBar * ppq)) * 1000;
     out.push({ ms: Math.round(ms), chords });
   }
-  return { line, beats: meter[0], bars: out };
+  return { line, beats: perBar, bars: out };
 }

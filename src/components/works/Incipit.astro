@@ -1,6 +1,6 @@
 ---
 // A work's incipit: one bar of the right hand of the piece the page is playing, its chords spaced as they fall in
-// the bar (core/incipit.ts). Drawn at build time for the piece the page opens with; features/works rewrites
+// the bar and written with their values, beams and all (core/incipit.ts). Drawn at build time for the piece the page opens with; features/works rewrites
 // [data-notes] and --bar when another piece is chosen ([data-incipit] carries the row). Decorative. While the row is
 // played with, the bar "sings": each chord lifts at its own moment, and the bar lasts as long as it does in the
 // piece (features/works sets [data-sing] on the row, and [data-open] while it is open; the keyframes are here).
@@ -66,6 +66,18 @@ const bars = `M4 ${top}V${bottom}M${right - 3.5} ${top}V${bottom}M${right} ${top
     fill: none;
     stroke: currentcolor;
     stroke-width: 1;
+  }
+
+  /* Beams and dots are solid; the triplet's 3 is set small in the text face. */
+  .inc :global(.n rect),
+  .inc :global(.n circle),
+  .inc :global(.n text) {
+    fill: currentcolor;
+  }
+
+  .inc :global(.n text) {
+    font: italic 600 8.5px var(--serif);
+    text-anchor: middle;
   }
 
   .inc :global(.n.half ellipse) {

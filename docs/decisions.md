@@ -209,9 +209,13 @@ a walk seeded by the work's title, then eight notes in a row).
   grid does not follow the bars, so its bars are counted in time at the marked tempo (`bpm=70`); they are close to
   the written bars, not exact.
 - **How it is written.** The staff writes its four notes in their own octave where that is within a ledger line of
-  the staff. An incipit folds its notes into the staff, spaces them by time (no beams, flags or rests: the spacing is
-  the rhythm), and writes long notes with open heads. Singing, each chord lifts at its moment and the bar repeats
-  at its length in the piece.
+  the staff. An incipit folds its notes into the staff and spaces them by time. Each chord's value is how long it
+  lasts until the next chord or the bar line, as the nearest written value (semiquaver to semibreve, triplets and
+  dotted notes included); where most of a bar shares one value, near misses are written with it, since a hand never
+  plays a run quite evenly. Short notes of one beat share a beam, a lone one has a flag, a triplet its 3. Rests are
+  not written, and a held note under moving ones is written as short as the gap to the next chord. The first
+  version drew every note as a crotchet, which the owner rightly read as wrong. Singing, each chord lifts at its
+  moment, carrying its stretch of beam, and the bar repeats at its length in the piece.
 - The étude is first in the programme, so the page opens with it.
 
 ## 2026-12-06 — What the third walk-through changed elsewhere
