@@ -343,3 +343,20 @@ for how fast it is. Netlify's documentation does not name the collector host (it
 entry our page does not need, because the script is served from our own domain), so the host is the one observed
 on the live site; if Netlify moves it, the monitoring stops and the console errors return, and the entry needs
 updating. To drop the feature: disable it in Netlify and remove the host from `astro.config.ts`.
+
+## 2026-12-06 — The Coda plays, and what else the first release turned up
+
+From the owner, looking at the live site (all in v1.0.1):
+
+- **The Coda plays itself.** "In the Coda" is wherever its shortcut lands or lower: the section's top at the top of
+  the screen, or, where the section is shorter than the screen (phones), the page at its end. There, with the sound
+  on, the piece plays through from the shared position; petals come loose 1.75 times as often; and the duet uses
+  the same condition (with full colour) instead of the very end of the page. This is the one exception to "nothing
+  plays by itself": the visitor has turned the sound on and walked to the end. Leaving stops only what arriving
+  started (`features/coda/arrival.ts`).
+- **Staff notes, pointed at.** The note used to swell and its word switch to italic at once, which made the word
+  jump. Now note and word ease into the highlight colour and nothing else changes.
+- **The line under the name** is the owner's: "Computer Science at UWaterloo. Backend, distributed systems,
+  full-stack, agentic AI & ML."
+- **Chinese browsers** were being served English at `/`: the language redirect needed `force = true`, because a page
+  exists there.

@@ -12,7 +12,7 @@ export const en = {
   site: {
     name: 'Andy Yang',
     title: 'Andy Yang — Opus',
-    description: 'Computer Science at the University of Waterloo. Backend systems, full-stack, and agentic AI.',
+    description: 'Computer Science at UWaterloo. Backend, distributed systems, full-stack, agentic AI & ML.',
     home: 'Andy Yang — back to the top',
     skip: 'Skip to the music',
   },

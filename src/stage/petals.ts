@@ -38,6 +38,7 @@ const PINKS = ['--bloom-pink', '--bloom-blush', '--bloom-rose', '--bloom-mist'] 
 const petals: Petal[] = [];
 let layer: Surface | null = null;
 let energy = 0;
+let lift = 1;
 /** Petals still owed by a storm, and the time banked towards the next one, ms. */
 let owed = 0;
 let banked = 0;
@@ -90,13 +91,19 @@ export function boost(d: number): void {
   wake();
 }
 
+/** Make petals come loose `k` times as often as the page's colour alone would (1 is as usual). */
+export function setLift(k: number): void {
+  lift = Math.max(0, k);
+  if (rate(bloom.get()) > 0) wake();
+}
+
 /** How many petals are in the air now (for checks and tuning). */
 export const count = (): number => petals.length;
 
 /** The ambient chance per 60 fps frame that a petal comes loose, from colour and energy. */
 function rate(b: number): number {
   if (b <= 0) return 0;
-  return (0.3 + 0.7 * b) * ((b > 0.05 ? 0.0045 + 0.0045 * b * b : 0) + energy * 0.15);
+  return (0.3 + 0.7 * b) * ((b > 0.05 ? (0.0045 + 0.0045 * b * b) * lift : 0) + energy * 0.15);
 }
 
 function frame(dt: number): void {

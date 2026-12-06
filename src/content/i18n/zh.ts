@@ -7,7 +7,7 @@ export const zh = {
   site: {
     name: 'Andy Yang',
     title: 'Andy Yang — Opus',
-    description: '滑铁卢大学计算机科学专业在读。后端系统、全栈开发、AI Agent。',
+    description: '滑铁卢大学计算机科学专业在读。后端、分布式系统、全栈、AI Agent 与机器学习。',
     home: 'Andy Yang — 回到顶部',
     skip: '跳到正文',
   },

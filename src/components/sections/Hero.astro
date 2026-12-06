@@ -170,6 +170,8 @@ const sections = movements.filter((m) => m.id !== 'overture');
     color: var(--mute);
     font-size: clamp(17px, 1.5vw, 22px);
     font-style: italic;
+    /* Even lines when it wraps, never a last word on its own. */
+    text-wrap: balance;
   }
 
   .hint {

@@ -12,7 +12,7 @@ import { onFrame } from '@/platform/frame';
 import { lang } from '@/platform/i18n';
 import { resolvedTheme } from '@/platform/theme';
 import { bloom, reducedMotion, spawn, surface } from '@/stage';
-import { drawStaff, forgetInks } from './draw';
+import { drawStaff, easeGlow, forgetInks } from './draw';
 import { startHint } from './hint';
 import { startNav, type StaffNav } from './nav';
 
@@ -49,8 +49,10 @@ export function startStaff(section: HTMLElement | null): void {
   let nav: StaffNav | null = null;
 
   const hot = (): number => (focusHot >= 0 ? focusHot : pointerHot);
+  const glow = [0, 0, 0, 0];
 
-  const frame = (): void => {
+  const frame = (dt: number): void => {
+    if (easeGlow(glow, hot(), reducedMotion.get() ? Infinity : dt)) dirty = true;
     if (!s || (!dirty && strings.every((str) => str.energy < REST))) {
       stop?.();
       stop = null;
@@ -75,7 +77,7 @@ export function startStaff(section: HTMLElement | null): void {
       layout,
       strings,
       steps: navSteps(p?.opening.line),
-      hot: hot(),
+      glow,
       bloom: bloom.get(),
       tempo: p?.tempo ?? '',
       meter: p?.meter ?? [4, 4],

@@ -4,7 +4,7 @@
 import type { Str } from '@/core/strings';
 import { ledgers, lineOf, type StaffLayout } from '@/core/staff';
 import type { Key } from '@/content/i18n';
-import { lang, t } from '@/platform/i18n';
+import { t } from '@/platform/i18n';
 import { token } from '@/platform/theme';
 import { css, drawString, mix, rgbOf } from '@/stage';
 
@@ -29,8 +29,8 @@ export interface StaffScene {
   strings: readonly Str[];
   /** Where each section notehead sits, in half-lines down from the top line: the piece's first four notes. */
   steps: readonly number[];
-  /** Highlighted notehead, or -1. */
-  hot: number;
+  /** How far each notehead has taken its highlight, 0–1 (easeGlow). */
+  glow: readonly number[];
   bloom: number;
   tempo: string;
   meter: readonly [number, number];
@@ -42,10 +42,29 @@ export function label(i: number, narrow: boolean): string {
   return key ? t(key) : '';
 }
 
-/** The CSS font of the labels (Chinese is never slanted). */
-export function labelFont(size: number, hot: boolean): string {
-  const italic = hot && lang.get() === 'en' ? 'italic ' : '';
-  return `${italic}500 ${size}px ${token('--serif')}`;
+/** The CSS font of the labels: the same whether or not the note is pointed at, so the word never jumps. */
+export function labelFont(size: number): string {
+  return `500 ${size}px ${token('--serif')}`;
+}
+
+/** Seconds a notehead takes to gain or lose its highlight. */
+const GLOW_S = 0.28;
+
+/**
+ * Move each notehead's highlight a frame towards where it should be (all of it on `hot`, none elsewhere).
+ * Returns whether anything changed, so the caller knows to draw.
+ */
+export function easeGlow(glow: number[], hot: number, dt: number): boolean {
+  let changed = false;
+  for (let i = 0; i < glow.length; i++) {
+    const from = glow[i] ?? 0;
+    const to = i === hot ? 1 : 0;
+    if (from === to) continue;
+    const step = dt / GLOW_S;
+    glow[i] = to > from ? Math.min(to, from + step) : Math.max(to, from - step);
+    changed = true;
+  }
+  return changed;
 }
 
 /** Ink metrics of signs, measured once per glyph and face; fonts arriving late invalidate them. */
@@ -71,10 +90,10 @@ function sign(ctx: CanvasRenderingContext2D, ch: string, face: Face, x: number, 
 }
 
 export function drawStaff(ctx: CanvasRenderingContext2D, scene: StaffScene): void {
-  const { layout: l, strings, hot } = scene;
+  const { layout: l, strings } = scene;
   const { s, y0, width: w } = l;
   const ink = token('--ink');
-  const hi = css(mix(rgbOf('--mute'), rgbOf('--bloom-hi'), Math.min(1, scene.bloom * 1.3)));
+  const hi = mix(rgbOf('--mute'), rgbOf('--bloom-hi'), Math.min(1, scene.bloom * 1.3));
   // The clef, key and time signature sway together with the staff as a whole.
   const sway = (x: number): number => (strings.reduce((a, str) => a + str.at(x / w), 0) / 5) * 0.7;
 
@@ -104,10 +123,11 @@ export function drawStaff(ctx: CanvasRenderingContext2D, scene: StaffScene): voi
   scene.steps.forEach((step, i) => {
     const x = l.noteX[i] ?? 0;
     const y = y0 + (step * s) / 2 + (strings[lineOf(step)]?.at(x / w) ?? 0);
-    const on = hot === i;
-    const grow = on ? 1.15 : 1;
-    ctx.fillStyle = on ? hi : ink;
-    ctx.strokeStyle = on ? hi : ink;
+    // Pointed at, a note and its word take the highlight colour, eased in and out; nothing changes size or face.
+    const g = scene.glow[i] ?? 0;
+    const colour = css(mix(rgbOf('--ink'), hi, g * g * (3 - 2 * g)));
+    ctx.fillStyle = colour;
+    ctx.strokeStyle = colour;
     // A note outside the staff stands on its ledger lines.
     ctx.beginPath();
     for (const l of ledgers(step)) {
@@ -120,7 +140,7 @@ export function drawStaff(ctx: CanvasRenderingContext2D, scene: StaffScene): voi
     ctx.translate(x, y);
     ctx.rotate(-0.36);
     ctx.beginPath();
-    ctx.ellipse(0, 0, s * 0.66 * grow, s * 0.46 * grow, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, s * 0.66, s * 0.46, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     ctx.lineWidth = 1.4;
@@ -136,7 +156,7 @@ export function drawStaff(ctx: CanvasRenderingContext2D, scene: StaffScene): voi
     ctx.lineWidth = 1;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.font = labelFont(l.labelSize, on);
+    ctx.font = labelFont(l.labelSize);
     ctx.fillText(label(i, l.narrow), x, l.labelY);
   });
 }

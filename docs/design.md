@@ -31,7 +31,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 
 ## Music
 
-- Sound is off until the visitor turns it on. Nothing plays by itself. The choice is remembered: a visitor who left
+- Sound is off until the visitor turns it on. Nothing plays by itself, except in the Coda (below). The choice is
+  remembered: a visitor who left
   sound on gets it back at their first click or key press on a later visit (a browser allows no earlier), with no
   taste played.
 - There is one current piece and one position in it. Everything that plays — a touch, the staff, scrolling, the
@@ -52,6 +53,9 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   leaving stops it and the position goes back to the first note not yet heard. On a touch screen a tap on the staff
   starts it and another stops it.
 - Turning sound on plays one to two seconds of the piece at its own tempo, from the shared position.
+- **The Coda plays.** With the sound on, arriving in the Coda (where its shortcut lands, or lower) sets the piece
+  playing from the shared position, as the play button would; leaving stops it. Paused there by the visitor, it
+  stays paused until they come back.
 - A key of the bottom bar's keyboard sounds its own pitch, outside the piece.
 - The pieces: Chopin Étude Op. 25 No. 5, middle section (Più lento ♩ = 128), which the page opens with; 彩云追月
   (Andante ♩ = 92); Ravel's Pavane (Assez doux ♩ = 70). The piece is chosen from the programme in the bottom bar,
@@ -65,13 +69,15 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 - Petals fall only once there is colour; more of them as colour grows, noticeably present at 100%.
 - Scrolling shakes petals loose from the top of the screen in proportion to scroll speed, bounded (a handful per
   second at most). Lively, never a storm.
+- In the Coda they come loose a little more often.
 - About one petal in ten carries a water drop; drops are always rarer than petals. Splashes vary in ring count, reach
   and speed. There is no control for turning water off.
 
 ## Motion
 
 - Nothing overshoots its bounds. A vibrating line never leaves its row, and never hides what it borders.
-- Hover and focus changes ease in; text never jumps. Titles shift aside for a notehead; an incipit "sings" its bar in time, at the
+- Hover and focus changes ease in; text never jumps, and nothing swells: a note of the hero staff that is pointed
+  at takes the highlight colour, with its word, and keeps its size and its face. Titles shift aside for a notehead; an incipit "sings" its bar in time, at the
   piece's tempo.
 - Switching language is animated: the page cross-fades, and anything that changes size (header buttons, the meter)
   glides to its new shape. No abrupt reflow anywhere.
@@ -116,8 +122,9 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 - **Coda.** The invitation and links, and the opus number small near the bottom ("Op. 01"). Each link has its sign
   (GitHub, LinkedIn, a sheet for the résumé) and a rule that is a string: a cursor coming onto it plucks the rule,
   lifts the sign with the word and plays a beat. Under the links, one short line, chosen afresh at each visit from a few. Behind the text, a
-  faint pixel-art duet: a violinist at the left, a pianist at the right. It comes only when the page is scrolled
-  right to its end and is in full colour, only after a second there, and then very slowly; it leaves quickly.
+  faint pixel-art duet: a violinist at the left, a pianist at the right. It comes when the page is in the Coda
+  (where its shortcut lands, or lower) and in full colour, only after a second there, and then very slowly; it
+  leaves quickly.
 
 ## Bottom bar
 

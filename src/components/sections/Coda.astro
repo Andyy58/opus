@@ -1,8 +1,8 @@
 ---
 // V. Coda (docs/design.md § Sections): the invitation in three lines, the links (each with its sign, over a rule
 // that is a string: features/coda/links.ts), the closing line (one of a few: features/coda/closing.ts), the final barline,
-// the footer, and — only at the very end of the page, once it is in full colour — a faint pixel-art duet behind it
-// all (features/coda/duet.ts).
+// the footer, and — once the page is in the Coda and in full colour — a faint pixel-art duet behind it all
+// (features/coda/duet.ts). Arriving here also plays the piece and loosens more petals (features/coda/arrival.ts).
 // The duet's paths are the prototype's, as they are; their provenance is in docs/tech-debt.md.
 import { translate, type Key, type Locale } from '@/content/i18n';
 import { movements, site } from '@/content/site';
@@ -58,10 +58,12 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
 </section>
 
 <script>
+  import { initArrival } from '@/features/coda/arrival';
   import { initClosing } from '@/features/coda/closing';
   import { initDuet } from '@/features/coda/duet';
   import { initLinks } from '@/features/coda/links';
 
+  initArrival();
   initClosing();
   initDuet();
   initLinks();
