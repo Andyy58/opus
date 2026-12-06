@@ -360,3 +360,9 @@ From the owner, looking at the live site (all in v1.0.1):
   full-stack, agentic AI & ML."
 - **Chinese browsers** were being served English at `/`: the language redirect needed `force = true`, because a page
   exists there.
+
+## 2026-12-06 — The opus number is the major version
+
+The owner's rule: the opus number printed on the page changes only with a major version. `v1.x.y` is Opus 01,
+`v2.0.0` is Opus 02. A release is titled "Opus NN"; later releases within the same opus carry their version after
+it ("Opus 01 · v1.0.1"). Minor and patch releases never touch `site.opus`.

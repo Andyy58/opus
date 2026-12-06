@@ -67,6 +67,7 @@ skip or delete a check to get past it; if a rule is wrong, say so and propose th
 - **Accessibility where it is cheap**: semantic elements, keyboard reachability, visible focus, `lang` attributes,
   reduced motion respected. See docs/design.md § Accessibility.
 - **Commits** are small and say what changed for a visitor or a maintainer. Bump the opus number
-  (`src/content/site.ts`) only when the owner releases. A release is a published GitHub release, tagged `vX.Y.Z` and
-  titled "Opus NN", and it is the only thing that deploys the site (ARCHITECTURE.md § Build and deploy): never push
-  to the `release` branch.
+  (`src/content/site.ts`) only with a new major version, and only when the owner releases: the opus number is the
+  major version (`v2.0.0` is Opus 02; `v1.3.0` is still Opus 01). A release is a published GitHub release, tagged
+  `vX.Y.Z` and titled "Opus NN" (later ones in the same opus "Opus NN · vX.Y.Z"), and it is the only thing that
+  deploys the site (ARCHITECTURE.md § Build and deploy): never push to the `release` branch.

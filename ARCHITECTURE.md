@@ -161,4 +161,5 @@ back. `netlify.toml` holds the build settings, cache and security headers, and p
 policy is Astro's (`security.csp` in `astro.config.ts`): a `<meta>` in each page with hashes of its bundled scripts
 and styles, everything same-origin except the piano samples' host and the collector of Netlify's Real User Monitoring. An inline script written with `is:inline` must
 add its own hash with `scriptHash()` from `layouts/csp.ts`, or the browser will refuse it. CI runs `pnpm check` and
-the build on every push. The opus number in `src/content/site.ts` is the version shown in the footer ("Op. 01").
+the build on every push. The opus number in `src/content/site.ts` is the version shown in the footer ("Op. 01"); it is the release's major
+version, so it changes only with `vN.0.0`.
