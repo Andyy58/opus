@@ -48,7 +48,9 @@ and beats are read from the MIDI's own quarter-note grid, so a file written out 
 
 ## Deploying
 
-Netlify builds `main` with the settings in `netlify.toml`; nothing else is configured in the dashboard. Analytics
+The site goes live when a GitHub release is published (tag `op-NN`): a workflow checks that tag and moves the
+`release` branch to it, and Netlify deploys `release` with the settings in `netlify.toml`. In the Netlify dashboard
+the production branch is `release` and branch deploys are off; nothing else is configured there. Analytics
 (Umami Cloud) are proxied through the site's own domain and count only on the production hostname, so previews and
 local builds send nothing. The content-security policy is written into each page by Astro (`astro.config.ts`).
 

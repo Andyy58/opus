@@ -149,8 +149,11 @@ Anonymous, cookieless counts of how the page is used, through Umami Cloud (decid
 
 ## Build and deploy
 
-`pnpm build` produces `dist/`. Netlify builds from `main` (production) and from pull requests (previews);
-`netlify.toml` holds the build settings, cache and security headers, and per-language 404s. The content-security
+`pnpm build` produces `dist/`. The site changes only when the owner publishes a GitHub release: the release workflow
+(`.github/workflows/release.yml`) runs the checks on the release's tag (`op-NN`) and moves the `release` branch to
+it, and Netlify, whose production branch is `release`, builds and publishes that commit. Nobody pushes to `release`
+by hand, and pushes to `main` deploy nothing. Running the workflow by hand with an earlier tag puts that release
+back. `netlify.toml` holds the build settings, cache and security headers, and per-language 404s. The content-security
 policy is Astro's (`security.csp` in `astro.config.ts`): a `<meta>` in each page with hashes of its bundled scripts
 and styles, everything same-origin except the piano samples' host. An inline script written with `is:inline` must
 add its own hash with `scriptHash()` from `layouts/csp.ts`, or the browser will refuse it. CI runs `pnpm check` and

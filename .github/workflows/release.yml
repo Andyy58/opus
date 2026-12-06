@@ -1,0 +1,43 @@
+# A published GitHub release goes live: this moves the `release` branch to the release's tag, and Netlify, whose
+# production branch is `release`, deploys it. Nothing else moves that branch, so pushes to `main` never reach the
+# site on their own (ARCHITECTURE.md § Build and deploy). It can also be run by hand with a tag, to put an earlier
+# release back.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag to deploy (op-NN)
+        required: true
+
+permissions:
+  contents: write # to move the release branch
+
+concurrency: release
+
+jobs:
+  deploy:
+    # Drafts never fire `published`; a pre-release does, and is not for the live site.
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0 # the whole history, so the branch can be moved to any release
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The same gate as every commit, on exactly what is about to go live.
+      - run: pnpm check
+      - run: pnpm build
+      - name: Move the release branch to ${{ env.TAG }}
+        run: git push --force origin "HEAD:refs/heads/release"

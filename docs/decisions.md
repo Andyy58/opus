@@ -315,3 +315,17 @@ The owner's account, before the first deploy: the MIDI files for all three piece
 The source of the pixel-art duet in the Coda is not known. The owner judges both acceptable for a personal site; the
 line in `docs/tech-debt.md` says what to do if that changes. The résumé is published as it is, contact details
 included.
+
+## 2026-12-06 — The site deploys on a release, not on a push
+
+The owner wants the live site to change only at a release. Netlify deploys branches, not tags or GitHub releases, so
+a workflow bridges the two: publishing a GitHub release (tag `op-NN`) runs `pnpm check` and the build on that tag,
+then moves a `release` branch to it; Netlify's production branch is `release`, with branch deploys set to None.
+What goes live is exactly the tagged commit, nothing builds on Netlify between releases, and the workflow needs no
+secret. Pre-releases do not deploy. The workflow can be run by hand with an earlier tag to roll back.
+
+Considered and set aside: a Netlify build hook called from the workflow (needs a secret, and builds the tip of `main`
+rather than the tag); locking auto-publishing in Netlify and publishing by hand (builds on every push, and has no
+tie to the opus tags); Netlify's "stop builds" (it also blocks hooks and manual triggers).
+
+The Netlify side is the owner's to set: production branch `release`, branch deploys None.
