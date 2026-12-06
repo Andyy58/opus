@@ -164,6 +164,8 @@ const ensemble = [
     font-size: clamp(18px, 1.5vw, 22px);
     font-style: italic;
     line-height: 1.2;
+    /* Two even lines when it wraps, never a last word (or a last character, in Chinese) on its own. */
+    text-wrap: balance;
   }
 
   .school em {

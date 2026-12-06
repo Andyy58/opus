@@ -2,8 +2,6 @@
 
 One line each: what the shortcut is, and what would retire it. Remove the line when it is paid.
 
-- Chinese copy is a rough machine translation → the owner will rewrite `src/content/i18n/zh.ts`; agents keep
-  it complete and in step with English, but do not polish it.
 - Dark theme tokens are stubs that repeat the light values → design the night palette once the light site is complete.
 - Provenance of two assets is unrecorded: the pixel-art duet in the Coda and the Pavane MIDI file → note the source
   and licence of each, or replace them.
@@ -11,7 +9,6 @@ One line each: what the shortcut is, and what would retire it. Remove the line w
 - Two hard rules are only partly mechanical: "canvases read colours through `@/platform/theme`" (the colour check
   catches literals, not the route) and "no user-facing literals" (misses literal attributes in `.astro` and strings
   passed through variables) → tighten each when it first lets something through.
-- Chinese titles and subtitles of the pieces (`src/content/pieces/*.ts`) are rough, like the rest of the Chinese.
 - Link previews have no image (`og:image`) → draw a 1200 × 630 card in the site's style and add it to
   `layouts/Base.astro`.
 - No sitemap or robots.txt: two URLs, each with a canonical link and hreflang alternates → add them if search

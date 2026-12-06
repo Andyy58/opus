@@ -289,3 +289,20 @@ folder, and the sentence in `docs/design.md` that ranked the prototype below it.
 Comments in the code that say a number or a look is "the prototype's" are left as provenance. The converter's test
 still holds the prototype's note arrays (`tools/midi/prototype-score.json`) as its expected output. The folder is in
 git history up to commit `23dfb11`, and the prototypes live in the owner's private `portfolio-site-ideas` project.
+
+## 2026-12-06 — The Chinese is written for Chinese readers
+
+The owner had a translator rewrite `src/content/i18n/zh.ts` whole: not line by line from the English, but as someone
+working in China's tech industry would write their own page and résumé. What that settled:
+
+- **Engineers' own terms stay in English** where that is what is said: Agent (AI Agent, 多 Agent 系统), Harness, RAG,
+  LLM, Prompt Cache, AI Infra, Embedding, Query, CI Runner, Co-op. Evaluation is 评测, tracing 链路追踪, a job
+  application 网申. One term per concept across the file.
+- **Lists of terms are joined with 、** and sentences use full-width punctuation.
+- **Sentences split across keys** (the bio's last line with its link, the degree line, the sound switch) are worded
+  so the space the markup puts between the parts falls after punctuation, not inside a phrase.
+- The page title is "Andy Yang — Opus" in both languages; works are numbered "No. {n}"; 《彩云追月》 carries its
+  title marks where it is named in a sentence.
+
+When English copy changes, the Chinese for it should be written the same way, not translated word for word. The
+owner still has the last word on any of it.

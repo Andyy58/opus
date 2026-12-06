@@ -5,7 +5,7 @@ import opening from './cyzy.mid?from=192&opening';
 export default definePiece({
   order: 2,
   title: { en: '彩云追月', zh: '彩云追月' },
-  longTitle: { en: '彩云追月', zh: '彩云追月' },
+  longTitle: { en: '彩云追月', zh: '《彩云追月》' },
   composer: { en: '任光, arr. 王建中', zh: '任光 曲，王建中 改编' },
   subtitle: { en: 'Colourful Clouds Chasing the Moon', zh: '钢琴曲' },
   tempo: 'Andante  ♩ = 92',
