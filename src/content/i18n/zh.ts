@@ -139,7 +139,7 @@ export const zh = {
         statNote: '条 RPC 调用链，每日处理',
       },
       bitgo: {
-        role: '软件工程师 · Web 体验',
+        role: '软件工程师 · Web Experience',
         bullets: [
           '基于 Figma Code Connect、MCP 与自定义 Agent Skills，搭建 Agent 驱动的设计稿转代码（D2C）流水线，设计师可自主完成组件开发。',
           '在设计与代码之间建立结构化映射，避免设计稿与实现逐渐脱节。',
