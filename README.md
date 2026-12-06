@@ -17,11 +17,27 @@ pnpm build    # production build into dist/
 pnpm test     # behaviour tests only
 ```
 
-## Rules
+## An agent-first repository
 
-How the code is organised and the rules every change follows are in [AGENTS.md](AGENTS.md), which links to
-[ARCHITECTURE.md](ARCHITECTURE.md) and [docs/design.md](docs/design.md). `pnpm check` enforces the hard rules and says
-how to fix what it finds.
+Most of this code is written by AI coding agents, directed and reviewed by the owner. The repository is set up so
+that an agent arriving with no context can find the rules, follow them, and be stopped when it does not. That setup —
+a light harness, after OpenAI's [harness engineering](https://openai.com/index/harness-engineering/) write-up — has
+three parts:
+
+- **A map, not a manual.** [AGENTS.md](AGENTS.md) is about sixty lines: the commands, eight hard rules, and pointers
+  to where the detail lives. [ARCHITECTURE.md](ARCHITECTURE.md) explains how the code is layered and why;
+  [docs/design.md](docs/design.md) holds what the site should look, sound and feel like.
+- **The repository is the record.** Decisions are written down as they are made
+  ([docs/decisions.md](docs/decisions.md)), larger work follows a checked-in plan with a progress log
+  ([docs/plans/](docs/plans/)), and shortcuts are listed in [docs/tech-debt.md](docs/tech-debt.md). Nothing an agent
+  needs lives only in a chat.
+- **Rules are enforced, not remembered.** `pnpm check` runs the type checker, lint rules, a few repository checks and
+  the tests. It fails a change that, for example, imports across layers the wrong way, touches `AudioContext` outside
+  the audio layer, starts its own animation loop, hard-codes a colour or a visitor-facing string, or adds a piece of
+  music without its metadata. Every failure message says how to fix the problem and where the rule is explained, so
+  the check teaches as it blocks. CI runs the same command.
+
+Humans are welcome to work the same way: read AGENTS.md, run `pnpm check`.
 
 ## Adding a piece of music
 
