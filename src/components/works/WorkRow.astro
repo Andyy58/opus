@@ -46,7 +46,7 @@ const more = `work-${work.id}-more`;
         ))}
       </p>
     </div>
-    <Incipit title={translate('en', `${base}.title`)} />
+    <Incipit row={n - 1} />
     {years ? (
       <span class="yr mono" data-date={years}>
         {formatDate(locale, years)}

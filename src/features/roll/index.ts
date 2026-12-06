@@ -19,7 +19,7 @@ import { Selection } from './selection';
 /** Playhead speed in play-through: milliseconds per month of roll (the prototype's brisk 290). */
 const MS_PER_MONTH = 290;
 /** A held arrow key turns the roll at this many months a second. */
-const HELD_MONTHS_PER_S = 9;
+const HELD_MONTHS_PER_S = 4.5;
 
 interface Parts {
   roll: HTMLElement;

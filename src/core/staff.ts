@@ -5,8 +5,14 @@
 /** Points per staff line (core/strings Str). */
 export const STAFF_POINTS = 160;
 
-/** The section noteheads, in half-lines down from the top line (0 = F5 … 8 = E4): G4, B4, D5 and G5 above. */
+/**
+ * The section noteheads when the piece's opening is not known, in half-lines down from the top line (0 = F5 …
+ * 8 = E4): G4, B4, D5 and G5 above.
+ */
 export const NAV_STEPS: readonly number[] = [6, 4, 2, -1];
+/** The highest and lowest places a section notehead may take: B5 (above one ledger line) and B3 (below one). */
+const NAV_HIGH = -3;
+const NAV_LOW = 11;
 
 /** Key-signature places in half-lines from the top line, in the order the accidentals are written. */
 const SHARP_STEPS = [0, 3, -1, 2, 5, 1, 4]; // F C G D A E B
@@ -101,14 +107,42 @@ export function crossed(l: StaffLayout, a: number, b: number): number[] {
 
 const DIATONIC = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
 
+/** A pitch's true place on the treble staff, in half-lines down from the top line (F5 = 0), however far outside. */
+function written(pitch: number): number {
+  const p = Math.round(pitch);
+  return 45 - (7 * Math.floor(p / 12) + (DIATONIC[((p % 12) + 12) % 12] ?? 0));
+}
+
 /**
  * Where a MIDI pitch is written on the staff, in half-lines down from the top line: 0 = F5 … 8 = E4 (even is a line,
  * odd a space). A note above the staff goes to the highest place carrying its letter, one below to the lowest.
  */
 export function place(pitch: number): number {
-  const p = Math.round(pitch);
-  const st = 45 - (7 * Math.floor(p / 12) + (DIATONIC[((p % 12) + 12) % 12] ?? 0));
+  const st = written(pitch);
   if (st >= 0 && st <= 8) return st;
   const r = ((st % 7) + 7) % 7;
   return st < 0 ? r : r + 7 <= 8 ? r + 7 : r;
+}
+
+/**
+ * Where the four section noteheads sit: the first four notes of the piece's opening line (MIDI pitches), each
+ * where it is written — on the staff, or within a ledger line of it (B5 above to B3 below).
+ */
+export function navSteps(opening: readonly number[] = []): readonly number[] {
+  if (opening.length < NAV_STEPS.length) return NAV_STEPS;
+  return opening.slice(0, NAV_STEPS.length).map((pitch) => {
+    // In its own octave where that is within a ledger line of the staff; otherwise the nearest octave that is.
+    let st = written(pitch);
+    while (st > NAV_LOW) st -= 7;
+    while (st < NAV_HIGH) st += 7;
+    return st;
+  });
+}
+
+/** The ledger lines a notehead at `step` needs, as steps: the even places between it and the staff. */
+export function ledgers(step: number): number[] {
+  const out: number[] = [];
+  for (let l = 10; l <= step; l += 2) out.push(l);
+  for (let l = -2; l >= step; l -= 2) out.push(l);
+  return out;
 }

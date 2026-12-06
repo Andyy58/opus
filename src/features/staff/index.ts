@@ -2,9 +2,10 @@
 // lines are strings: a pointer crossing them plucks each, and the whole sweep is one strum, which plays one beat;
 // resting the cursor on the staff plays the piece in real time until it moves on or leaves (a tap starts and stops
 // it on touch screens). Every note that sounds strikes the line it is written on. The clef, key and time signatures
-// and tempo follow the current piece; four noteheads are the section links, their labels in the current language.
+// and tempo follow the current piece; four noteheads, the piece's own first four notes, are the section links, their
+// labels in the current language.
 import { music } from '@/audio';
-import { crossed, hitNote, onStaff, place, STAFF_POINTS, staffLayout, type StaffLayout } from '@/core/staff';
+import { crossed, hitNote, navSteps, onStaff, place, STAFF_POINTS, staffLayout, type StaffLayout } from '@/core/staff';
 import { Str } from '@/core/strings';
 import { pieceById } from '@/content/pieces';
 import { onFrame } from '@/platform/frame';
@@ -73,6 +74,7 @@ export function startStaff(section: HTMLElement | null): void {
     drawStaff(s.ctx, {
       layout,
       strings,
+      steps: navSteps(p?.opening),
       hot: hot(),
       bloom: bloom.get(),
       tempo: p?.tempo ?? '',

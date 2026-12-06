@@ -1,8 +1,8 @@
 // Drawing the hero staff: five lines (strings), the treble clef, the current piece's key and time signatures and
-// tempo marking, and the four section noteheads with their labels. Signs swing with the staff as a whole; every
+// tempo marking, and the four section noteheads (the piece's first four notes) with their labels. Signs swing with the staff as a whole; every
 // colour is a token (ink, and the highlight that turns from grey to rose as the page blooms).
 import type { Str } from '@/core/strings';
-import { lineOf, NAV_STEPS, type StaffLayout } from '@/core/staff';
+import { ledgers, lineOf, type StaffLayout } from '@/core/staff';
 import type { Key } from '@/content/i18n';
 import { lang, t } from '@/platform/i18n';
 import { token } from '@/platform/theme';
@@ -27,6 +27,8 @@ const SIGN: Face = (px) => `600 ${px}px ${token('--serif')}`;
 export interface StaffScene {
   layout: StaffLayout;
   strings: readonly Str[];
+  /** Where each section notehead sits, in half-lines down from the top line: the piece's first four notes. */
+  steps: readonly number[];
   /** Highlighted notehead, or -1. */
   hot: number;
   bloom: number;
@@ -99,13 +101,21 @@ export function drawStaff(ctx: CanvasRenderingContext2D, scene: StaffScene): voi
   ctx.font = `italic 600 ${l.tempoSize}px ${token('--serif')}`;
   ctx.fillText(scene.tempo, l.cx, l.tempoY);
 
-  NAV_STEPS.forEach((step, i) => {
+  scene.steps.forEach((step, i) => {
     const x = l.noteX[i] ?? 0;
     const y = y0 + (step * s) / 2 + (strings[lineOf(step)]?.at(x / w) ?? 0);
     const on = hot === i;
     const grow = on ? 1.15 : 1;
     ctx.fillStyle = on ? hi : ink;
     ctx.strokeStyle = on ? hi : ink;
+    // A note outside the staff stands on its ledger lines.
+    ctx.beginPath();
+    for (const l of ledgers(step)) {
+      const ly = y + ((l - step) * s) / 2;
+      ctx.moveTo(x - s * 1.15, ly);
+      ctx.lineTo(x + s * 1.15, ly);
+    }
+    ctx.stroke();
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(-0.36);

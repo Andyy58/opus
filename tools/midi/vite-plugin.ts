@@ -1,10 +1,11 @@
 // Vite plugin: `import notes, { beats } from './piece.mid'` (static or dynamic) yields the compact note array from
-// convert.ts and the indices of the notes that begin each beat,
-// so the browser never parses MIDI (ARCHITECTURE.md § Music). Registered in astro.config.ts; Vitest picks it up
+// convert.ts and the indices of the notes that begin each beat, so the browser never parses MIDI
+// (ARCHITECTURE.md § Music). `import opening from './piece.mid?from=<note>&opening'` yields only the piece's
+// opening line from that note on (a few dozen pitches), small enough to ship with the page. Registered in astro.config.ts; Vitest picks it up
 // through getViteConfig.
 import { readFile } from 'node:fs/promises';
 import type { ViteUserConfig } from 'astro';
-import { beatStarts, convertMidi } from './convert.ts';
+import { beatStarts, convertMidi, openingLine } from './convert.ts';
 
 // Vite itself is Astro's dependency, not ours, so its Plugin type is reached through Astro's config type.
 type Plugin = Extract<NonNullable<ViteUserConfig['plugins']>[number], { name: string }>;
@@ -24,6 +25,11 @@ export function midiPlugin(): Plugin {
       if (!MIDI.test(file)) return null;
       this.addWatchFile(file);
       const bytes = new Uint8Array(await readFile(file));
+      const query = new URLSearchParams(id.slice(file.length + 1));
+      if (query.has('opening')) {
+        const line = openingLine(convertMidi(bytes), Number(query.get('from') ?? 0));
+        return { code: `export default ${JSON.stringify(line)};\n`, map: null };
+      }
       const notes = JSON.stringify(convertMidi(bytes));
       const beats = JSON.stringify(beatStarts(bytes));
       return { code: `export default ${notes};\nexport const beats = ${beats};\n`, map: null };

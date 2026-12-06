@@ -191,3 +191,26 @@ in freely, so its beats are even slices rather than the music's own; the owner l
 
 Asked for by the owner, so a returning visitor need not turn sound on each time. Browsers allow no sound before
 the visitor's first click or key press, so that is when it comes back; until then the switch truthfully says off.
+
+## 2026-12-06 — The page is written in the piece it plays
+
+The owner asked for the staff's four noteheads to be the first four notes of the selected piece, and for each work's
+incipit to be a passage of it (the incipits used to be a walk seeded by the work's title). The MIDI plugin makes a
+second, tiny module per piece, `<id>.mid?from=<start>&opening`: the top pitch of each of the first 64 onsets from
+where the page starts the piece. A piece's `<id>.ts` imports it and hands it to `definePiece`, so it ships with the
+page and nothing waits for the notes to load. The staff writes the first four in their own octave where that is
+within a ledger line of the staff; catalogue row *n* takes onsets 8*n* to 8*n*+7, folded into the staff. Both
+follow the programme. The étude is now first in the programme, so the page opens with it.
+
+## 2026-12-06 — What the third walk-through changed elsewhere
+
+- **Works.** Opus itself is No. 2, in TkChess's place; the label is "Études & projects"; the earlier site is listed
+  as the previous edition.
+- **Notes.** The bio was rewritten from the owner's new draft. The Chinese is a draft for the owner to revise.
+- **Coda.** Links carry signs and a plucked rule (the GitHub and LinkedIn marks are their owners' trademarks, used
+  to point at those sites). The closing line is one of four, chosen at each visit; the owner supplied two ("Spring
+  will be here soon.", "Let's go on a journey!") and approved looking for more allusions to *Your Lie in April*.
+- **Résumé.** Served by the site itself from `public/resume.pdf` (the link used to point at the deployed domain,
+  where this build had no file). To update it, replace that file.
+- **Roll.** A held arrow key turns it at 4.5 months a second; 9 was too fast.
+

@@ -44,7 +44,7 @@ export const en = {
   marks: {
     overture: '',
     experience: 'Allegro, sempre crescendo',
-    works: 'Études & side projects',
+    works: 'Études & projects',
     notes: 'Cantabile',
     coda: 'Fine',
   },
@@ -171,14 +171,19 @@ export const en = {
         desc: 'A real-time, continuous sign language translation system: MediaPipe skeletal extraction feeding stacked PyTorch LSTMs for fast offline inference, with a local T5 transformer correcting ASL gloss into natural English.',
         topics: [],
       },
+      opus: {
+        title: 'Opus (Portfolio Website)',
+        desc: "This site: a portfolio written as a musical score that starts in ink, plays when touched and gains colour as it is played. An opus is a numbered work in a composer's catalogue, and each release here gets its number. Built with coding agents inside a very light harness kept in the repo: a one-page guide, nine rules, and one check command that enforces them.",
+        topics: ['Agent harness'],
+      },
       rolefill: {
         title: 'Rolefill',
         desc: 'A local-first Chrome extension that fills job applications from form semantics — labels, accessibility metadata, autocomplete tokens — and lets you review every field before you submit. An application copilot, not a mass-apply bot.',
         topics: ['Chrome extension'],
       },
       portfolio: {
-        title: 'Portfolio website',
-        desc: 'My personal corner of the web and digital sandbox. Always evolving, and forever under construction — this score is one possible next movement.',
+        title: 'Portfolio website (previous edition)',
+        desc: 'The site before this one: my personal corner of the web and digital sandbox, built with React and Tailwind. Opus is its next movement.',
         topics: [],
       },
       signl: {
@@ -191,21 +196,17 @@ export const en = {
         desc: 'Training an AI to play Snake. The agent toggles between training and play modes — an early excuse to learn PyTorch properly.',
         topics: [],
       },
-      tkchess: {
-        title: 'TkChess',
-        desc: 'Two-player chess with a tkinter board and python-chess for move generation, plus a single-player mode against Stockfish.',
-        topics: [],
-      },
     },
   },
   notes: {
     bio: [
-      "Hi, and welcome to my personal little corner of the internet! I'm a 4th-year Computer Science student at the University of Waterloo. I'm broadly interested in all areas of development, with past experience in both frontend and backend, and I'm currently focusing my exploration on AI and ML.",
-      "When I'm away from my IDE, I spend my time gaming, listening to music, or playing the piano. I also love hitting the badminton court and going for late-night walks :D",
+      "Hi, and welcome to my little corner of the internet! I'm Andy, a fourth-year Computer Science student at the University of Waterloo. Over six internship terms I've worked on everything from large-scale distributed systems and search infrastructure to full-stack applications and autonomous AI agents.",
+      'What I enjoy most is the engineering behind complex systems: how the parts play together, where the abstractions break down, and the trade-offs that keep the whole thing reliable and fast. Lately that has taken me to where traditional software engineering meets AI, building agentic systems and learning how the models underneath them work. Give me an unfamiliar area and something interesting to build in it, and I am happy.',
+      "Away from the keyboard (the computer one) I'm usually at the other one: I play the piano, with some violin and guitar on the side, which is how this page ended up as a score. Otherwise it's music, games, badminton, and late-night walks :D",
     ],
     /** The last paragraph ends in the LinkedIn link: the words before it, the link, and what follows it. */
     bioLast:
-      "Have fun exploring my site! Just like me, it's always growing, evolving, and forever under construction, so what you see today might not be what you see next time. If you'd like to chat, feel free to reach out and connect with me on",
+      "Have a wander, and play something while you're here. Like me, this site is forever under construction, so it may sound different next time. If anything catches your ear, or you'd just like to chat, find me on",
     bioLink: 'LinkedIn',
     bioEnd: '!',
     studies: 'Studies',
@@ -229,7 +230,8 @@ export const en = {
       linkedin: 'LinkedIn',
       resume: 'Résumé',
     },
-    spring: "It'll be spring again soon.",
+    /** The line under the links: one of these, chosen afresh at each visit. */
+    closing: ['Spring will be here soon.', "Let's go on a journey!", 'Did it reach you?', 'Music is freedom.'],
   },
   bar: {
     underHands: 'Under your hands',

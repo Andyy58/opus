@@ -6,3 +6,10 @@ declare module '*.mid' {
   export const beats: readonly number[];
   export default notes;
 }
+
+// `./<id>.mid?from=<note>&opening`: the piece's opening line from that note on — the top pitch (MIDI number) of each
+// of its first onsets (tools/midi/convert.ts `openingLine`).
+declare module '*&opening' {
+  const pitches: readonly number[];
+  export default pitches;
+}

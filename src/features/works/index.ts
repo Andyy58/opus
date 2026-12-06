@@ -1,11 +1,13 @@
 // The works catalogue (docs/design.md § Sections, "Works"): each row's head button opens and closes its description
 // (one row is open at a time, the first to begin with). The rule under each row is a string that crossing or
 // opening the row plucks. A mouse crossing a row plays a beat, as does opening or clicking one, and resting on
-// the catalogue plays the piece in real time until the cursor leaves, as resting on the staff does. Hovering or focusing a row makes its incipit sing. Markup and styles: components/sections/Works.astro.
+// the catalogue plays the piece in real time until the cursor leaves, as resting on the staff does. Each row's incipit is a passage of the
+// current piece, and hovering or focusing a row makes it sing. Markup and styles: components/sections/Works.astro.
 import { music } from '@/audio';
 import { Str } from '@/core/strings';
 import { token } from '@/platform/theme';
 import { addString, bloom, css, mix, reducedMotion, rgbOf, type StringHandle } from '@/stage';
+import { followPiece } from './incipit';
 import { hush, sing } from './sing';
 
 /** The prototype's numbers: rules settle quickly, and a pluck is a firm, broad bump. */
@@ -122,5 +124,6 @@ export function initWorks(root: ParentNode = document): void {
   bloom.subscribe(() => {
     for (const row of rows) if (row.el.hasAttribute('data-open')) row.rule?.wake();
   });
+  followPiece(list);
   if (rows.some((r) => r.rule)) list.setAttribute('data-live', '');
 }

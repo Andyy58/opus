@@ -1,5 +1,6 @@
 // Ravel, Pavane pour une infante défunte, from a MIDI of a performance.
 import { definePiece } from '@/core/score';
+import opening from './pavane.mid?from=0&opening';
 
 export default definePiece({
   order: 3,
@@ -10,6 +11,7 @@ export default definePiece({
   tempo: 'Assez doux  ♩ = 70',
   meter: [4, 4],
   sharps: 1,
+  opening,
   tail: 4000,
   notes: () => import('./pavane.mid'),
 });

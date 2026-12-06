@@ -1,16 +1,18 @@
 ---
-// A work's incipit: eight notes on a small staff, derived from its English title (core/incipit.ts), drawn at build
-// time so both languages show the same one. Decorative. The notes "sing" in turn while their row is played with
-// (features/works sets [data-sing] on the row, and [data-open] while it is open; the keyframes are here).
+// A work's incipit: eight notes on a small staff — the row's passage of the piece the page is playing
+// (core/incipit.ts). Drawn at build time for the piece the page opens with; features/works redraws the notes when
+// another piece is chosen ([data-incipit] carries the row). Decorative. The notes "sing" in turn while their row is
+// played with (features/works sets [data-sing] on the row, and [data-open] while it is open; the keyframes are here).
 import { INCIPIT_HEIGHT, INCIPIT_LINES, INCIPIT_WIDTH, incipit } from '@/core/incipit';
+import { pieces } from '@/content/pieces';
 
 interface Props {
-  /** The English title: it seeds the notes. */
-  title: string;
+  /** The catalogue row, from 0: it picks the passage. */
+  row: number;
 }
 
-const { title } = Astro.props;
-const notes = incipit(title);
+const { row } = Astro.props;
+const notes = incipit(pieces[0]?.opening ?? [], row);
 const top = INCIPIT_LINES[0]!;
 const bottom = INCIPIT_LINES[INCIPIT_LINES.length - 1]!;
 const right = INCIPIT_WIDTH - 4;
@@ -24,18 +26,15 @@ const bars = `M4 ${top}V${bottom}M${right - 3.5} ${top}V${bottom}M${right} ${top
   viewBox={`0 0 ${INCIPIT_WIDTH} ${INCIPIT_HEIGHT}`}
   aria-hidden="true"
   focusable="false"
-  data-incipit={title}
+  data-incipit={row}
 >
   <path class="ln" d={lines + bars}></path>
-  {notes.map((n, i) => {
-    const stem = n.up ? `M${n.x + 4.3} ${n.y - 1}V${n.y - 21}` : `M${n.x - 4.3} ${n.y + 1}V${n.y + 21}`;
-    return (
-      <g class:list={['n', { half: n.half }]} style={`--i:${i}`}>
-        <ellipse cx={n.x} cy={n.y} rx="4.7" ry="3.3" transform={`rotate(-22 ${n.x} ${n.y})`} />
-        <path d={stem} />
-      </g>
-    );
-  })}
+  {notes.map((n, i) => (
+    <g class:list={['n', { half: n.half }]} style={`--i:${i}`}>
+      <ellipse cx={n.x} cy={n.y} rx="4.7" ry="3.3" transform={n.turn} />
+      <path d={n.stem} />
+    </g>
+  ))}
 </svg>
 
 <style>

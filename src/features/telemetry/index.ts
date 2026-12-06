@@ -77,7 +77,7 @@ function outbound(a: HTMLAnchorElement): OutboundId | null {
     return null;
   }
   if (!/^https?:$/.test(url.protocol)) return null;
-  const listed = site.links.find((l) => new URL(l.href).href === url.href);
+  const listed = site.links.find((l) => new URL(l.href, location.href).href === url.href);
   if (listed) return listed.id;
   if (url.origin === location.origin) return null;
   if (a.closest('[data-work]')) return 'project';

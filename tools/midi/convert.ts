@@ -134,3 +134,28 @@ export function convertMidi(bytes: Uint8Array): CompactNotes {
   }
   return flat;
 }
+
+/** Notes that begin within this many ms of one another are one chord. */
+const CHORD_MS = 40;
+
+/**
+ * The piece's opening as one line: the top pitch of each of its first `count` onsets, starting at note `from`
+ * (where the page starts the piece). The hero staff writes the first four as its noteheads and the works
+ * catalogue takes its incipits from the rest.
+ */
+export function openingLine(notes: CompactNotes, from = 0, count = 64): number[] {
+  const line: number[] = [];
+  let since = Infinity;
+  for (let q = from * 4; q + 3 < notes.length; q += 4) {
+    const pitch = notes[q + 1] as number;
+    since = q === from * 4 ? Infinity : since + (notes[q] as number);
+    if (since > CHORD_MS) {
+      if (line.length === count) break;
+      line.push(pitch);
+      since = 0;
+    } else {
+      line[line.length - 1] = Math.max(line[line.length - 1] as number, pitch);
+    }
+  }
+  return line;
+}

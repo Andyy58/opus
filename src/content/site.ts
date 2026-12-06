@@ -27,7 +27,8 @@ export const site = {
   links: [
     { id: 'github', href: 'https://github.com/Andyy58' },
     { id: 'linkedin', href: 'https://linkedin.com/in/andyy58/' },
-    { id: 'resume', href: 'https://azyyang.dev/resume.pdf' },
+    // public/resume.pdf: replace that file to update it.
+    { id: 'resume', href: '/resume.pdf' },
   ] as ReadonlyArray<{ readonly id: LinkId; readonly href: string }>,
 } as const;
 

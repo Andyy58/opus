@@ -50,8 +50,11 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   starts it and another stops it.
 - Turning sound on plays one to two seconds of the piece at its own tempo, from the shared position.
 - A key of the bottom bar's keyboard sounds its own pitch, outside the piece.
-- The pieces: 彩云追月 (Andante ♩ = 92), Chopin Étude Op. 25 No. 5, middle section (Più lento ♩ = 128), Ravel's
-  Pavane (Assez doux ♩ = 70). The piece is chosen from the programme in the bottom bar, nowhere else.
+- The pieces: Chopin Étude Op. 25 No. 5, middle section (Più lento ♩ = 128), which the page opens with; 彩云追月
+  (Andante ♩ = 92); Ravel's Pavane (Assez doux ♩ = 70). The piece is chosen from the programme in the bottom bar,
+  nowhere else.
+- The page is written in the piece it plays: the staff's four noteheads are the piece's first four notes, and each
+  work's incipit is a passage of it. Both change with the programme. A chord is written by its top note.
 - The piano should sound like a piano: sampled, with the instant synth only as a stand-in while samples load.
 
 ## Petals and water
@@ -86,20 +89,23 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 
 ## Sections
 
-- **Overture (hero).** The name, one line of description, and a staff that is both the nav (noteheads labelled with
-  the sections) and an instrument.
+- **Overture (hero).** The name, one line of description, and a staff that is both the nav (four noteheads, the
+  current piece's first four notes, labelled with the sections) and an instrument.
 - **Experience.** Work only, as a piano roll scrolled sideways on its own; the page never waits for it and it never
   scrolls itself. The roll ends at today's date: a role still going runs up to it, and after a role that has ended
   there is empty roll. It opens there, showing the newest role. Company logos are the noteheads. Each role's pill
   fills to show progress through it. The keyboard gutter is wide enough to read as a keyboard, and a key chooses the
   role on its row. Holding an arrow key turns the roll steadily; a single press steps to the next role. "Play
   through" winds back to the start, silently, then runs briskly.
-- **Works.** A thematic catalogue: number, title and tags, an eight-note incipit derived from the title, year; rows
+- **Works.** A thematic catalogue: number, title and tags, an eight-note incipit (the row's passage of the current
+  piece), year; rows
   open to a description and link, one at a time, the first open to begin with. Row rules are strings that can be
   plucked; a mouse crossing a row plucks its rule and plays a beat, and resting on the catalogue plays.
 - **Notes.** A short bio in the owner's voice, a Studies card (the university seal, degree, dates), and Ensemble
   (languages, libraries, tools). No instrument lists, key changes or tune pickers here.
-- **Coda.** The invitation and links, and the opus number small near the bottom ("Op. 01"). Behind the text, a
+- **Coda.** The invitation and links, and the opus number small near the bottom ("Op. 01"). Each link has its sign
+  (GitHub, LinkedIn, a sheet for the résumé) and a rule that is a string: a cursor coming onto it plucks the rule,
+  strikes the sign and plays a beat. Under the links, one short line, chosen afresh at each visit from a few. Behind the text, a
   faint pixel-art duet: a violinist at the left, a pianist at the right. It comes only when the page is scrolled
   right to its end and is in full colour, only after a second there, and then very slowly; it leaves quickly.
 

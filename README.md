@@ -42,7 +42,8 @@ Humans are welcome to work the same way: read AGENTS.md, run `pnpm check`.
 ## Adding a piece of music
 
 Drop two files into `src/content/pieces/`: `<id>.mid` and `<id>.ts` (titles in both languages, composer, tempo
-marking, key signature). Nothing else is needed; see ARCHITECTURE.md § Music. A touch plays one beat of the piece,
+marking, key signature, and its opening line, imported as in the pieces already there). Nothing else is needed; see
+ARCHITECTURE.md § Music. A touch plays one beat of the piece,
 and beats are read from the MIDI's own quarter-note grid, so a file written out against a grid plays best.
 
 ## Deploying
@@ -56,6 +57,6 @@ local builds send nothing. The content-security policy is written into each page
 - **Code** — the engine, canvas effects, components, build setup and tooling — is under the [MIT licence](LICENSE).
 - **Content is not.** The biography and experience text, the name, the favicon mark and the visual design are
   © Andy Yang, all rights reserved: learn from the code, but do not republish the site as your own portfolio.
-- **Third-party material keeps its own terms** and is not relicensed here: company logos and the University of
-  Waterloo seal (their owners' trademarks), the pixel-art duet, the MIDI performances, and the piano samples
+- **Third-party material keeps its own terms** and is not relicensed here: company logos, the GitHub and LinkedIn
+  marks and the University of Waterloo seal (their owners' trademarks), the pixel-art duet, the MIDI performances, and the piano samples
   (the Splendid Grand Piano samples are public domain; `smplr`, which plays them, is MIT).

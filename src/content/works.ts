@@ -22,6 +22,13 @@ export const works: readonly Work[] = [
     url: 'https://github.com/Andyy58/ASL-translator',
     tags: ['Python', 'PyTorch', 'OpenCV', 'MediaPipe', 'CUDA'],
   },
+  {
+    id: 'opus',
+    year: 2026,
+    ongoing: true,
+    url: 'https://github.com/Andyy58/opus',
+    tags: ['Astro', 'TypeScript', 'Web Audio', 'Canvas'],
+  },
   { id: 'rolefill', year: 2026, url: 'https://github.com/Andyy58/rolefill', tags: ['TypeScript'] },
   {
     id: 'portfolio',
@@ -31,5 +38,4 @@ export const works: readonly Work[] = [
   },
   { id: 'signl', year: 2022, url: 'https://github.com/Andyy58/SiGnL', tags: ['Python', 'TensorFlow', 'OpenCV'] },
   { id: 'snakeai', year: 2023, url: 'https://github.com/Andyy58/snakeAI', tags: ['Python', 'PyTorch', 'Pygame'] },
-  { id: 'tkchess', year: 2023, url: 'https://github.com/Andyy58/TkChess', tags: ['Python', 'tkinter', 'Stockfish'] },
 ];

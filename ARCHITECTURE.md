@@ -62,7 +62,9 @@ audio/music.ts     the facade every feature uses
   the sampled piano loads when sound is first turned on and replaces it when ready. A different sound library is a
   new file in `audio/instruments/` and one line in `music.ts`.
 - **Adding a piece** is dropping `<id>.mid` and `<id>.ts` (titles in both languages, composer, tempo marking, key
-  signature, optional start offset and tempo stretch) into `src/content/pieces/`. The registry finds it; the Vite
+  signature, optional start offset and tempo stretch, and the piece's opening line, imported from
+  `./<id>.mid?from=<start>&opening`, which the staff's noteheads and the works' incipits are written from) into
+  `src/content/pieces/`. The registry finds it; the Vite
   plugin converts the MIDI at build time (sustain pedal folded into note lengths, leading silence trimmed, a beat
   marked at each quarter note of the file's own grid); each piece is its own lazily loaded chunk. The browser
   never parses MIDI.
