@@ -1,5 +1,6 @@
-// Which role is showing: its chip is pressed, its note and key are lit, its panel is the one visible below the roll,
-// and the string along the panel's top edge is plucked when it changes. Also turns the chips (links to the roles
+// Which role is showing: its chip is pressed, its note and key are lit, its panel is the one visible below the roll
+// (with an arrow at either side to the role before and the role after), and the string along the panel's top edge
+// is plucked when it changes. Also turns the chips (links to the roles
 // when there are no scripts) into real buttons, and makes the panels a polite live region.
 import { Str } from '@/core/strings';
 import type { Role } from '@/content/experience';
@@ -13,6 +14,9 @@ export class Selection {
   private readonly notes: (HTMLElement | null)[];
   private readonly keys: HTMLElement[];
   private readonly string: StringHandle | null = null;
+  /** The arrows at either side of the role showing. */
+  private readonly back: HTMLButtonElement | null;
+  private readonly fwd: HTMLButtonElement | null;
 
   constructor(
     section: HTMLElement,
@@ -34,6 +38,8 @@ export class Selection {
     this.panels = roles.map((r) => find(`[data-role="${r.id}"]`));
     this.notes = roles.map((r) => find(`[data-note="${r.id}"]`));
     this.keys = [...section.querySelectorAll<HTMLElement>('[data-roll-gut] > b')];
+    this.back = section.querySelector<HTMLButtonElement>('[data-role-prev]');
+    this.fwd = section.querySelector<HTMLButtonElement>('[data-role-next]');
     const detail = find('[data-roll-detail]');
     detail?.setAttribute('aria-live', 'polite');
     const canvas = section.querySelector<HTMLCanvasElement>('[data-roll-string]');
@@ -42,9 +48,11 @@ export class Selection {
     for (const panel of this.panels) panel?.classList.add('in');
   }
 
-  /** Run `choose(i)` when the chip for role i is pressed. */
+  /** Run `choose(i)` when the chip for role i is pressed, or an arrow beside the role showing asks for its neighbour. */
   onChoose(choose: (i: number) => void): void {
     this.chips.forEach((chip, i) => chip.addEventListener('click', () => choose(i)));
+    this.back?.addEventListener('click', () => choose(this.current - 1));
+    this.fwd?.addEventListener('click', () => choose(this.current + 1));
   }
 
   /** Show role `i`; `pluck` the string if it changed. */
@@ -59,6 +67,8 @@ export class Selection {
       else this.notes[k]?.removeAttribute('aria-current');
       this.panels[k]?.classList.toggle('on', on);
     });
+    if (this.back) this.back.disabled = i <= 0;
+    if (this.fwd) this.fwd.disabled = i >= this.roles.length - 1;
     const row = this.roles[i]?.roll.row;
     this.keys.forEach((key, r) => key.classList.toggle('on', r === row));
     if (pluck) this.string?.pluck(0.1 + Math.random() * 0.8, 1.3, 8);

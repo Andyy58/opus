@@ -239,7 +239,12 @@ unless there is a good reason not to. It is the usual format for the web (smalle
 quality, supported everywhere that matters), and `<Image>` serves WebP whatever the source, so the gain here is a
 lighter repository and one habit. The exceptions: SVG for drawings, the favicon and touch icon in `public/` (Apple's
 touch icon must be PNG), and a link-preview image if one is ever added, since some scrapers still refuse WebP.
-Written in AGENTS.md; not an enforced check. The seal and the new Rundoo mark were converted, losslessly.
+The seal and the new Rundoo mark were converted, losslessly.
+
+The owner then asked for it to be enforced, with keeping a PNG or JPEG a conscious decision. A picture cannot carry
+a comment, so the check (`scripts/checks/pictures.mjs`) holds a `KEEP` list: each kept file with its reason. A PNG or
+JPEG in `src/` or `public/` that is not listed fails, and so does a listed file that has gone. `reference/` is not
+checked: it is the prototype as it was.
 
 ## 2026-12-06 — Experience rewritten from the owner's notes
 
@@ -248,3 +253,5 @@ headline figures follow the owner's, except BitGo's note, which keeps the 500+ t
 Rundoo mark was redrawn from a picture the owner supplied (the picture did not arrive as a file); replace
 `src/assets/logos/rundoo.webp` with the original if the shape or the blue is off.
 
+The role showing has an arrow at either side, to the role before and the one after: the roll is often out of sight
+while a role is being read. On one-column screens the two sit together at the top right of the role.

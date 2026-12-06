@@ -8,6 +8,7 @@ import { roles } from '@/content/experience';
 import { translate } from '@/content/i18n';
 import MovementHead from '../MovementHead.astro';
 import Role from '../experience/Role.astro';
+import RoleNav from '../experience/RoleNav.astro';
 import RoleLogo from '../experience/RoleLogo.astro';
 import Roll from '../experience/Roll.astro';
 
@@ -41,6 +42,7 @@ const { locale } = Astro.props;
       </nav>
       <div class="xctl mono">
         <button
+          class="round"
           type="button"
           aria-label={translate(locale, 'roll.prev')}
           data-i18n-attr="aria-label:roll.prev"
@@ -49,7 +51,7 @@ const { locale } = Astro.props;
         >
           ←
         </button>
-        <button type="button" data-roll-play data-no-ripple>
+        <button class="round" type="button" data-roll-play data-no-ripple>
           <span aria-hidden="true" data-roll-icon>
             ▶
           </span>
@@ -58,6 +60,7 @@ const { locale } = Astro.props;
           </span>
         </button>
         <button
+          class="round"
           type="button"
           aria-label={translate(locale, 'roll.next')}
           data-i18n-attr="aria-label:roll.next"
@@ -74,6 +77,7 @@ const { locale } = Astro.props;
     </p>
     <div class="roles" data-roll-detail>
       <canvas aria-hidden="true" data-roll-string></canvas>
+      <RoleNav locale={locale} />
       {roles.map((role, i) => (
         <Role locale={locale} role={role} n={i + 1} total={roles.length} />
       ))}
@@ -152,24 +156,6 @@ const { locale } = Astro.props;
     gap: 6px;
   }
 
-  .xctl button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    height: 36px;
-    min-width: 36px;
-    padding: 0 12px;
-    border: 1px solid var(--ink);
-    border-radius: 99px;
-    background: none;
-    color: var(--ink);
-    transition:
-      background 0.2s,
-      color 0.2s,
-      opacity 0.2s;
-  }
-
   /* Play through: the sign and its words, evenly set in. */
   .xctl [data-roll-play] {
     padding: 0 18px 0 16px;
@@ -178,16 +164,6 @@ const { locale } = Astro.props;
   .xctl [data-roll-icon] {
     font-size: 0.8em;
     line-height: 1;
-  }
-
-  .xctl button:hover {
-    background: var(--ink);
-    color: var(--paper);
-  }
-
-  .xctl button:disabled {
-    opacity: 0.3;
-    pointer-events: none;
   }
 
   :global([data-live]) .cap {

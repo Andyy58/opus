@@ -1,0 +1,83 @@
+---
+// Previous and next role, at either side of the role showing (docs/design.md § Sections, "Experience"): for when
+// the roll above has scrolled out of sight. features/roll wires them ([data-role-prev], [data-role-next]) and
+// disables each at its end of the list. Shown only once the roll has taken over the section ([data-live]).
+import { translate, type Locale } from '@/content/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<div class="rnav prev mono">
+  <button
+    class="round"
+    type="button"
+    aria-label={translate(locale, 'roll.prev')}
+    data-i18n-attr="aria-label:roll.prev"
+    data-role-prev
+    data-no-ripple
+  >
+    ←
+  </button>
+</div>
+<div class="rnav next mono">
+  <button
+    class="round"
+    type="button"
+    aria-label={translate(locale, 'roll.next')}
+    data-i18n-attr="aria-label:roll.next"
+    data-role-next
+    data-no-ripple
+  >
+    →
+  </button>
+</div>
+
+<style>
+  .rnav {
+    display: none;
+  }
+
+  /* Each stands in its side column under what is written there, and keeps to the middle of the screen while the
+     role is read. */
+  :global([data-live]) .rnav {
+    position: absolute;
+    top: 236px;
+    bottom: 24px;
+    z-index: 2;
+    display: block;
+  }
+
+  .prev {
+    left: 0;
+  }
+
+  .next {
+    right: 0;
+  }
+
+  button {
+    position: sticky;
+    top: calc(50vh - 18px);
+  }
+
+  /* One column: no side columns to stand in, so the two sit together at the top right of the role. */
+  @media (max-width: 900px) {
+    :global([data-live]) .rnav {
+      top: 30px;
+      bottom: auto;
+    }
+
+    .prev {
+      left: auto;
+      right: 44px;
+    }
+
+    button {
+      position: static;
+    }
+  }
+</style>

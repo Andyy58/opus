@@ -258,6 +258,11 @@ const ofVars = { n, total };
       padding-top: 30px;
     }
 
+    /* Under the roll, the two arrows stand at the top right (RoleNav.astro): leave them room. */
+    :global([data-live]) .when {
+      padding-right: 92px;
+    }
+
     .when {
       display: flex;
       flex-wrap: wrap;

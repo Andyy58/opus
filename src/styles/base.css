@@ -102,6 +102,35 @@ button {
 }
 
 /* Skip link: off screen until focused. */
+/* A small round control: the roll's arrows and play-through, the arrows beside a role. */
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  background: none;
+  color: var(--ink);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+}
+
+.round:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.round:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
 .skip {
   position: fixed;
   left: var(--space-3);
