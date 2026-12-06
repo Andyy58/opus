@@ -22,9 +22,10 @@ worked on at the same time because they own different folders.
 - [x] **M4 — Sections.** Hero staff (nav and instrument); experience roll; works rows with incipits and strings;
       notes; coda with the duet.
 - [x] **M5 — Bottom bar.** Keyboard, the string edge and key clipping, the lid, the programme.
-- [ ] **M6 — Finish.** Accessibility pass, performance pass, content-security policy, metadata, README.
-      Remove `reference/` from the repo (the owner wants the prototype kept here only as a reference while building)
-      and drop the pointers to it from `AGENTS.md`.
+- [x] **M6 — Finish.** Accessibility pass, performance pass, content-security policy, metadata, README.
+- [ ] **After the owner's walk-through.** Remove `reference/` from the repo (the owner wants the prototype kept here
+      as a reference until the build is finished) and drop the pointers to it from `AGENTS.md`, `ARCHITECTURE.md`
+      and `docs/tech-debt.md`.
 
 Later, each its own plan: dark theme; careful Chinese copy (the owner's).
 
@@ -42,6 +43,13 @@ Later, each its own plan: dark theme; careful Chinese copy (the owner's).
   a row plays a soft step (as the prototype); the hidden tune and the petals at the end of a piece were ported; the
   colour and canvas helpers are exported from `@/stage` instead of being imported from its files. Not yet checked
   by ear or at full frame rate: the sampled piano's sound, animation feel, reduced-motion paths.
+- 2026-12-05 — M6 done. Content-security policy through Astro's `security.csp` (checked on the built site: no
+  violations with sound on, the language switched, the lid closed and the samples loading). Link-preview metadata.
+  Accessibility checked by script on the built page: every control named, no image without alt, headings in order,
+  landmarks labelled, a skip link, 37 tab stops in reading order, nothing focusable inside hidden content.
+  Performance: about 80 KB of script and 42 KB of styles before compression at load, fonts 122 KB (one preloaded);
+  pieces, the sampled piano and its samples load after the first gesture. Left for the owner: listen, look, and say
+  when `reference/` can go.
 
 ## Decisions made along the way
 

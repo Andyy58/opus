@@ -5,6 +5,7 @@ import { Font } from 'astro:assets';
 import { htmlLang, localeRoot, locales, translate, type Key, type Locale } from '@/content/i18n';
 import { analytics, site } from '@/content/site';
 import { themeBootScript } from '@/platform/theme';
+import { scriptHash } from './csp';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
 
@@ -19,6 +20,8 @@ interface Props {
 const { locale, titleKey = 'site.title', noindex = false } = Astro.props;
 const t = (key: Key) => translate(locale, key);
 const canonical = new URL(localeRoot[locale], site.url).href;
+const themeBoot = themeBootScript();
+Astro.csp?.insertScriptHash(scriptHash(themeBoot));
 ---
 
 <!doctype html>
@@ -26,10 +29,24 @@ const canonical = new URL(localeRoot[locale], site.url).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline set:html={themeBootScript()} />
+    <script is:inline set:html={themeBoot} />
     <title data-i18n={titleKey}>{t(titleKey)}</title>
     <meta name="description" content={t('site.description')} data-i18n-attr="content:site.description" />
     {noindex && <meta name="robots" content="noindex" />}
+    {
+      /* Link previews. Read by crawlers from the static page, so these do not follow the in-place language switch. */
+      !noindex && (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={t('site.name')} />
+          <meta property="og:title" content={t(titleKey)} />
+          <meta property="og:description" content={t('site.description')} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:locale" content={locale === 'zh' ? 'zh_CN' : 'en_US'} />
+          <meta name="twitter:card" content="summary" />
+        </>
+      )
+    }
     {!noindex && <link rel="canonical" href={canonical} />}
     {!noindex &&
       locales.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={new URL(localeRoot[l], site.url).href} />)}

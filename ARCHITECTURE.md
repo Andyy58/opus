@@ -132,5 +132,8 @@ Anonymous, cookieless counts of how the page is used, through Umami Cloud (decid
 ## Build and deploy
 
 `pnpm build` produces `dist/`. Netlify builds from `main` (production) and from pull requests (previews);
-`netlify.toml` holds the build settings, cache and security headers, and per-language 404s. CI runs `pnpm check` and
+`netlify.toml` holds the build settings, cache and security headers, and per-language 404s. The content-security
+policy is Astro's (`security.csp` in `astro.config.ts`): a `<meta>` in each page with hashes of its bundled scripts
+and styles, everything same-origin except the piano samples' host. An inline script written with `is:inline` must
+add its own hash with `scriptHash()` from `layouts/csp.ts`, or the browser will refuse it. CI runs `pnpm check` and
 the build on every push. The opus number in `src/content/site.ts` is the version shown in the footer ("Op. 01").

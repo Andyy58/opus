@@ -158,3 +158,19 @@ hard rule 9.
   owner has asked, and each new event is one more thing to keep honest. Add them if a question comes up.
 - **Recorded centrally.** `features/telemetry/` observes signals and the DOM; no other feature calls `track()`, so
   telemetry can be removed by deleting one folder, one platform module and the script tag.
+
+## 2026-12-05 — Review fixes: the works rows and the bar follow the prototype
+
+Decided by the agent while reviewing the integrated build, under the owner's instruction to fix what does not
+behave as expected: works rows open one at a time with the first open (not several), a mouse crossing a row plays a
+soft step, a piece played to its end is answered with petals, and the hidden seven-note tune is kept. `music.strike`
+sounds one key outside the piece for the bottom bar's keyboard. Rules in docs/design.md § Sections and § Bottom bar.
+
+## 2026-12-05 — Content-security policy: Astro's, as a `<meta>`
+
+Astro's `security.csp` writes the policy into each page with hashes of the scripts and styles it bundles, so the
+policy cannot drift from the build and can be tested locally with `astro preview`. A header in `netlify.toml` would
+need hand-kept hashes and could only be tested in production. Costs accepted: style attributes are allowed
+(`style-src-attr 'unsafe-inline'`, for the custom properties that carry layout values), inline scripts written with
+`is:inline` must add their own hash, and `frame-ancestors` stays an `X-Frame-Options` header. The samples' host is
+the only third-party origin, until the samples are self-hosted.

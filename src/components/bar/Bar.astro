@@ -7,6 +7,7 @@ import { pieces } from '@/content/pieces';
 import { pieceDurations } from '@/features/bar/durations';
 import { lidBootScript } from '@/features/bar/lid';
 import { clock } from '@/features/bar/status';
+import { scriptHash } from '@/layouts/csp';
 import { prefReadExpression } from '@/platform/prefs';
 import Programme from './Programme.astro';
 import './bar.css';
@@ -20,6 +21,8 @@ const locale: Locale = Astro.props.locale ?? (Astro.currentLocale === 'zh' ? 'zh
 const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
 const durations = await pieceDurations();
 const first = pieces[0];
+const lidBoot = lidBootScript(prefReadExpression('lid'));
+Astro.csp?.insertScriptHash(scriptHash(lidBoot));
 ---
 
 <section
@@ -87,7 +90,7 @@ const first = pieces[0];
   </div>
 </section>
 <Programme locale={locale} durations={durations} />
-<script is:inline set:html={lidBootScript(prefReadExpression('lid'))} />
+<script is:inline set:html={lidBoot} />
 <script>
   import { startBar } from '@/features/bar';
 

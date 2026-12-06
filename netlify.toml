@@ -14,8 +14,9 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# A Content-Security-Policy is planned for M6 (docs/plans/001-rebuild-from-prototype.md), once the inline scripts
-# and the sample host are settled.
+# The Content-Security-Policy is not here: Astro writes it into each page as a <meta>, with hashes of the page's own
+# scripts and styles (astro.config.ts § security). X-Frame-Options stays here because a <meta> policy cannot carry
+# frame-ancestors.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -25,8 +26,8 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=()"
 
 # Analytics, served from our own domain (ARCHITECTURE.md § Telemetry): Netlify proxies (status 200) the Umami Cloud
-# tracker and its collector, so the visitor's browser connects to no third-party host and the future
-# content-security policy needs only 'self'. The script tag in src/layouts/Base.astro sets data-host-url to /stats, so the tracker posts
+# tracker and its collector, so the visitor's browser connects to no third-party host and the
+# content-security policy needs only 'self' for it. The script tag in src/layouts/Base.astro sets data-host-url to /stats, so the tracker posts
 # to /stats/api/send. Umami's docs name gateway.umami.is as the Cloud collector.
 [[redirects]]
   from = "/stats/script.js"

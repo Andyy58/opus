@@ -36,6 +36,24 @@ export default defineConfig({
       fallbacks: ['ui-monospace', 'Menlo', 'monospace'],
     },
   ],
+  // Content-security policy, written into each page as a <meta> with hashes of our own scripts and styles
+  // (ARCHITECTURE.md § Build and deploy). Everything is same-origin except the piano samples.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "connect-src 'self' https://smpldsnds.github.io",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+      scriptDirective: { resources: ["'self'"] },
+      // Layout values reach CSS as custom properties in style attributes (--i, --x, …), so those are allowed.
+      styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: 'attribute' }] },
+    },
+  },
   // `.mid` imports become compact note arrays at build time (ARCHITECTURE.md § Music).
   vite: { plugins: [midiPlugin()] },
 });

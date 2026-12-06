@@ -44,6 +44,12 @@ Humans are welcome to work the same way: read AGENTS.md, run `pnpm check`.
 Drop two files into `src/content/pieces/`: `<id>.mid` and `<id>.ts` (titles in both languages, composer, tempo
 marking, key signature). Nothing else is needed; see ARCHITECTURE.md § Music.
 
+## Deploying
+
+Netlify builds `main` with the settings in `netlify.toml`; nothing else is configured in the dashboard. Analytics
+(Umami Cloud) are proxied through the site's own domain and count only on the production hostname, so previews and
+local builds send nothing. The content-security policy is written into each page by Astro (`astro.config.ts`).
+
 ## Licence
 
 - **Code** — the engine, canvas effects, components, build setup and tooling — is under the [MIT licence](LICENSE).

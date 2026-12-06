@@ -14,10 +14,15 @@ One line each: what the shortcut is, and what would retire it. Remove the line w
   catches literals, not the route) and "no user-facing literals" (misses literal attributes in `.astro` and strings
   passed through variables) → tighten each when it first lets something through.
 - Piano samples load from smplr's public host, and the full set is about 20 MB → self-host a trimmed set (two or
-  three velocity layers) once the owner has approved the sound; then add the content-security policy.
+  three velocity layers) once the owner has approved the sound; then drop that host from `connect-src` in
+  `astro.config.ts`.
 - Chinese titles and subtitles of the pieces (`src/content/pieces/*.ts`) are rough, like the rest of the Chinese.
-- The content-security policy (still to come) must allow the analytics proxy: `script-src` and `connect-src` need
-  `'self'` for `/stats/script.js` and `/stats/api/send` → include them when the policy is written.
+- Link previews have no image (`og:image`) → draw a 1200 × 630 card in the site's style and add it to
+  `layouts/Base.astro`.
+- No sitemap or robots.txt: two URLs, each with a canonical link and hreflang alternates → add them if search
+  consoles ask.
+- Reduced-motion paths, the sampled piano's sound and animation feel at full frame rate have been read in code but
+  not checked on a real device → the owner's first walk-through; fix what it turns up.
 - The Netlify analytics proxy forwards the visitor's address only as Netlify passes it on (`X-Forwarded-For`) →
   after the first production deploy, check that Umami's countries look plausible; if every visit comes from one
   place, move the collector proxy into a small edge function that sets the header.
