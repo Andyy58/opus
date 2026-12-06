@@ -15,7 +15,7 @@ export interface Role {
   /** Length as the owner counts it, in months (shown with Intl); absent while the role is current. */
   readonly months?: number;
   readonly place?: PlaceKey;
-  /** File stem of a logo in src/assets/logos/ (e.g. 'rundoo' → rundoo.png); without one the initial is shown. */
+  /** File stem of a logo in src/assets/logos/ (e.g. 'rundoo' → rundoo.webp); without one the initial is shown. */
   readonly logo?: string;
   readonly internship: boolean;
   /** Tool and technique names, shown before the role's translated topics. */
@@ -31,12 +31,12 @@ export const roles: readonly Role[] = [
   {
     id: 'chase',
     logo: 'chase',
-    org: 'Chase Auto',
+    org: 'Chase Auto Parts',
     start: '2024-05',
     end: '2024-09',
     months: 4,
     internship: true,
-    tags: [],
+    tags: ['SQL', 'WebSockets', 'Microsoft SSO'],
     roll: { row: 4 },
   },
   {
@@ -48,7 +48,7 @@ export const roles: readonly Role[] = [
     months: 4,
     place: 'beijing',
     internship: true,
-    tags: ['Python', 'RAG', 'BM25'],
+    tags: ['Python', 'Scrapy', 'Elasticsearch', 'Milvus', 'BM25'],
     roll: { row: 3, endNudge: 0.3 },
   },
   {

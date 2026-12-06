@@ -232,3 +232,19 @@ a walk seeded by the work's title, then eight notes in a row).
   where this build had no file). To update it, replace that file.
 - **Roll.** A held arrow key turns it at 4.5 months a second; 9 was too fast.
 
+## 2026-12-06 — Pictures are WebP
+
+The owner's rule: raster pictures in the repository are WebP, and an agent converts a PNG or JPEG before adding it
+unless there is a good reason not to. It is the usual format for the web (smaller than PNG or JPEG at the same
+quality, supported everywhere that matters), and `<Image>` serves WebP whatever the source, so the gain here is a
+lighter repository and one habit. The exceptions: SVG for drawings, the favicon and touch icon in `public/` (Apple's
+touch icon must be PNG), and a link-preview image if one is ever added, since some scrapers still refuse WebP.
+Written in AGENTS.md; not an enforced check. The seal and the new Rundoo mark were converted, losslessly.
+
+## 2026-12-06 — Experience rewritten from the owner's notes
+
+The five roles' bullets are the owner's own, as noun phrases; the Chinese is a draft for the owner to revise. The
+headline figures follow the owner's, except BitGo's note, which keeps the 500+ tests beside the latency figure. The
+Rundoo mark was redrawn from a picture the owner supplied (the picture did not arrive as a file); replace
+`src/assets/logos/rundoo.webp` with the original if the shape or the blue is off.
+

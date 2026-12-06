@@ -61,6 +61,9 @@ skip or delete a check to get past it; if a rule is wrong, say so and propose th
 - **Apply the common optimisations, skip the exotic ones.** See ARCHITECTURE.md § Performance.
 - **New dependencies need a decision entry** saying why it was not written by hand. Prefer small, boring, well-known
   packages, wrapped behind an interface of ours.
+- **Pictures are WebP.** Convert a PNG or JPEG before adding it (lossless for logos and flat art; `sharp`, which
+  Astro installs, or `cwebp` will do) and show it with `<Image>` from `astro:assets`. Keep another format only for a
+  reason: SVG for drawings, and the icons in `public/`, which browsers and phones ask for as PNG or SVG.
 - **Light theme first.** Dark tokens are stubbed; do not design dark mode in passing, but never assume a light page.
 - **Accessibility where it is cheap**: semantic elements, keyboard reachability, visible focus, `lang` attributes,
   reduced motion respected. See docs/design.md § Accessibility.
