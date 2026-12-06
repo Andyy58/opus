@@ -37,14 +37,16 @@ export default defineConfig({
     },
   ],
   // Content-security policy, written into each page as a <meta> with hashes of our own scripts and styles
-  // (ARCHITECTURE.md § Build and deploy). Everything is same-origin except the piano samples.
+  // (ARCHITECTURE.md § Build and deploy). Everything is same-origin except the piano samples and the collector of
+  // Netlify's Real User Monitoring, whose script Netlify adds to the deployed page (ARCHITECTURE.md § Telemetry).
+  // Netlify's docs do not name that host; it is the one the script was seen reporting to.
   security: {
     csp: {
       directives: [
         "default-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",
-        "connect-src 'self' https://smpldsnds.github.io",
+        "connect-src 'self' https://smpldsnds.github.io https://ingesteer.services-prod.nsvcs.net",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

@@ -329,3 +329,17 @@ rather than the tag); locking auto-publishing in Netlify and publishing by hand 
 tie to the opus tags); Netlify's "stop builds" (it also blocks hooks and manual triggers).
 
 The Netlify side is the owner's to set: production branch `release`, branch deploys None.
+
+## 2026-12-06 — Netlify's Real User Monitoring is allowed
+
+After the first deploy the console showed Netlify's Real User Monitoring script (added to the page by Netlify, since
+the feature is on for the site) being refused by our content-security policy. The owner chose to keep the feature:
+it reports Web Vitals from real visits to Netlify's dashboard, without cookies. So the policy's `connect-src` now
+names its collector, `ingesteer.services-prod.nsvcs.net`.
+
+What this costs, knowingly: a visitor's browser now contacts one more host that is not ours (until now only the
+piano samples' host), and there are two measuring scripts on the page, Umami for how the page is used and Netlify
+for how fast it is. Netlify's documentation does not name the collector host (it only asks for a `script-src`
+entry our page does not need, because the script is served from our own domain), so the host is the one observed
+on the live site; if Netlify moves it, the monitoring stops and the console errors return, and the entry needs
+updating. To drop the feature: disable it in Netlify and remove the host from `astro.config.ts`.

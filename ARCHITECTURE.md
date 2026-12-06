@@ -143,6 +143,10 @@ Anonymous, cookieless counts of how the page is used, through Umami Cloud (decid
 - **Privacy.** No cookies, no storage, no identifiers, no personal data. Event properties are ids and enumerations
   (a movement id, a link category such as `github`) — never a URL, never text a visitor typed. The one exception is an
   error's message, cut to about 80 characters with addresses removed, each message once, at most three a page view.
+- **Netlify's Real User Monitoring** is the one thing outside this: a feature of the host, switched on in the Netlify
+  dashboard, not our code. Netlify adds a small script to the deployed page that measures Web Vitals (how fast the
+  page loads and responds) and reports them to a Netlify host, without cookies. The content-security policy allows
+  that host (`connect-src` in `astro.config.ts`); to stop it, disable the feature in Netlify and remove the host.
 - **Adding an event.** Add it to `Events` in `platform/telemetry.ts` with id/enum-only properties, record it in
   `features/telemetry/` from a signal or DOM observation, list it with its reason in the decisions entry, and check
   it on a production build with a stub (`window.umami = { track: (...a) => log.push(a) }`).
@@ -155,6 +159,6 @@ it, and Netlify, whose production branch is `release`, builds and publishes that
 by hand, and pushes to `main` deploy nothing. Running the workflow by hand with an earlier tag puts that release
 back. `netlify.toml` holds the build settings, cache and security headers, and per-language 404s. The content-security
 policy is Astro's (`security.csp` in `astro.config.ts`): a `<meta>` in each page with hashes of its bundled scripts
-and styles, everything same-origin except the piano samples' host. An inline script written with `is:inline` must
+and styles, everything same-origin except the piano samples' host and the collector of Netlify's Real User Monitoring. An inline script written with `is:inline` must
 add its own hash with `scriptHash()` from `layouts/csp.ts`, or the browser will refuse it. CI runs `pnpm check` and
 the build on every push. The opus number in `src/content/site.ts` is the version shown in the footer ("Op. 01").

@@ -26,8 +26,8 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=()"
 
 # Analytics, served from our own domain (ARCHITECTURE.md § Telemetry): Netlify proxies (status 200) the Umami Cloud
-# tracker and its collector, so the visitor's browser connects to no third-party host and the
-# content-security policy needs only 'self' for it. The script tag in src/layouts/Base.astro sets data-host-url to /stats, so the tracker posts
+# tracker and its collector, so for these the visitor's browser connects to no third-party host and the
+# content-security policy needs only 'self'. The script tag in src/layouts/Base.astro sets data-host-url to /stats, so the tracker posts
 # to /stats/api/send. Umami's docs name gateway.umami.is as the Cloud collector.
 [[redirects]]
   from = "/stats/script.js"
