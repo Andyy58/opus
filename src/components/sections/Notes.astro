@@ -18,7 +18,10 @@ const dates: DateSpec = `range:${studies.start}/${studies.end}`;
 const ensemble = [
   { label: 'notes.languages', items: 'notes.languagesList' },
   { label: 'notes.libraries', items: 'notes.librariesList' },
+  { label: 'notes.databases', items: 'notes.databasesList' },
   { label: 'notes.tools', items: 'notes.toolsList' },
+  { label: 'notes.systems', items: 'notes.systemsList' },
+  { label: 'notes.ai', items: 'notes.aiList' },
 ] as const;
 ---
 
@@ -173,16 +176,23 @@ const ensemble = [
     color: var(--mute);
   }
 
+  /* Six sections, each a label with its players under it: the labels are too long to stand beside the lists. */
   .ens {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 8px 18px;
-    font-size: 19px;
+    font-size: 18px;
+    line-height: 1.4;
   }
 
   .ens dt {
-    padding-top: 5px;
+    margin-top: 16px;
     color: var(--mute);
+  }
+
+  .ens dt:first-child {
+    margin-top: 0;
+  }
+
+  .ens dd {
+    margin-top: 3px;
   }
 
   @media (max-width: 860px) {

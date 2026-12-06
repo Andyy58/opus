@@ -36,7 +36,8 @@ const box = ([left, top, width, height]: readonly number[]) =>
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: var(--bloom);
+    /* The page's colour, times the visitor's own level for the wash (src/stage/wash.ts). */
+    opacity: calc(var(--bloom) * var(--wash, 1));
     overflow: hidden;
   }
 

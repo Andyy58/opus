@@ -1,0 +1,253 @@
+---
+// The header's colour tag (docs/design.md § Header, § Colour): the page's colour in a few words, which
+// features/meter keeps current on [data-bloom-tag]. Once the page is in full colour it is a button, and opens a
+// slider for how much of the background wash to show: the wash alone, for anyone who finds it hard to read over.
+// features/header/wash.ts wires it: .ready while the page is in full colour, .open while the slider shows, and
+// --f (0–1) on the slider for where its notehead sits.
+import { htmlLang, translate, type Key, type Locale } from '@/content/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = (key: Key) => translate(locale, key);
+const all = new Intl.NumberFormat(htmlLang[locale], { style: 'percent' }).format(1);
+---
+
+<div class="tag" data-wash-control data-no-ripple>
+  <button
+    type="button"
+    class="bloomtag mono"
+    data-wash-toggle
+    aria-expanded="false"
+    aria-controls="wash-panel"
+    disabled
+  >
+    <span data-bloom-tag data-i18n="meter.mono">
+      {t('meter.mono')}
+    </span>
+  </button>
+  <div class="panel" id="wash-panel" data-wash-panel>
+    <label class="mono" for="wash-level">
+      <span data-i18n="meter.wash">{t('meter.wash')}</span>
+      <output for="wash-level" data-wash-value>
+        {all}
+      </output>
+    </label>
+    <input id="wash-level" type="range" min="0" max="100" step="1" value="100" />
+  </div>
+</div>
+
+<style>
+  .tag {
+    position: relative;
+  }
+
+  .bloomtag {
+    display: flex;
+    align-items: center;
+    color: var(--mute);
+    white-space: nowrap;
+    cursor: default;
+    transition: color 0.25s ease-in;
+    view-transition-name: bloomtag;
+  }
+
+  .bloomtag::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--accent-live);
+  }
+
+  /* In full colour it is a control: a small chevron says so, and turns over while the slider is open. */
+  .bloomtag::after {
+    content: '';
+    flex: none;
+    width: 0;
+    height: 5px;
+    margin-left: 0;
+    border: solid currentcolor;
+    border-width: 0 1.5px 1.5px 0;
+    opacity: 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition:
+      width 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+      margin 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.3s,
+      transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .tag:global(.ready) .bloomtag {
+    cursor: pointer;
+  }
+
+  .tag:global(.ready) .bloomtag::after {
+    width: 5px;
+    margin-left: 9px;
+    opacity: 1;
+  }
+
+  .tag:global(.ready) .bloomtag:hover,
+  .tag:global(.open) .bloomtag {
+    color: var(--ink);
+  }
+
+  .tag:global(.open) .bloomtag::after {
+    transform: translateY(1px) rotate(225deg);
+  }
+
+  .panel {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    width: 232px;
+    padding: 14px 16px 12px;
+    border: 1px solid var(--ink);
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: 0 18px 50px -26px var(--bar-shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.3s,
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+      visibility 0s 0.45s;
+  }
+
+  .tag:global(.open) .panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.3s,
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+      visibility 0s;
+  }
+
+  label {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--mute);
+    white-space: nowrap;
+  }
+
+  output {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The slider is a staff line with a notehead on it; the line is the highlight colour as far as the notehead. */
+  input {
+    --f: 1;
+    --at: calc(8px + (100% - 16px) * var(--f));
+
+    display: block;
+    width: 100%;
+    height: 28px;
+    margin: 4px 0 0;
+    background: none;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  input::-webkit-slider-runnable-track {
+    height: 1.5px;
+    background: linear-gradient(
+      to right,
+      var(--hi) var(--at),
+      color-mix(in srgb, var(--ink) 26%, transparent) var(--at)
+    );
+  }
+
+  input::-moz-range-track {
+    height: 1.5px;
+    background: linear-gradient(
+      to right,
+      var(--hi) var(--at),
+      color-mix(in srgb, var(--ink) 26%, transparent) var(--at)
+    );
+  }
+
+  input::-webkit-slider-thumb {
+    width: 16px;
+    height: 12px;
+    margin-top: -5.25px;
+    border-radius: 50%;
+    background: var(--ink);
+    transform: rotate(-22deg);
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+    appearance: none;
+  }
+
+  input::-moz-range-thumb {
+    width: 16px;
+    height: 12px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    transform: rotate(-22deg);
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  input:hover::-webkit-slider-thumb,
+  input:active::-webkit-slider-thumb {
+    transform: rotate(-22deg) scale(1.15);
+  }
+
+  input:hover::-moz-range-thumb,
+  input:active::-moz-range-thumb {
+    transform: rotate(-22deg) scale(1.15);
+  }
+
+  input:focus-visible {
+    outline-offset: 0;
+    border-radius: 6px;
+  }
+
+  /* Narrower, the words go (the meter says the same) and the tag itself with them; but once the page is in full
+     colour the meter is gone, so the tag comes back as its dot alone, still the way to the slider. */
+  @media (max-width: 1250px) {
+    .tag:not(:global(.ready)) {
+      display: none;
+    }
+
+    .bloomtag {
+      margin: -10px;
+      padding: 10px;
+    }
+
+    .bloomtag::before {
+      width: 10px;
+      height: 10px;
+      margin-right: 0;
+    }
+
+    .bloomtag span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .tag:global(.ready) .bloomtag::after {
+      width: 0;
+      margin-left: 0;
+      opacity: 0;
+    }
+
+    .panel {
+      position: fixed;
+      top: 62px;
+      right: var(--gutter);
+      width: min(232px, calc(100vw - 2 * var(--gutter)));
+    }
+  }
+</style>

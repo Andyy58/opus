@@ -2,10 +2,11 @@
 // The fixed header (docs/design.md § Header): the mark, the name (joins once the hero title has scrolled away),
 // the marking of the movement being read; then the movement nav, the colour tag, the language seal, the sound switch.
 // Behaviour lives in features/header. Hooks for later milestones:
-//   data-bloom-tag  the colour tag; M3 rewrites its data-i18n / data-i18n-vars ("meter.pct", {n}) as colour grows
+//   data-bloom-tag  the colour tag's words (ColourTag.astro); features/meter rewrites them as colour grows
 //   data-sound      the sound switch (SoundSwitch.astro)
 import { translate, type Key, type Locale } from '@/content/i18n';
 import { movements } from '@/content/site';
+import ColourTag from './ColourTag.astro';
 import Mark from './Mark.astro';
 import Seal from './Seal.astro';
 import SoundSwitch from './SoundSwitch.astro';
@@ -35,9 +36,7 @@ const t = (key: Key) => translate(locale, key);
     ))}
   </nav>
   <div class="right">
-    <span class="bloomtag mono" data-bloom-tag data-i18n="meter.mono">
-      {t('meter.mono')}
-    </span>
+    <ColourTag locale={locale} />
     <Seal locale={locale} size="small" />
     <SoundSwitch locale={locale} />
   </div>
@@ -46,9 +45,11 @@ const t = (key: Key) => translate(locale, key);
 <script>
   import { initLangSwitch } from '@/features/header/lang-switch';
   import { initHeader } from '@/features/header/movement';
+  import { initWashControl } from '@/features/header/wash';
 
   initLangSwitch();
   initHeader();
+  initWashControl(document.querySelector<HTMLElement>('[data-wash-control]'));
 </script>
 
 <style>
@@ -175,33 +176,11 @@ const t = (key: Key) => translate(locale, key);
     gap: 16px;
   }
 
-  .bloomtag {
-    color: var(--mute);
-    white-space: nowrap;
-    view-transition-name: bloomtag;
-  }
-
-  .bloomtag::before {
-    content: '';
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    margin-right: 8px;
-    border-radius: 50%;
-    background: var(--accent-live);
-  }
-
   /* As the page narrows, the sides give things up in turn so the nav can stay in the middle: the sound switch
      drops its "turn on" (SoundSwitch.astro, below 1420px), then the movement's marking goes, then the colour tag
-     (the meter says the same), and last the nav itself. */
+     (ColourTag.astro, below 1250px: the meter says the same), and last the nav itself. */
   @media (max-width: 1280px) {
     .mk {
-      display: none;
-    }
-  }
-
-  @media (max-width: 1250px) {
-    .bloomtag {
       display: none;
     }
   }

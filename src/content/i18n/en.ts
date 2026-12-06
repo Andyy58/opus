@@ -66,6 +66,7 @@ export const en = {
     mono: 'Monochrome',
     full: 'In full colour',
     pct: '{n}% in colour',
+    wash: 'Background colour',
     tip: {
       start: 'play a note or scroll to bring the colour in',
       startShort: 'play or scroll to colour it',
@@ -89,6 +90,7 @@ export const en = {
     yearNow: '{year} — now',
   },
   places: {
+    mississauga: 'Mississauga, ON',
     beijing: 'Beijing',
     toronto: 'Toronto',
     sanMateo: 'San Mateo, CA',
@@ -230,11 +232,19 @@ export const en = {
     expected: '· expected',
     ensemble: 'Ensemble',
     languages: 'Languages',
-    languagesList: 'C++, Python, Go, TypeScript, JavaScript, SQL',
-    libraries: 'Libraries',
-    librariesList: 'PyTorch, React, Redux, Express, OpenCV, MediaPipe',
-    tools: 'Tools',
-    toolsList: 'Docker, Linux, MCP, Playwright, Vitest, Figma, MongoDB, ClickHouse, MySQL',
+    languagesList: 'Go, Python, C++, TypeScript, JavaScript, SQL',
+    libraries: 'Libraries & frameworks',
+    librariesList: 'PyTorch, React, Redux, Express, Node.js, Scrapy, OpenCV, MediaPipe',
+    databases: 'Databases & search',
+    databasesList: 'Elasticsearch, Milvus, ClickHouse, MongoDB, Microsoft SQL Server, MySQL',
+    tools: 'Tools & infrastructure',
+    toolsList: 'Docker, Linux, Git, MCP, Playwright, Vitest, Figma, CI/CD',
+    systems: 'Software & systems',
+    systemsList:
+      'Backend Engineering, Distributed Systems, Full-Stack Development, Systems Design, Infrastructure Engineering, Concurrency, RPC, Performance Optimization, Observability',
+    ai: 'AI & ML',
+    aiList:
+      'Agentic AI, Multi-Agent Systems, Agent Orchestration, AI Infrastructure, LLM Evaluation, Context Engineering, Prompt Caching, Machine Learning, RAG, Information Retrieval',
   },
   coda: {
     lines: ["Let's play", 'something', 'together.'],

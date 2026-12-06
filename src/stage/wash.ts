@@ -7,8 +7,25 @@
 // · the fades overlap: the arriving colour comes up before the leaving one goes, so mid-way there is more colour;
 // · they only ever rest in one arrangement or the other, never half-way.
 // Only opacity and transform are animated. Reduced motion: no drift, no pulse, no swapping.
+//
+// How much of it shows is also the visitor's own choice (washLevel, set from the header's colour tag and
+// remembered): it scales the wash alone, and nothing else that has colour.
+import { signal } from '@/core/signal';
+import { getPref, setPref } from '@/platform/prefs';
 import { bloom } from './bloom';
 import { reducedMotion } from './canvas';
+
+/** How much of the wash the visitor wants to see, 0–1. The page's other colour does not follow it. */
+export const washLevel = signal(1);
+
+const level = (n: number): number => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 1);
+
+/** Set how much of the wash shows (0–1) and remember it; all of it is the default and is not stored. */
+export function setWashLevel(n: number): void {
+  const v = level(n);
+  washLevel.set(v);
+  setPref('wash', v >= 1 ? null : String(Math.round(v * 100)));
+}
 
 /** [left, top, width, height] in vw / vh. */
 export type Box = readonly [number, number, number, number];
@@ -55,11 +72,20 @@ export function startWash(root: HTMLElement): void {
     u.style.animationDelay = `-${rnd(0, 40).toFixed(0)}s, -${rnd(0, 7).toFixed(1)}s`;
   }
 
-  // Nothing to see without colour: hold the animations still until there is some.
-  const idle = (b: number): void => {
-    root.toggleAttribute('data-idle', b <= 0);
+  // The visitor's remembered level, and --wash for the stylesheet to multiply the page's colour by.
+  const saved = getPref('wash');
+  if (saved !== null) washLevel.set(level(Number(saved) / 100));
+
+  // Nothing to see without colour, or with the wash turned right down: hold the animations still until there is.
+  const idle = (): void => {
+    root.toggleAttribute('data-idle', bloom.get() <= 0 || washLevel.get() <= 0);
   };
-  idle(bloom.get());
+  const shown = (v: number): void => {
+    root.style.setProperty('--wash', v.toFixed(2));
+    idle();
+  };
+  shown(washLevel.get());
+  washLevel.subscribe(shown);
   bloom.subscribe(idle);
 
   const timers: number[] = [];

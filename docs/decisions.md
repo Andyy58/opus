@@ -257,3 +257,23 @@ The role showing has, at either side, the way to the role before and the one aft
 while a role is being read. They were first bare round arrow buttons, which the owner found out of keeping; each
 is now the neighbour's own chip (logo and name, as over the roll) under a small caption, with an arrow on its outer
 side. On one-column screens the two sit in a band across the top of the role.
+
+## 2026-12-06 — The wash can be turned down
+
+The owner's request: a visitor who finds the gradients hard to read over should be able to turn them down, without
+losing the rest of the page's colour. Once the page is in full colour the header's colour tag ("In full colour")
+becomes a button; it opens a slider from 0 to 100% that scales the background wash and nothing else.
+
+- **Where the level lives.** In the stage (`washLevel`, `setWashLevel` from `@/stage`), written to `--wash` on the
+  wash element, whose opacity is `--bloom × --wash`. Every other coloured thing mixes from `--bloom` alone, so it
+  cannot follow the slider by accident. The control is `features/header/wash.ts` and `components/ColourTag.astro`.
+- **Remembered** (the `wash` preference; all of it is the default and is not stored), and applied from the start of
+  a later visit, though the slider itself only appears again at full colour.
+- **Narrow headers.** The tag's words are hidden below 1250px because the meter says the same, but the meter is gone
+  at full colour, which is when the slider matters. So there the tag comes back as its dot alone, still the button.
+  This is my addition, not the owner's request; say so if it should go.
+- **The slider** is a staff line with a notehead on it, the line in the highlight colour as far as the notehead.
+
+Also from the owner the same day: the Ensemble is six lists (languages, libraries and frameworks, databases and
+search, tools and infrastructure, software and systems, AI and ML), each label over its list because the labels are
+too long to stand beside them; and Chase Auto Parts was in Mississauga. The Chinese for both is a draft.

@@ -35,6 +35,7 @@ export const roles: readonly Role[] = [
     start: '2024-05',
     end: '2024-09',
     months: 4,
+    place: 'mississauga',
     internship: true,
     tags: ['SQL', 'WebSockets', 'Microsoft SSO'],
     roll: { row: 4 },

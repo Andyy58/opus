@@ -25,6 +25,9 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   Colours swap in pairs with overlapping fades; the page never passes through white on the way.
 - Paper is a true warm white, never grey.
 - Images that carry their own colour (logos, the university seal) are greyscale until the page has colour.
+- The wash can be turned down. Once the page is in full colour, the header's colour tag opens a slider (a staff
+  line with a notehead on it) from none of the wash to all of it, for anyone who finds it hard to read over. It
+  changes the wash alone, never the page's other colour, and the choice is remembered.
 
 ## Music
 
@@ -80,6 +83,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   the movement being read.
 - Then the movement nav, the colour tag, the language seal, and the sound switch. The nav sits in the middle of the
   page and stays there while the things beside it change width.
+- The colour tag says how far the page has bloomed. In full colour it is a button for the wash slider (§ Colour);
+  where the header is too narrow for its words, it is hidden until then and comes back as its dot alone.
 
 ## Language
 
@@ -106,7 +111,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   plucked; a mouse crossing a row plucks its rule and plays a beat, and resting on the catalogue plays.
 - **Notes.** A short bio in the owner's voice, set a little smaller than display text and ending by pointing to the
   Coda for contact (no outside links in the prose), a Studies card (the university seal, degree, dates), and Ensemble
-  (languages, libraries, tools). No instrument lists, key changes or tune pickers here.
+  (six short lists, each under its label: languages, libraries and frameworks, databases and search, tools and
+  infrastructure, software and systems, AI and ML). No instrument lists, key changes or tune pickers here.
 - **Coda.** The invitation and links, and the opus number small near the bottom ("Op. 01"). Each link has its sign
   (GitHub, LinkedIn, a sheet for the résumé) and a rule that is a string: a cursor coming onto it plucks the rule,
   lifts the sign with the word and plays a beat. Under the links, one short line, chosen afresh at each visit from a few. Behind the text, a

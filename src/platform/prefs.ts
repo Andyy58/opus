@@ -8,6 +8,8 @@ export interface Prefs {
   lid: string;
   /** Sound: 'on' or 'off'. */
   sound: string;
+  /** How much of the background wash shows, as a whole percentage ('0'–'99'); absent means all of it. */
+  wash: string;
 }
 export type PrefKey = keyof Prefs;
 
