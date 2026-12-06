@@ -306,3 +306,12 @@ working in China's tech industry would write their own page and résumé. What t
 
 When English copy changes, the Chinese for it should be written the same way, not translated word for word. The
 owner still has the last word on any of it.
+
+## 2026-12-06 — Where the borrowed assets come from
+
+The owner's account, before the first deploy: the MIDI files for all three pieces were downloaded from BitMidi
+(bitmidi.com; the étude from its `etude-op25-n05-mid` page). The music itself is long out of copyright or, for
+彩云追月, a standard of the repertoire; the files are someone's transcription, and BitMidi states no licence for them.
+The source of the pixel-art duet in the Coda is not known. The owner judges both acceptable for a personal site; the
+line in `docs/tech-debt.md` says what to do if that changes. The résumé is published as it is, contact details
+included.
