@@ -96,7 +96,7 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   scrolls itself. The roll ends at today's date: a role still going runs up to it, and after a role that has ended
   there is empty roll. It opens there, showing the newest role. Company logos are the noteheads. Each role's pill
   fills to show progress through it. The keyboard gutter is wide enough to read as a keyboard, and a key chooses the
-  role on its row. The role showing has an arrow at either side, to the role before and the one after, for when
+  role on its row. The role showing has, at either side, the chip of the role before and of the one after, for when
   the roll has scrolled out of sight. Holding an arrow key turns the roll steadily; a single press steps to the next role. "Play
   through" winds back to the start, silently, then runs briskly.
 - **Works.** A thematic catalogue: number, title and tags, an incipit (one bar of the current piece's right

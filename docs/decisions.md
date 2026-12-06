@@ -253,5 +253,7 @@ headline figures follow the owner's, except BitGo's note, which keeps the 500+ t
 Rundoo mark was redrawn from a picture the owner supplied (the picture did not arrive as a file); replace
 `src/assets/logos/rundoo.webp` with the original if the shape or the blue is off.
 
-The role showing has an arrow at either side, to the role before and the one after: the roll is often out of sight
-while a role is being read. On one-column screens the two sit together at the top right of the role.
+The role showing has, at either side, the way to the role before and the one after: the roll is often out of sight
+while a role is being read. They were first bare round arrow buttons, which the owner found out of keeping; each
+is now the neighbour's own chip (logo and name, as over the roll) under a small caption, with an arrow on its outer
+side. On one-column screens the two sit in a band across the top of the role.

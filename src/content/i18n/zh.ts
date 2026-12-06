@@ -94,6 +94,8 @@ export const zh = {
     roles: '经历',
     prev: '上一段经历',
     next: '下一段经历',
+    before: '上一段',
+    after: '下一段',
     timeline: '工作时间线。可横向滚动、拖动，或使用左右方向键。',
   },
   experience: {

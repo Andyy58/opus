@@ -192,6 +192,13 @@ const { locale } = Astro.props;
     pointer-events: none;
   }
 
+  /* One column: the chips of the roles before and after sit in a band across the top (experience/RoleNav.astro). */
+  @media (max-width: 900px) {
+    :global([data-live]) .roles {
+      padding-top: 50px;
+    }
+  }
+
   @media (max-width: 760px) {
     .chips > :global(*) {
       padding: 4px;
