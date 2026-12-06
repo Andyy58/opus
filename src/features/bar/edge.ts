@@ -5,8 +5,9 @@
 // through the piece the position is, in colour. The lid's tab stands on the
 // string and is cut to it from the other side (--tab-edge), so the line is the tab's foot as well.
 //
-// The string is stepped and drawn by the stage (addString) only while it moves; the polygon is rebuilt only in its
-// `after` hook, i.e. on frames where it was drawn, from the string's own numbers — no layout is read per frame.
+// The string is stepped and drawn by the stage (addString) only while it moves; the polygon is rebuilt in its
+// `after` hook, i.e. on frames where it was drawn, and whenever the lid moves it, from the string's own numbers —
+// no layout is read per frame.
 // Reduced motion: notes do not pluck it, so the edge stays straight.
 import { music } from '@/audio';
 import { Str } from '@/core/strings';
@@ -76,27 +77,12 @@ export function createEdge(bar: HTMLElement, canvas: HTMLCanvasElement, tab: HTM
     tab?.style.removeProperty('--tab-edge');
   };
 
-  const after = (): void => {
-    if (flat) return clear();
+  const straight = (): boolean => str.y.every((v) => Math.abs(v) <= STILL);
+
+  /** Cut the keys, the bar's ground and the tab to the string as it lies now, under the lid if that is coming down. */
+  const shape = (): void => {
+    if (flat || (lid === 0 && straight())) return clear();
     const { y, n } = str;
-    let still = lid === 0;
-    if (still) {
-      for (let i = 0; i < n; i++) {
-        if (Math.abs(y[i]!) > STILL) {
-          still = false;
-          break;
-        }
-      }
-    }
-    if (still) return clear();
-    if (lid === 0 && str.energy < REST) {
-      // The stage is about to let the string sleep; settle it exactly straight and draw once more, so no residue
-      // of a swing is left frozen in the cut.
-      str.y.fill(0);
-      str.v.fill(0);
-      handle.wake();
-      return;
-    }
     const top = ALLOWANCE + lid;
     // Through the same midpoints drawString curves through, so the cut lies under the drawn line.
     let p = `0 ${(top + y[0]!).toFixed(1)}px`;
@@ -107,6 +93,18 @@ export function createEdge(bar: HTMLElement, canvas: HTMLCanvasElement, tab: HTM
     bar.style.setProperty('--edge', `polygon(${p})`);
     cutTab();
     cut = true;
+  };
+
+  const after = (): void => {
+    if (!flat && lid === 0 && str.energy < REST && !straight()) {
+      // The stage is about to let the string sleep; settle it exactly straight and draw once more, so no residue
+      // of a swing is left frozen in the cut.
+      str.y.fill(0);
+      str.v.fill(0);
+      handle.wake();
+      return;
+    }
+    shape();
   };
 
   // The string is also the piece's progress: as far along it as the position is through the piece, it takes the
@@ -144,13 +142,17 @@ export function createEdge(bar: HTMLElement, canvas: HTMLCanvasElement, tab: HTM
     thump(x, amp, width) {
       if (!reducedMotion.get()) handle.pluck(x, amp, width);
     },
+    // The lid moves the string's canvas itself, at once; the cut is made in the same breath, not at the string's
+    // next drawing, or the keys would show whole for a frame when the bar opens and trail the line as it moves.
     setLid(px, tab = 0) {
       lid = px;
       tabDown = tab;
+      shape();
       handle.wake();
     },
     setFlat(f) {
       flat = f;
+      shape();
       handle.wake();
     },
   };

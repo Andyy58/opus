@@ -40,8 +40,9 @@ The prototype's hand-written additive synth sounds synthetic. The piano is `smpl
 public-domain samples), with the synth as the instant stand-in while samples load. Both sit behind `Instrument`, so
 another library is one file; the runner-up, if pedal realism ever matters, is `spessasynth_lib` with a CC0 SoundFont
 (heavier, needs a worklet). The sustain pedal is folded into note lengths at build time, so no instrument needs
-pedal support. For now the samples load from smplr's public host (about 2.7 MB for the first subset, about 20 MB in
-all); once the owner approves the sound, a trimmed set (two or three velocity layers) is self-hosted.
+pedal support. The samples load from smplr's public host (about 2.7 MB for the first subset, about 20 MB in all) and
+stay there: the owner approved the sound and decided against self-hosting, which would add megabytes of audio to
+the repository for little gain. If that host is ever unreachable, the synth still plays.
 
 ## 2026-12-05 — Languages: `/` and `/zh/`, switched in place
 
@@ -119,7 +120,7 @@ policy cannot drift from the build and can be tested locally with `astro preview
 need hand-kept hashes and could only be tested in production. Costs accepted: style attributes are allowed
 (`style-src-attr 'unsafe-inline'`, for the custom properties that carry layout values), inline scripts written with
 `is:inline` must add their own hash, and `frame-ancestors` stays an `X-Frame-Options` header. The samples' host is
-the only third-party origin, until the samples are self-hosted.
+the only third-party origin.
 
 ## 2026-12-05 — A touch plays a beat
 
@@ -137,7 +138,10 @@ in its written rhythm, and a touch during a beat lets the next beat join it in t
   a note"). An earlier attempt ended every beat after the piece's usual beat length, which cut the longer ones short
   and made the tempo lurch.
 - **One gesture is one touch.** A sweep across the staff is one strum however many lines it crosses and however
-  slowly; a strum's speed colours its loudness over a narrow range (the first range was too sensitive).
+  slowly.
+- **A touch is as loud as the recording.** Touches first had loudness of their own (a strum's speed, a fixed level
+  for clicks, scrolling and the roll), which made them sound unlike the piece playing itself. The owner preferred
+  the recording's own dynamics everywhere, so the kind or speed of a gesture no longer changes the volume.
 - **Turning stops soon.** Scrolling and the roll send a stream of touches; one that comes early in a beat does not
   ask for another, so the music ends within about a beat of the turning.
 - **The roll plays however it is moved**, as in the prototype; the rebuild had first limited this to "Play through".
@@ -152,7 +156,7 @@ in its written rhythm, and a touch during a beat lets the next beat join it in t
 - **The lid does not jolt the page.** The hero is sized by the open bar's height, so it never reflows; the room the
   page leaves for the bar is a spacer at its end whose height follows the lid's tab. The tab stands on the string
   and is cut to it, like the keys. (The prototype jumped here, and its tab overlapped the line.)
-- **The duet waits**: only at the very end of the page, only in full colour, only after two seconds there, and then
+- **The duet waits**: only at the very end of the page, only in full colour, only after a second there, and then
   over nine seconds. The owner asked for each of these in turn.
 - **The Coda's heading has looser leading**, so "play" no longer touches "something".
 - **A layer that wakes draws in the same frame.** The frame loop remembers whether an element was on screen, so the

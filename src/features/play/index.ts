@@ -78,7 +78,7 @@ function scrollFrame(): void {
   run += d;
   if (run >= PX_PER_STEP) {
     run %= PX_PER_STEP;
-    music.next({ velocity: 0.5, free: true, turning: true });
+    music.next({ free: true, turning: true });
   }
 }
 

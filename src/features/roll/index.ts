@@ -16,8 +16,6 @@ import { Selection } from './selection';
 
 /** Playhead speed in play-through: milliseconds per month of roll (the prototype's brisk 290). */
 const MS_PER_MONTH = 290;
-/** Even loudness for every step the roll plays (docs/design.md § Music: no accented notes). */
-const VELOCITY = 0.55;
 
 interface Parts {
   roll: HTMLElement;
@@ -101,14 +99,14 @@ function run(section: HTMLElement, parts: Parts): void {
   const glideMs = (to: number): number =>
     reducedMotion.get() ? 0 : Math.max(450, Math.min(1300, Math.abs(to - scroller.scrollLeft) * 0.9));
 
-  /** Choose role `i`: show it, play a beat at an even loudness, and bring the playhead to it (`rewind`: to its start). */
+  /** Choose role `i`: show it, play a beat, and bring the playhead to it (`rewind`: to its start). */
   function choose(i: number, rewind = false): void {
     const note = line.notes[i];
     if (!note) return;
     halt();
     locked = i;
     select.show(i, true);
-    music.next({ velocity: VELOCITY });
+    music.next();
     const to = posOf(rewind ? target({ ...note, open: false }) : target(note));
     driver.glideTo(to, glideMs(to), false, () => {
       locked = -1;
@@ -168,9 +166,9 @@ function run(section: HTMLElement, parts: Parts): void {
       started[i] = now;
     });
     // Cranking the roll plays the piece like a music box: a touch for each month that passes and one where a
-    // role begins, all at the same weight; the music keeps going while the roll keeps turning.
+    // role begins; the music keeps going while the roll keeps turning.
     const month = Math.floor(at);
-    if (opened && (struck || month !== lastMonth)) music.next({ velocity: VELOCITY, turning: true });
+    if (opened && (struck || month !== lastMonth)) music.next({ turning: true });
     lastMonth = month;
     if (locked < 0) select.show(best, opened);
     opened = true;

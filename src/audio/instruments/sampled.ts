@@ -1,7 +1,7 @@
 // The sampled piano: smplr's Splendid Grand Piano (MIT code, public-domain samples), loaded with a dynamic import
 // only after sound is first switched on. A subset of samples comes first (two velocity layers, a root every fourth or
 // so, the rest filled in by pitch-shifting the nearest); then the whole set loads and takes over, letting notes
-// already ringing on the subset finish. Samples come from smplr's default host for now (docs/tech-debt.md).
+// already ringing on the subset finish. Samples come from smplr's default host (docs/decisions.md).
 import type { Smplr } from 'smplr';
 import type { Instrument } from '../instrument.ts';
 

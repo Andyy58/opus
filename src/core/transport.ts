@@ -3,7 +3,7 @@
 // every command returns what should sound; the audio layer turns that into sound and calls tick() on its timer.
 //
 //   · next   — one beat of the recording for a touch (a strum, a click, a scroll tick, a month on the roll), in
-//              its written rhythm. A touch while a beat is sounding adds the beat after it, in time, one deep; a
+//              its written rhythm and at its recorded loudness. A touch while a beat is sounding adds the beat after it, in time, one deep; a
 //              touch may decline to wait, so a gesture is never answered after it is over, and touches from
 //              something being turned count only near the end of the beat. A beat with no notes
 //              is passed over: the next one that sounds follows a beat's length after the last;
@@ -33,8 +33,6 @@ export interface Output {
 }
 
 export interface NextOptions {
-  /** 0–1, default 0.8: how hard the touch was. */
-  velocity?: number;
   /** Played by scrolling the page, not by touching anything (it earns no colour). */
   free?: boolean;
   /** false: sound now or not at all — never added after a beat that is still sounding. Default true. */
@@ -84,13 +82,10 @@ interface Playback {
   endT: number;
   /** A beat run that has been asked, by another touch, for the beat after its own. */
   more: boolean;
-  /** A beat run's loudness (the touch's); null plays the notes as recorded. */
-  gain: number | null;
   /** A beat run started by scrolling. */
   free: boolean;
 }
 
-const TOUCH_VELOCITY = 0.8;
 /** A touch answers almost at once, the staff at once; the play button takes a breath first. */
 const LEAD = { beat: 20, hover: 40, play: 150 };
 /** How long the piece's last beat is given to sound before another may start, ms. */
@@ -179,7 +174,6 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
       until: null,
       endT: 0,
       more: false,
-      gain: o.velocity ?? TOUCH_VELOCITY,
       free: o.free ?? false,
     };
     span(playback, score, k);
@@ -221,7 +215,6 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
       until: null,
       endT: 0,
       more: false,
-      gain: null,
       free: false,
     };
     return out;
@@ -238,8 +231,8 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
       while (p.k < limit && (notes[p.k] as Note).t < heard + ahead) {
         const n = notes[p.k++] as Note;
         const at = Math.max(now, p.t0 + n.t + random() * 6);
-        const velocity = p.gain === null ? n.v * (0.96 + random() * 0.08) : p.gain * (0.45 + n.v * 0.9);
-        out.notes.push({ pitch: n.p, velocity, at, hold: n.h, free: p.free });
+        // As loud as it was recorded, however it came to be played: a touch and real-time playback sound alike.
+        out.notes.push({ pitch: n.p, velocity: n.v * (0.96 + random() * 0.08), at, hold: n.h, free: p.free });
       }
       // A beat run that was asked for another beat carries straight on into it.
       if (p.until === null || !p.more || p.k < p.until || p.until >= notes.length) break;
@@ -279,7 +272,7 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
       if (!on) return playback?.held ? stop(now) : empty();
       if (playback && playback.until !== null) {
         // Resting after a strum: the beat it started simply plays on.
-        Object.assign(playback, { until: null, more: false, gain: null, free: false, held: true });
+        Object.assign(playback, { until: null, more: false, free: false, held: true });
         return empty();
       }
       if (playback && playback.tasteEnd === null) return empty();

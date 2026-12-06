@@ -24,8 +24,6 @@ const LINE_REST = 130;
 /** One sweep across the lines is one strum: it lasts while lines keep being crossed the same way, no further apart
  * than this, ms. Turning back, or pausing longer, begins another. */
 const SWEEP_GAP_MS = 350;
-/** A strum's loudness: a slow one to a fast one. Narrow, so speed colours the note without startling. */
-const STRUM = { soft: 0.5, loud: 0.76, fast: 4.5 };
 /** A new piece picked while resting on the staff starts after this pause, ms. */
 const RESUME_MS = 350;
 
@@ -105,7 +103,7 @@ export function startStaff(section: HTMLElement | null): void {
         if (focusHot === i) focusHot = -1;
         wake();
       },
-      activate: () => music.next({ velocity: 0.7 }),
+      activate: () => music.next(),
     });
     nav.place(layout);
   }
@@ -203,10 +201,7 @@ export function startStaff(section: HTMLElement | null): void {
         const way = Math.sign(y - lastY);
         const fresh = way !== sweep.way || now - sweep.at > SWEEP_GAP_MS;
         sweep = { way, at: now };
-        if (fresh) {
-          const speed = Math.min(1, Math.abs(amp) / STRUM.fast);
-          music.next({ velocity: STRUM.soft + (STRUM.loud - STRUM.soft) * speed });
-        }
+        if (fresh) music.next();
       }
     }
     lastY = y;
@@ -243,7 +238,7 @@ export function startStaff(section: HTMLElement | null): void {
     const [x, y] = where(e);
     const h = hitNote(layout, x, y);
     if (h >= 0) {
-      music.next({ velocity: 0.7 });
+      music.next();
       go(h);
       return;
     }

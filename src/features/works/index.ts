@@ -1,8 +1,7 @@
 // The works catalogue (docs/design.md § Sections, "Works"): each row's head button opens and closes its description
 // (one row is open at a time, the first to begin with). The rule under each row is a string that crossing or
-// opening the row plucks. A mouse crossing a row plays a soft beat, opening or clicking one plays a beat at an even
-// loudness, and resting on the catalogue plays the piece in real time until the cursor leaves, as resting on the
-// staff does. Hovering or focusing a row makes its incipit sing. Markup and styles: components/sections/Works.astro.
+// opening the row plucks. A mouse crossing a row plays a beat, as does opening or clicking one, and resting on
+// the catalogue plays the piece in real time until the cursor leaves, as resting on the staff does. Hovering or focusing a row makes its incipit sing. Markup and styles: components/sections/Works.astro.
 import { music } from '@/audio';
 import { Str } from '@/core/strings';
 import { token } from '@/platform/theme';
@@ -14,9 +13,6 @@ const POINTS = 120;
 const DAMP = 0.986;
 const PLUCK = 1.1;
 const PLUCK_WIDTH = 7;
-/** Clicks play a beat at an even, moderate loudness (docs/design.md § Music); a mouse crossing a row, a softer one. */
-const VELOCITY = 0.6;
-const HOVER_VELOCITY = 0.55;
 /** A cursor that stays on the catalogue this long is resting there, and the piece plays, ms. */
 const REST_MS = 260;
 
@@ -61,13 +57,13 @@ function wire(row: Row, rows: readonly Row[]): void {
     setOpen(row, open);
     // A keyboard press has no pointer position (detail 0): pluck the middle.
     if (open) pluck(row, e.detail > 0 ? e.clientX : undefined);
-    music.next({ velocity: VELOCITY });
+    music.next();
   });
   el.addEventListener('pointerenter', (e) => {
     pluck(row, e.clientX);
     if (e.pointerType === 'touch') return;
     // Answered now or not at all: crossing several rows quickly must not leave beats sounding afterwards.
-    music.next({ velocity: HOVER_VELOCITY, wait: false });
+    music.next({ wait: false });
     row.hovered = true;
     sing(el);
   });

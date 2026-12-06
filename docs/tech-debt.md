@@ -13,16 +13,13 @@ One line each: what the shortcut is, and what would retire it. Remove the line w
 - Two hard rules are only partly mechanical: "canvases read colours through `@/platform/theme`" (the colour check
   catches literals, not the route) and "no user-facing literals" (misses literal attributes in `.astro` and strings
   passed through variables) → tighten each when it first lets something through.
-- Piano samples load from smplr's public host, and the full set is about 20 MB → self-host a trimmed set (two or
-  three velocity layers) once the owner has approved the sound; then drop that host from `connect-src` in
-  `astro.config.ts`.
 - Chinese titles and subtitles of the pieces (`src/content/pieces/*.ts`) are rough, like the rest of the Chinese.
 - Link previews have no image (`og:image`) → draw a 1200 × 630 card in the site's style and add it to
   `layouts/Base.astro`.
 - No sitemap or robots.txt: two URLs, each with a canonical link and hreflang alternates → add them if search
   consoles ask.
-- Reduced-motion paths have been read in code but not checked on a real device, and the sampled piano's sound has
-  not been approved → the owner's next walk-through; fix what it turns up.
+- Reduced-motion paths have been read in code but not checked on a real device → try the site with the system's
+  reduce-motion setting on; fix what it turns up.
 - A touch now sounds several notes and each adds 1% of colour, so colour arrives two to three times faster per touch
   than when a touch was one chord → retune `NOTE` in `core/bloom.ts` if the owner finds it too quick.
 - The Netlify analytics proxy forwards the visitor's address only as Netlify passes it on (`X-Forwarded-For`) →

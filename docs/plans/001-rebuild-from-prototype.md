@@ -15,8 +15,8 @@ worked on at the same time because they own different folders.
       animated swap; signals; frame loop; preferences; theme plumbing; no-op telemetry. Section shells with their
       static content (works list, notes, coda) rendered by Astro.
 - [x] **M2 — Music.** ∥ MIDI converter and Vite plugin (tested); `core/score`, `core/transport` (tested); audio
-      engine; synth instrument; sampled instrument with self-hosted samples; the `music` facade; the sound switch
-      and its taste.
+      engine; synth instrument; sampled instrument (samples from smplr's host; self-hosting was dropped, see
+      decisions.md); the `music` facade; the sound switch and its taste.
 - [x] **M3 — Stage.** ∥ Colour accounting (tested), the meter and its wreath; wash; petals; ripples; string physics
       and renderer.
 - [x] **M4 — Sections.** Hero staff (nav and instrument); experience roll; works rows with incipits and strings;
@@ -35,8 +35,7 @@ Later, each its own plan: dark theme; careful Chinese copy (the owner's).
 - 2026-12-05 — M0 done: Astro 7.4, TypeScript 6.0, ESLint 10, Vitest 5. Every hard rule in AGENTS.md was shown to
   fail with a fix-it message before being accepted. The language switch works in place on the skeleton page.
 - 2026-12-05 — M1, M2 and M3 done in parallel by three sub-agents and integrated. The three MIDI files convert to
-  exactly the prototype's note arrays. Piano samples load from smplr's host for now (see decisions.md), so
-  "self-hosted samples" in M2 is deferred. Sound, scroll-play and note-to-colour wiring are not connected yet.
+  exactly the prototype's note arrays. Piano samples load from smplr's host (see decisions.md). Sound, scroll-play and note-to-colour wiring are not connected yet.
 - 2026-12-05 — M4 and M5 done by four sub-agents (staff, roll, works, bottom bar) with a fifth wiring sound,
   scroll-play, note-to-colour and Umami telemetry; integrated and reviewed against the prototype at 1440 × 900 and
   375 × 812 in both languages. Review fixes: works rows open one at a time with the first open and a mouse crossing

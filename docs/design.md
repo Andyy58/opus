@@ -37,8 +37,9 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   on the roll: each plays the next beat of the piece in its written rhythm, however many notes the beat holds. A
   beat with no notes in it is passed over.
 - **One gesture is one touch.** A sweep across the staff is one strum however many lines it crosses and however
-  slowly; turning back, pausing or coming back in begins another. Its speed colours its loudness a little, over a
-  narrow range. Clicks play at an even, moderate loudness; nothing is accented.
+  slowly; turning back, pausing or coming back in begins another.
+- **A touch sounds like the piece.** Its notes are as loud as they were recorded, exactly as when the piece plays
+  itself; how fast or hard the gesture was changes nothing.
 - **Never faster than written, never long after the hand.** Touched again while a beat sounds, the next beat
   follows in time, one beat deep. A cursor merely crossing a works row does not ask for that: it is answered at once
   or not at all. Scrolling (a touch for about every 110 px) and the roll (a touch for each month that passes the
@@ -92,12 +93,12 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   progress through it. The keyboard gutter is wide enough to read as a keyboard. "Play through" runs briskly.
 - **Works.** A thematic catalogue: number, title and tags, an eight-note incipit derived from the title, year; rows
   open to a description and link, one at a time, the first open to begin with. Row rules are strings that can be
-  plucked; a mouse crossing a row plucks its rule and plays a soft beat, and resting on the catalogue plays.
+  plucked; a mouse crossing a row plucks its rule and plays a beat, and resting on the catalogue plays.
 - **Notes.** A short bio in the owner's voice, a Studies card (the university seal, degree, dates), and Ensemble
   (languages, libraries, tools). No instrument lists, key changes or tune pickers here.
 - **Coda.** The invitation and links, and the opus number small near the bottom ("Op. 01"). Behind the text, a
   faint pixel-art duet: a violinist at the left, a pianist at the right. It comes only when the page is scrolled
-  right to its end and is in full colour, only after a few seconds there, and then very slowly; it leaves quickly.
+  right to its end and is in full colour, only after a second there, and then very slowly; it leaves quickly.
 
 ## Bottom bar
 
