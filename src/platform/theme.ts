@@ -3,7 +3,6 @@
 // as a string (ARCHITECTURE.md § Themes). Only the light palette is designed so far.
 import { signal } from '@/core/signal';
 import { getPref, prefReadExpression, setPref } from './prefs';
-import { track } from './telemetry';
 
 export type Theme = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
@@ -37,7 +36,6 @@ export function initTheme(): void {
   if (isTheme(saved)) theme.set(saved);
   theme.subscribe((to) => {
     setPref('theme', to === 'system' ? null : to);
-    track('theme_change', { to });
     apply();
   });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {

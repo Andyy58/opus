@@ -87,3 +87,19 @@ or an enforced check.
 
 It is a useful reference while building. When plan 001 is finished it is removed from this repository; all prototypes
 are kept in the owner's private `portfolio-site-ideas` project.
+
+## 2026-12-05 — No telemetry in the code
+
+Supersedes "Telemetry behind an interface". The owner wants only what Netlify provides from its dashboard (Web
+Analytics, and Real User Monitoring if the plan includes it); if that is nothing, that is fine. The telemetry module
+was removed rather than left as a seam nothing uses.
+
+## 2026-12-05 — The owner will write the Chinese copy
+
+Agents keep `zh.ts` complete and structurally in step with `en.ts` using rough translations, and leave the wording
+to the owner.
+
+## 2026-12-05 — Company logos live in the repo
+
+The owner supplied the Rundoo logo (`src/assets/logos/rundoo.png`). The other companies' logos are copied from the
+old site into `src/assets/logos/` when the Experience section is built; none load from another host.

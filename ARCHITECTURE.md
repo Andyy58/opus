@@ -11,7 +11,7 @@ Code lives in `src/`, in layers. A layer may import only from the layers listed 
 | --- | --- | --- |
 | `core/` | Pure logic and types: score decoding, the transport, colour accounting, string physics, signals | nothing |
 | `content/` | Words and data: dictionaries, experience, works, pieces, site config | `core` |
-| `platform/` | The browser, wrapped once: frame loop, theme tokens, i18n runtime, preferences, telemetry | `core`, `content` |
+| `platform/` | The browser, wrapped once: frame loop, theme tokens, i18n runtime, preferences | `core`, `content` |
 | `audio/` | The only owner of `AudioContext`: engine, instruments, the `music` facade | `core`, `content`, `platform` |
 | `stage/` | Canvas layers: wash, petals, ripples, strings | `core`, `platform` |
 | `features/` | One folder per thing on the page (header, staff, roll, works, notes, coda, keyboard, meter) | all of the above |
@@ -85,11 +85,6 @@ light, and a `[data-theme="dark"]` block that overrides them. Components and can
 (`@/platform/theme` reads them for canvas code and re-reads when the theme changes). Colour that arrives as the page
 blooms is mixed in CSS from `--bloom` (0–1). A component that must differ between themes does so through its own
 tokens, not through theme checks in code.
-
-## Telemetry
-
-`platform/telemetry.ts` exposes `track(event, props)` and `reportError(err)` with a typed list of events and a
-pluggable sink. The default sink does nothing. A provider is one small sink file; nothing else imports a vendor.
 
 ## Performance
 

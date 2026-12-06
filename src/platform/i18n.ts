@@ -8,7 +8,6 @@
 import { signal } from '@/core/signal';
 import { dictionaries, htmlLang, isLocale, localeRoot, lookup, type Key, type Locale } from '@/content/i18n';
 import { setPref } from './prefs';
-import { track } from './telemetry';
 
 /** Netlify's language redirect honours this cookie over Accept-Language (see netlify.toml). */
 const COOKIE = 'nf_lang';
@@ -75,5 +74,4 @@ export function setLang(to: Locale): void {
     swap();
   }
   remember(to);
-  track('lang_switch', { from, to });
 }

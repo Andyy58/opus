@@ -2,9 +2,9 @@
 
 One line each: what the shortcut is, and what would retire it. Remove the line when it is paid.
 
-- Chinese copy is a rough machine translation → the owner reviews `src/content/i18n/zh.ts`.
+- Chinese copy is a rough machine translation → the owner will rewrite `src/content/i18n/zh.ts` himself; agents keep
+  it complete and in step with English, but do not polish it.
 - Dark theme tokens are stubs that repeat the light values → design the night palette once the light site is complete.
-- Telemetry has only a no-op sink → wire a provider when the owner chooses one (see decisions.md).
 - Provenance of two assets is unrecorded: the pixel-art duet in the Coda and the Pavane MIDI file → note the source
   and licence of each, or replace them.
 - `reference/` (the prototype, its images and source MIDI) is in this public repo only while the rebuild is under way →
