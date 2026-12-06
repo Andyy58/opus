@@ -103,3 +103,10 @@ to the owner.
 
 The owner supplied the Rundoo logo (`src/assets/logos/rundoo.png`). The other companies' logos are copied from the
 old site into `src/assets/logos/` when the Experience section is built; none load from another host.
+
+## 2026-12-05 — Licence: MIT for code, content reserved
+
+The code is MIT so others can learn from and reuse it. The owner's content (biography and experience text, name,
+favicon mark, visual design) is all rights reserved, so the site cannot lawfully be republished as someone else's
+portfolio. Third-party material (logos, the university seal, the pixel-art duet, MIDI performances, piano samples)
+keeps its own terms. Stated in `LICENSE` and README § Licence.
