@@ -1,0 +1,104 @@
+/*
+ * Base styles: a small reset, the type defaults from docs/design.md § Type (nothing lighter than body 480 /
+ * mono 500), visible focus, and reduced motion. Colours come from tokens.css only.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--text-base);
+  font-weight: var(--weight-body);
+  line-height: var(--leading);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+/* Chinese uses the system serif and is never slanted (docs/design.md § Language). */
+:lang(zh) {
+  font-family: var(--cjk-serif);
+  font-synthesis: none;
+}
+
+:lang(zh) em,
+:lang(zh) i {
+  font-style: normal;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: var(--text-small);
+  font-weight: var(--weight-mono);
+  letter-spacing: 0.08em;
+}
+
+/* Small labels are upper-case mono in English only. */
+:lang(en) .mono {
+  text-transform: uppercase;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

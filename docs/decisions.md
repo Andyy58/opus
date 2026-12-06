@@ -1,0 +1,89 @@
+# Decisions
+
+Dated, short, newest last. One entry per decision: what was decided and why. If a decision changes a rule, the rule's
+home (`design.md`, `ARCHITECTURE.md` or `AGENTS.md`) is updated in the same change.
+
+## 2026-12-05 — Rebuild the prototype as "opus"
+
+The single-file prototype (`reference/prototype/`) is the behaviour spec. The rebuild reproduces it in maintainable
+code. The project is named opus; releases are numbered "Op. 01, 02, …" and the number is shown small near the bottom
+of the page.
+
+## 2026-12-05 — Stack: Astro (static) + TypeScript, no UI framework
+
+The site is content-light and interaction-heavy (canvas, Web Audio). Astro gives prerendered pages for two languages
+and bundles plain TypeScript modules; a UI framework would add weight and nothing we need. TypeScript is pinned to
+6.0.x because the linter and `astro check` do not yet support 7. pnpm, Vitest, ESLint + Prettier.
+
+## 2026-12-05 — Hand-build the parts that are the site
+
+The sequencer, canvas layers, piano roll, i18n runtime, theme switch and MIDI conversion are small and specific, so
+they are written here. Libraries are used for MIDI parsing at build time and for the sampled piano, each behind an
+interface of ours.
+
+## 2026-12-05 — One music engine, pieces as files
+
+Every sound routes through one engine with one shared position per piece, so pacing is identical everywhere. A piece
+is a `.mid` plus a small metadata file in `src/content/pieces/`.
+
+## 2026-12-05 — Piano sound: sampled, swappable
+
+The prototype's hand-written additive synth sounds synthetic. Use `smplr`'s Splendid Grand Piano (MIT code,
+public-domain samples) with self-hosted samples, loading a subset first; keep the synth as the instant stand-in.
+Runner-up if pedal realism ever matters: `spessasynth_lib` with a CC0 piano SoundFont (heavier, needs a worklet).
+Both sit behind `Instrument`, so swapping is one file. Sustain pedal is folded into note lengths at build time, so the
+instrument needs no pedal support.
+
+## 2026-12-05 — Languages: `/` and `/zh/`, switched in place
+
+Both pages are prerendered from the same dictionaries; the switch swaps text without a load so music continues.
+Chinese-language browsers are sent to `/zh/` by a CDN redirect unless the visitor has chosen otherwise.
+The first Chinese text is a rough machine pass and needs the owner's review.
+
+## 2026-12-05 — Light theme first
+
+Themes are centralised tokens from day one, with the dark block stubbed. Dark mode is designed after the light site is
+complete; components must never assume a light page.
+
+## 2026-12-05 — Header keeps the name and the movement
+
+Top left is the favicon mark followed by the name and the current movement's marking. The owner liked having both.
+
+## 2026-12-05 — Both seals switch language, and the switch is animated
+
+The hero's large seal is a switch as well as the header's. Any jarring change of text or size on switching is
+animated.
+
+## 2026-12-05 — Favicon: the uncoloured mark
+
+Chosen over the pink variant.
+
+## 2026-12-05 — Hosting: Netlify, Personal plan
+
+Production deploys from `main`; previews from pull requests. Each production deploy costs credits (15 of 1,000 a
+month), so `main` is not a scratch branch. Netlify's own analytics are dashboard switches and need no code; they
+cannot receive custom events.
+
+## 2026-12-05 — Telemetry behind an interface; provider undecided
+
+Code reports through `platform/telemetry` with a no-op default sink. Candidate provider: Umami Cloud (free tier,
+cookieless, proxied through our domain), plus `web-vitals`. No vendor is wired until the owner chooses.
+
+## 2026-12-05 — The repository is public
+
+It is a portfolio; the source is part of it.
+
+## 2026-12-05 — Testing and delegation
+
+Few tests, of behaviour only; no browser tests. Well-scoped coding work is delegated to sub-agents, preferably on a
+faster and cheaper model than the one orchestrating; the harness exists so their work follows these rules.
+
+## 2026-12-05 — Decisions are recorded here, and rules are offered to the harness
+
+Agents record decisions as they are made, and ask the owner whether something discussed should become a standing rule
+or an enforced check.
+
+## 2026-12-05 — The prototype stays in `reference/` until the rebuild is done
+
+It is a useful reference while building. When plan 001 is finished it is removed from this repository; all prototypes
+are kept in the owner's private `portfolio-site-ideas` project.

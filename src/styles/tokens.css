@@ -1,0 +1,74 @@
+/*
+ * Design tokens: the ONLY file with colour literals (`pnpm check` enforces it). Everything else uses var(--…);
+ * canvas code reads these through `token()` in @/platform/theme. Values come from the prototype
+ * (reference/prototype/opus-april.html). See ARCHITECTURE.md § Themes and docs/design.md § Colour.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Paper and ink. Paper is a true warm white, never grey. */
+  --paper: #fcfaf6;
+  --paper2: #f4f0e8;
+  --ink: #1b1815;
+  --mute: #6f675c;
+  --rule: rgb(27 24 21 / 16%);
+  --faint: rgb(27 24 21 / 7%);
+
+  /* The seal's vermilion. */
+  --accent: #b92d1a;
+
+  /* Bloom palette: the colours the page gains as it is played. */
+  --bloom-blush: #f8c6d4;
+  --bloom-pink: #f4a6bc;
+  --bloom-rose: #ea86a6;
+  --bloom-petal: #e9a1b4;
+  --bloom-mist: #fce0e8;
+  --bloom-peach: #e8b7a2;
+  --bloom-sand: #ddbb8e;
+  --bloom-sky: #8fb1d4;
+  --bloom-indigo: #35447f;
+
+  /* Mark greys: the favicon's waves and other uncoloured marks. */
+  --mark-1: #7a7268;
+  --mark-2: #b9b2a7;
+
+  /* How much colour the page has earned, 0–1. Set at runtime; colours mix from it in CSS. */
+  --bloom: 0;
+
+  /* Type. --font-serif and --font-mono are defined by Astro's Fonts API (astro.config.ts). */
+  --serif: var(--font-serif), 'Cormorant Garamond', Garamond, 'Times New Roman', serif;
+  --mono: var(--font-mono), 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --cjk-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', serif;
+  --weight-body: 480;
+  --weight-mono: 500;
+  --text-base: 20px;
+  --text-small: 11px;
+  --leading: 1.45;
+
+  /* Space. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 48px;
+  --space-6: 96px;
+  --gutter: clamp(20px, 5vw, 64px);
+  --measure: 1240px;
+}
+
+/* Dark is not designed yet (docs/decisions.md "Light theme first"); these repeat the light values so the plumbing
+ * works end to end. Replace them in the dark-theme plan, not in passing. */
+[data-theme='dark'] {
+  color-scheme: light;
+
+  --paper: #fcfaf6;
+  --paper2: #f4f0e8;
+  --ink: #1b1815;
+  --mute: #6f675c;
+  --rule: rgb(27 24 21 / 16%);
+  --faint: rgb(27 24 21 / 7%);
+  --accent: #b92d1a;
+  --mark-1: #7a7268;
+  --mark-2: #b9b2a7;
+}

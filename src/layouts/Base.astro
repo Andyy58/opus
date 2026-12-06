@@ -1,0 +1,45 @@
+---
+// The HTML document shell shared by every page: language, metadata, favicons, fonts, global styles, and the
+// no-flash theme script. Page content goes in the default slot.
+import { Font } from 'astro:assets';
+import { htmlLang, localeRoot, locales, translate, type Key, type Locale } from '@/content/i18n';
+import { site } from '@/content/site';
+import { themeBootScript } from '@/platform/theme';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+
+interface Props {
+  locale: Locale;
+  /** Dictionary key for <title>; defaults to the site title. */
+  titleKey?: Key;
+  /** Set on pages that should not be indexed, such as 404s. */
+  noindex?: boolean;
+}
+
+const { locale, titleKey = 'site.title', noindex = false } = Astro.props;
+const t = (key: Key) => translate(locale, key);
+const canonical = new URL(localeRoot[locale], site.url).href;
+---
+
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={themeBootScript()} />
+    <title data-i18n={titleKey}>{t(titleKey)}</title>
+    <meta name="description" content={t('site.description')} data-i18n-attr="content:site.description" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex &&
+      locales.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={new URL(localeRoot[l], site.url).href} />)}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-mono" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

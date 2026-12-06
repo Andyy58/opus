@@ -1,0 +1,42 @@
+---
+// The 404 page for one locale. Netlify serves /404.html for English and /zh/404.html for /zh/* (netlify.toml).
+import Base from '@/layouts/Base.astro';
+import { localeRoot, translate, type Key, type Locale } from '@/content/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = (key: Key) => translate(locale, key);
+---
+
+<Base locale={locale} titleKey="notFound.title" noindex>
+  <main>
+    <h1 data-i18n="notFound.title">{t('notFound.title')}</h1>
+    <p data-i18n="notFound.body">{t('notFound.body')}</p>
+    <p>
+      <a href={localeRoot[locale]} data-i18n="notFound.home">
+        {t('notFound.home')}
+      </a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  main {
+    max-width: 40em;
+    margin: 0 auto;
+    padding: var(--space-6) var(--gutter);
+  }
+
+  h1 {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 500;
+    margin-bottom: var(--space-4);
+  }
+
+  p + p {
+    margin-top: var(--space-3);
+  }
+</style>
