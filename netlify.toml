@@ -43,10 +43,12 @@
 
 # Chinese-language browsers start on /zh/. The `nf_lang` cookie that the language seal sets
 # (src/platform/i18n.ts) takes precedence over Accept-Language, so a visitor's own choice always wins.
+# `force` is needed: a page exists at "/", and a rule without it only applies where nothing does.
 [[redirects]]
   from = "/"
   to = "/zh/"
   status = 302
+  force = true
   conditions = { Language = ["zh"] }
 
 # Astro writes the Chinese 404 page as a directory index (src/pages/zh/404.astro → dist/zh/404/index.html).
