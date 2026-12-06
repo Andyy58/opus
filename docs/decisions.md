@@ -110,3 +110,22 @@ The code is MIT so others can learn from and reuse it. The owner's content (biog
 favicon mark, visual design) is all rights reserved, so the site cannot lawfully be republished as someone else's
 portfolio. Third-party material (logos, the university seal, the pixel-art duet, MIDI performances, piano samples)
 keeps its own terms. Stated in `LICENSE` and README § Licence.
+
+## 2026-12-05 — Dependencies added for music
+
+- `smplr` (runtime, lazy chunk): the sampled piano. Sample decoding, velocity layers, nearest-sample fallback and
+  voice stealing are already debugged there; it is used only in `src/audio/instruments/sampled.ts`.
+- `midi-file` (dev): parses MIDI bytes at build time for `tools/midi/`. Everything after parsing (tempo map, pedal
+  folding, trimming) is ours and is tested against the prototype's arrays.
+- `@types/node` (dev): types for the build-time Vite plugin, which reads files.
+
+## 2026-12-05 — Piano samples load from smplr's host for now
+
+To try the sampled piano without committing megabytes of audio, samples come from smplr's public host
+(first subset about 2.7 MB; the full four-layer set is about 20 MB). If the owner likes the sound, a trimmed set
+(two or three velocity layers) is self-hosted before launch.
+
+## 2026-12-05 — Umami telemetry, approved by the owner
+
+Supersedes "No telemetry in the code". Umami Cloud, cookieless, behind `platform/telemetry`; see that entry's
+follow-up when the integration lands.

@@ -1,0 +1,109 @@
+---
+// II. Experience (docs/design.md § Sections): the movement head, the row of role chips, and every role in full.
+// Hooks for M4: [data-roll] is the empty container the piano roll is built in; each role is an
+// <article data-role="<id>"> and each chip an <a data-chip="<id>">.
+import type { Locale } from '@/content/i18n';
+import { roles } from '@/content/experience';
+import { translate } from '@/content/i18n';
+import MovementHead from '../MovementHead.astro';
+import Role from '../experience/Role.astro';
+import RoleLogo from '../experience/RoleLogo.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section id="experience" class="pad" data-movement="experience" data-mark-lang="it" aria-labelledby="experience-title">
+  <div class="wrap">
+    <MovementHead locale={locale} id="experience" />
+    <nav
+      class="chips"
+      aria-label={translate(locale, 'roll.roles')}
+      data-i18n-attr="aria-label:roll.roles"
+      data-reveal
+    >
+      {
+        roles.map((role) => (
+          <a href={`#role-${role.id}`} data-chip={role.id}>
+            <RoleLogo role={role} size={26} />
+            <span class="mono" lang="en">
+              {role.org}
+            </span>
+          </a>
+        ))
+      }
+    </nav>
+    <div class="roll" data-roll></div>
+    <div class="roles">
+      {roles.map((role, i) => <Role locale={locale} role={role} n={i + 1} total={roles.length} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .pad {
+    padding: clamp(70px, 11vh, 140px) 0;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 26px;
+  }
+
+  .chips a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 14px 5px 5px;
+    border: 1px solid var(--rule);
+    border-radius: 99px;
+    color: var(--mute);
+    text-decoration: none;
+    transition:
+      color 0.25s,
+      border-color 0.25s,
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .chips a:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .chips :global(.logo) {
+    border-width: 1px;
+  }
+
+  .roll:empty {
+    display: none;
+  }
+
+  .roles {
+    margin-top: clamp(26px, 4.5vh, 50px);
+  }
+
+  @media (max-width: 760px) {
+    .chips a {
+      padding: 4px;
+    }
+
+    /* The name stays readable for assistive tech; the logo is what shows. */
+    .chips .mono {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .chips :global(.logo) {
+      --size: 30px !important;
+    }
+  }
+</style>

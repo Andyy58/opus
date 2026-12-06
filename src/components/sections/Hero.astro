@@ -1,0 +1,246 @@
+---
+// I. Overture (docs/design.md § Sections): the name, one line of description, the large seal (a language switch),
+// and the staff — both the nav and an instrument. Hooks for later milestones:
+//   [data-staff]       the canvas M4 draws the staff into; it fills [data-staff-wrap], the whole hero
+//   .staff-nav         the real links to the four sections; M4 places them under its noteheads (and may restyle)
+//   [data-sound]       the call to action that turns the sound on (M2)
+//   [data-hint]        the hint line; M4 rewrites it with hint.hover / hint.tap and the current piece
+import { translate, type Key, type Locale } from '@/content/i18n';
+import { movements } from '@/content/site';
+import Seal from '../Seal.astro';
+import SoundIcon from '../SoundIcon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = (key: Key) => translate(locale, key);
+const name = t('site.name');
+const sections = movements.filter((m) => m.id !== 'overture');
+---
+
+<section id="overture" data-movement="overture" aria-labelledby="overture-title">
+  <div class="staff" data-staff-wrap>
+    <canvas data-staff aria-hidden="true"></canvas>
+    <nav class="staff-nav" aria-label={t('nav.staff')} data-i18n-attr="aria-label:nav.staff">
+      {
+        sections.map((m, i) => (
+          <a href={`#${m.id}`} style={`--i: ${i}`}>
+            <span class="long" data-i18n={`movements.${m.id}`}>
+              {t(`movements.${m.id}`)}
+            </span>
+            <span class="short" data-i18n={`movementsShort.${m.id as 'experience'}`} aria-hidden="true">
+              {t(`movementsShort.${m.id as 'experience'}`)}
+            </span>
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+  <div class="title">
+    <h1 id="overture-title" aria-label={name} data-hero-title>
+      {
+        [...name].map((ch, i) => (
+          <span aria-hidden="true" style={`animation-delay: ${(0.15 + i * 0.06).toFixed(2)}s`}>
+            {ch === ' ' ? ' ' : ch}
+          </span>
+        ))
+      }
+    </h1>
+    <p data-i18n="site.description">{t('site.description')}</p>
+  </div>
+  <Seal locale={locale} size="large" />
+  <div class="hint mono">
+    <button type="button" class="cta" data-sound>
+      <SoundIcon />
+      <span data-i18n="sound.cta">{t('sound.cta')}</span>
+    </button>
+    <em data-hint data-i18n="hint.idle">{t('hint.idle')}</em>
+  </div>
+</section>
+
+<style>
+  section {
+    position: relative;
+    height: calc(100svh - var(--kb, 0px));
+    min-height: 560px;
+    overflow: hidden;
+  }
+
+  .staff {
+    position: absolute;
+    inset: 0;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+  }
+
+  /* Where the prototype draws the noteheads' labels: across the lower staff, 30% → 75% of the width. */
+  .staff-nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 76%;
+  }
+
+  .staff-nav a {
+    position: absolute;
+    left: calc(30% + var(--i) * 15%);
+    transform: translateX(-50%);
+    font-size: clamp(20px, 2vw, 29px);
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.3s ease-in;
+  }
+
+  .staff-nav a:hover {
+    color: var(--hi);
+  }
+
+  .staff-nav .short {
+    display: none;
+  }
+
+  .title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 15%;
+    padding: 0 20px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  h1 {
+    margin-top: 0.08em;
+    font-size: clamp(68px, 13.5vw, 210px);
+    font-weight: 500;
+    line-height: 0.86;
+    letter-spacing: -0.025em;
+  }
+
+  h1 span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.25em) rotate(3deg);
+    animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  @keyframes rise {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .title p {
+    max-width: 30em;
+    margin: clamp(26px, 3.4vw, 46px) auto 0;
+    color: var(--mute);
+    font-size: clamp(17px, 1.5vw, 22px);
+    font-style: italic;
+  }
+
+  .hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 0 24px;
+    color: var(--mute);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .hint em {
+    font-family: var(--serif);
+    font-size: 17px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    pointer-events: auto;
+    animation: ping 2.4s ease-out infinite;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .cta:hover {
+    transform: scale(1.06);
+  }
+
+  .cta:global(.on) {
+    display: none;
+  }
+
+  @keyframes ping {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 42%, transparent);
+    }
+
+    75%,
+    100% {
+      box-shadow: 0 0 0 14px color-mix(in srgb, var(--ink) 0%, transparent);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .title {
+      top: 17%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .staff-nav a {
+      left: calc(36% + var(--i) * 17%);
+      font-size: 17px;
+    }
+
+    /* Still the link's name for assistive tech; the short form is only what is drawn. */
+    .staff-nav .long {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .staff-nav .short {
+      display: inline;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    h1 span {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+
+    .cta {
+      animation: none;
+    }
+  }
+</style>

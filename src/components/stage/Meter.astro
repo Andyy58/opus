@@ -1,0 +1,179 @@
+---
+// The colour meter: bottom centre, just above the keyboard, saying how far the page has bloomed and how to move it
+// along (features/meter). Decorative duplicate of the header's colour tag, so aria-hidden. Rendered monochrome; the
+// script keeps the words in step with the colour and the language.
+import { translate, type Locale } from '@/content/i18n';
+import { statusKey, tipKeys } from '@/features/meter/status';
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale: Locale = Astro.props.locale ?? (Astro.currentLocale === 'zh' ? 'zh' : 'en');
+const tip = tipKeys(0);
+---
+
+<div class="meter mono" aria-hidden="true" data-meter>
+  <span class="bar">
+    <i></i>
+  </span>
+  <b data-meter-pct>{translate(locale, statusKey(0))}</b>
+  <em data-meter-tip>
+    <span data-long>{tip && translate(locale, tip.long)}</span>
+    <span data-short>{tip && translate(locale, tip.short)}</span>
+  </em>
+</div>
+
+<script>
+  import { startMeter } from '@/features/meter';
+
+  startMeter(document.querySelector<HTMLElement>('[data-meter]'));
+</script>
+
+<style>
+  .meter {
+    --hi: color-mix(in srgb, var(--mute), var(--bloom-hi) min(100%, calc(var(--bloom) * 130%)));
+
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--kb, 0px) + 12px);
+    transform: translateX(-50%);
+    z-index: 44;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 7px 18px 8px 15px;
+    border-radius: 99px;
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    background: color-mix(in srgb, var(--paper) 80%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: var(--mute);
+    font-size: 10.5px;
+    white-space: nowrap;
+    pointer-events: none;
+    view-transition-name: meter;
+    transition:
+      opacity 0.9s,
+      transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  .bar {
+    flex: none;
+    width: 68px;
+    height: 4px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
+    overflow: hidden;
+  }
+
+  .bar i {
+    display: block;
+    height: 100%;
+    background: var(--hi);
+    border-radius: 3px;
+    transform-origin: left;
+    transform: scaleX(max(0.045, var(--bloom)));
+    transition: transform 0.35s;
+  }
+
+  b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  em {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 15.5px;
+    line-height: 1;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  em[data-empty],
+  [data-short] {
+    display: none;
+  }
+
+  .meter.full {
+    border-color: var(--hi);
+  }
+
+  /* The wreath's petals are made by the script (features/meter/wreath.ts), so their styles are global. */
+  .meter :global(.pt) {
+    position: absolute;
+    width: var(--w);
+    height: var(--h);
+    margin: calc(var(--h) * -1) 0 0 calc(var(--w) / -2);
+    border-radius: 50% / 62% 62% 38% 38%;
+    transform-origin: 50% 100%;
+    transform: rotate(var(--a)) scale(0);
+    transition: transform var(--t) cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+
+  .meter.grow :global(.pt) {
+    transform: rotate(var(--a)) scale(1);
+  }
+
+  .meter.pop {
+    animation: meter-pop 0.46s cubic-bezier(0.3, 0.9, 0.4, 1) forwards;
+  }
+
+  .meter.done {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @keyframes meter-pop {
+    0% {
+      transform: translateX(-50%) scale(1);
+      opacity: 1;
+    }
+
+    30% {
+      transform: translateX(-50%) scale(1.2);
+      opacity: 1;
+    }
+
+    100% {
+      transform: translateX(-50%) scale(0.4);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .meter {
+      gap: 8px;
+      padding: 6px 12px 7px 11px;
+      font-size: 9.5px;
+    }
+
+    .bar {
+      width: 26px;
+      height: 3px;
+    }
+
+    em {
+      font-size: 13.5px;
+    }
+
+    [data-long] {
+      display: none;
+    }
+
+    [data-short] {
+      display: inline;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .meter {
+      transition: opacity 0.9s;
+    }
+
+    .meter.pop {
+      animation: none;
+    }
+  }
+</style>

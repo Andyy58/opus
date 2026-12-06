@@ -1,0 +1,222 @@
+---
+// V. Coda (docs/design.md § Sections): the invitation in three lines, the links, the spring line, the final barline,
+// the footer, and — only at the very end of the page — a faint pixel-art duet behind it all (features/coda/duet.ts).
+// The duet's paths are the prototype's, as they are; their provenance is in docs/tech-debt.md.
+import { translate, type Key, type Locale } from '@/content/i18n';
+import { movements, site } from '@/content/site';
+import Footer from '../Footer.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = (key: Key) => translate(locale, key);
+const numeral = movements.find((m) => m.id === 'coda')?.numeral;
+---
+
+<section id="coda" data-movement="coda" data-mark-lang="it" aria-labelledby="coda-title">
+  <div class="duet" data-duet aria-hidden="true">
+    <svg class="vn" viewBox="0 0 39 78" style="--c: 39; --r: 78" shape-rendering="crispEdges">
+      <path
+        d="M36 38v1h2v1h1v3h-1v1h-1v3h1v3h-1v3h-1v1h-2v-1h-2v-1h-2v3h-1v3h1v3h-1v1h-1v1h-1v3h1v3h1v6h1v3h-2v-2h-1v-5h-1v-2h-1v-3h-1v-2h-1v-1h-2v-1h-5v16h-3v-12h-1v-3h-3v-1h-4v-1h-1v-1h-1v-9h1v-6h1v-4h1v-4h1v-3h1v-2h1v-2h1v-4h1v-7h1v-1h-1v1h-3v1h-3v-1h1v-1h1v-3h-1v-1h-5v-1h-1v-1h1v-1h13v1h1v-7h1v-3h1v-1h1v-1h6v1h1v1h1v2h1v6h2v1h-2v2h1v2h1v3h1v4h-1v4h-1v1h-1v1h-1v2h-1v2h-1v-4h-2v3h-1v2h1v1h2v1h2v1h2v1h4v1zM36 7v2h-4v-1h2v-1zM32 9v1h-3v-1zM26 30h1v2h-1zM27 32h1v1h-1z"
+      ></path>
+    </svg>
+    <svg class="pf" viewBox="0 0 71 101" style="--c: 71; --r: 101" shape-rendering="crispEdges">
+      <path
+        d="M24 97h1v-3h1v-3h1v-2h1v-2h1v-2h1v-2h-2v-1h-5v-1h-2v5h-1v15h-2v-14h-1v14h-2v-14h-8v14h-2v-14h-1v14h-2v-14h-1v-1h-1v-5h1v-1h6v-1h-1v-10h1v-9h1v-3h1v-4h1v-1h1v-2h1v-2h-1v-1h-1v-2h-1v-5h1v-2h1v-1h1v-1h1v-1h6v1h1v1h1v1h1v1h1v5h-1v1h-1v3h-1v1h-1v1h-2v1h1v8h1v1h1v1h2v1h10v1h1v1h2v1h7v-1h1v-7h-1v-1h-1v-3h6v-1h1v-3h1v-2h1v-2h1v-1h3v1h1v6h-1v1h10v-1h1v-2h1v-5h1v-7h-1v-19h-1v-17h1v-1h5v75h-3v1h-1v1h-5v3h-1v-3h-3v8h1v2h-1v14h-22v-1h-1v-4h-1v-5h-2v2h-1v3h-1v2h-1v1h-1v2h-5v-2h1zM59 85v-2h1v2zM68 49h-1v2h-1v1h2zM61 80v3h-1v-3z"
+      ></path>
+    </svg>
+  </div>
+  <div class="barline" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="mono label" data-reveal>
+      {numeral}{' · '}<span data-i18n="movements.coda">{t('movements.coda')}</span>
+    </p>
+    <h2 id="coda-title" data-reveal>
+      <span data-i18n="coda.lines.0">{t('coda.lines.0')}</span><br /><span data-i18n="coda.lines.1"
+        >{t('coda.lines.1')}</span
+      ><br /><em data-i18n="coda.lines.2">{t('coda.lines.2')}</em>
+    </h2>
+    <div class="links" data-reveal>
+      {
+        site.links.map((link) => (
+          <a href={link.href} target="_blank" rel="noopener" data-i18n={`coda.links.${link.id}`}>
+            {t(`coda.links.${link.id}`)}
+          </a>
+        ))
+      }
+    </div>
+    <p class="spring" data-reveal data-i18n="coda.spring">{t('coda.spring')}</p>
+    <Footer locale={locale} />
+  </div>
+  <span class="end" data-coda-end aria-hidden="true"></span>
+</section>
+
+<script>
+  import { initDuet } from '@/features/coda/duet';
+
+  initDuet();
+</script>
+
+<style>
+  section {
+    position: relative;
+    padding: clamp(80px, 14vh, 170px) 0 clamp(70px, 10vh, 120px);
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+  }
+
+  .label {
+    color: var(--accent-live);
+  }
+
+  h2 {
+    margin-top: 14px;
+    font-size: clamp(54px, 10vw, 150px);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+
+  h2 em {
+    color: var(--accent-live);
+  }
+
+  /* Chinese glyphs fill the em box; the display leading would make the lines collide. */
+  h2:lang(zh) {
+    line-height: 1.12;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(18px, 4vw, 54px);
+    margin-top: 44px;
+  }
+
+  /* Nothing changes typeface mid-hover: colour fades, the word lifts, the rule under it settles lower, like a slur. */
+  .links a {
+    position: relative;
+    padding: 4px 2px;
+    font-size: clamp(22px, 2.2vw, 30px);
+    text-decoration: none;
+    transition:
+      color 0.45s,
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--ink);
+    transition:
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+      background-color 0.45s;
+  }
+
+  .links a:hover {
+    color: var(--hi);
+    transform: translateY(-2px);
+  }
+
+  .links a:hover::after {
+    background: var(--hi);
+    transform: translateY(4px);
+  }
+
+  .spring {
+    margin-top: 30px;
+    color: var(--mute);
+    font-size: 23px;
+    font-style: italic;
+  }
+
+  .barline {
+    position: absolute;
+    right: var(--gutter);
+    top: 40px;
+    bottom: 40px;
+    width: 14px;
+    border-left: 1px solid var(--ink);
+    border-right: 6px solid var(--ink);
+  }
+
+  .end {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  /* The duet: two faint pixel silhouettes on the bottom edge, one at each side. --px is one art pixel, kept to
+   * whole pixels so the blocks stay even; the piano runs off the right edge as it does in the art. */
+  .duet {
+    --px: 4px;
+
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 2.4s ease,
+      transform 2.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @supports (width: round(1.5px, 1px)) {
+    .duet {
+      --px: clamp(3px, round(0.5vh, 1px), 5px);
+    }
+  }
+
+  .duet:global(.on) {
+    opacity: 0.13;
+    transform: none;
+  }
+
+  .duet svg {
+    position: absolute;
+    bottom: 0;
+    width: calc(var(--c) * var(--px));
+    height: calc(var(--r) * var(--px));
+    fill: var(--ink);
+  }
+
+  .duet .vn {
+    left: clamp(8px, 6vw, 110px);
+  }
+
+  .duet .pf {
+    right: 0;
+  }
+
+  @media (max-width: 760px) {
+    .duet {
+      --px: 2px;
+    }
+
+    .duet .vn {
+      left: 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .duet {
+      transform: none;
+      transition: opacity 1s;
+    }
+  }
+</style>

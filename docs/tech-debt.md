@@ -10,7 +10,9 @@ One line each: what the shortcut is, and what would retire it. Remove the line w
 - `reference/` (the prototype, its images and source MIDI) is in this public repo only while the rebuild is under way →
   remove it when plan 001 is finished; the prototypes live in the private `portfolio-site-ideas` project.
 - pnpm is pinned to the major installed on the owner's machine (10.x), not the newest → bump when convenient.
-- Three hard rules are only partly mechanical: "no sound library outside `src/audio/`" (add the import ban when the
-  library is installed in M2), "canvases read colours through `@/platform/theme`" (the colour check catches literals,
-  not the route), and "no user-facing literals" (misses literal attributes in `.astro` and strings passed through
-  variables) → tighten each when it first lets something through.
+- Two hard rules are only partly mechanical: "canvases read colours through `@/platform/theme`" (the colour check
+  catches literals, not the route) and "no user-facing literals" (misses literal attributes in `.astro` and strings
+  passed through variables) → tighten each when it first lets something through.
+- Piano samples load from smplr's public host, and the full set is about 20 MB → self-host a trimmed set (two or
+  three velocity layers) once the owner has approved the sound; then add the content-security policy.
+- Chinese titles and subtitles of the pieces (`src/content/pieces/*.ts`) are rough, like the rest of the Chinese.

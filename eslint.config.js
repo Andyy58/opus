@@ -71,6 +71,8 @@ const msg = {
   raf: `requestAnimationFrame is called only in src/platform/frame.ts. Register instead: \`onFrame((dt) => …, element)\` from '@/platform/frame'. See AGENTS.md § Hard rules 3 and ARCHITECTURE.md § Frame loop.`,
   storage: `localStorage is used only by src/platform/prefs.ts. Use getPref/setPref from '@/platform/prefs' (add a key to Prefs if needed). See ARCHITECTURE.md § Layers (platform).`,
   interval: `No polling timers. React to a signal (core/signal.ts) or run per frame with onFrame from '@/platform/frame'. The one permitted interval is the audio look-ahead in src/audio/scheduler.ts. See AGENTS.md § Hard rules 3 and ARCHITECTURE.md § Music.`,
+  soundLibrary: `Sound libraries are used only inside src/audio/instruments/, each wrapped as an Instrument (src/audio/instrument.ts). Make sound through the facade: \`import { music } from '@/audio'\`; to use another library, add a file in src/audio/instruments/. See AGENTS.md § Hard rules 2 and ARCHITECTURE.md § Music.`,
+  midi: `The browser never parses MIDI: .mid files are converted at build time by tools/midi/. Import the piece's notes instead (\`notes: () => import('./<id>.mid')\` in its src/content/pieces/<id>.ts). See ARCHITECTURE.md § Music.`,
   core: `core/ is pure: no DOM, window, storage, audio or timers. Take what you need from the outside world as an argument and let platform/ or a feature supply it. See AGENTS.md § Hard rules 8 and ARCHITECTURE.md § Layers.`,
 };
 const groups = {
@@ -100,6 +102,8 @@ const restrict = (...names) => {
   };
 };
 const SRC_CODE = ['src/**/*.ts', 'src/**/*.astro'];
+// Packages that make sound. Only src/audio/instruments/ may import them (rule 2).
+const SOUND_LIBRARIES = ['smplr', 'tone', 'howler', 'soundfont-player', 'spessasynth_lib'];
 
 // ── User-facing literals ─────────────────────────────────────────────────────────────────────────────────────────
 const WORDY = String.raw`/\p{L}.*\p{L}/u`;
@@ -117,6 +121,20 @@ const i18nSelectors = [
 // blank lines or comment-only lines) and says what to do about it.
 const opus = {
   rules: {
+    // no-restricted-imports does not see `import('x')`; this does, with the same { name, message } entries.
+    'no-restricted-dynamic-imports': {
+      meta: { type: 'problem', schema: [{ type: 'array' }], messages: { restricted: '{{message}}' } },
+      create(context) {
+        const entries = context.options[0] ?? [];
+        return {
+          ImportExpression(node) {
+            const source = node.source.type === 'Literal' ? String(node.source.value) : null;
+            const hit = source && entries.find(({ name }) => source === name || source.startsWith(`${name}/`));
+            if (hit) context.report({ node, messageId: 'restricted', data: { message: hit.message } });
+          },
+        };
+      },
+    },
     'max-lines': {
       meta: {
         type: 'suggestion',
@@ -149,6 +167,11 @@ const opus = {
   },
 };
 
+const restrictedPackages = [
+  ...SOUND_LIBRARIES.map((name) => ({ name, message: msg.soundLibrary })),
+  { name: 'midi-file', message: msg.midi },
+];
+
 export default defineConfig(
   { ignores: ['dist/', '.astro/', 'reference/', 'node_modules/', 'public/'] },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
@@ -170,6 +193,23 @@ export default defineConfig(
       ],
     },
     rules: { 'import-x/no-restricted-paths': ['error', { zones }] },
+  },
+
+  // Rule 2: sound libraries are used only by the instruments that wrap them (static and dynamic imports alike).
+  {
+    files: SRC_CODE,
+    ignores: ['src/audio/instruments/**'],
+    plugins: { opus },
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: restrictedPackages,
+          patterns: [{ group: SOUND_LIBRARIES.map((name) => `${name}/*`), message: msg.soundLibrary }],
+        },
+      ],
+      'opus/no-restricted-dynamic-imports': ['error', restrictedPackages],
+    },
   },
 
   // Rules 2, 3, 8: who may touch which browser API.

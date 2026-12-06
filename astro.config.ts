@@ -1,5 +1,6 @@
 // Astro configuration: a fully static, two-language site (English at /, Chinese at /zh/) with self-hosted fonts.
 import { defineConfig, fontProviders } from 'astro/config';
+import { midiPlugin } from './tools/midi/vite-plugin.ts';
 
 export default defineConfig({
   site: 'https://azyyang.dev',
@@ -35,4 +36,6 @@ export default defineConfig({
       fallbacks: ['ui-monospace', 'Menlo', 'monospace'],
     },
   ],
+  // `.mid` imports become compact note arrays at build time (ARCHITECTURE.md § Music).
+  vite: { plugins: [midiPlugin()] },
 });

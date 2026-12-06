@@ -12,6 +12,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -23,12 +24,17 @@ body {
   font-weight: var(--weight-body);
   line-height: var(--leading);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 h1,
 h2,
 h3,
+h4,
 p,
+ul,
+dl,
+dd,
 figure {
   margin: 0;
 }
@@ -47,6 +53,8 @@ a {
 button {
   font: inherit;
   color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
   background: none;
   border: 0;
   padding: 0;
@@ -54,19 +62,15 @@ button {
 }
 
 ::selection {
-  background: var(--accent);
+  background: var(--accent-live);
   color: var(--paper);
 }
 
-/* Chinese uses the system serif and is never slanted (docs/design.md § Language). */
+/* Chinese uses the system faces (behind the Latin ones in --serif and --mono) and is never slanted (docs/design.md
+ * § Language). Elements marked as another language inside a Chinese page (Italian markings, names) keep theirs. */
 :lang(zh) {
-  font-family: var(--cjk-serif);
   font-synthesis: none;
-}
-
-:lang(zh) em,
-:lang(zh) i {
-  font-style: normal;
+  font-style: normal !important;
 }
 
 .mono {
@@ -77,13 +81,57 @@ button {
 }
 
 /* Small labels are upper-case mono in English only. */
-:lang(en) .mono {
+.mono:lang(en) {
   text-transform: uppercase;
 }
 
+.mono:lang(zh) {
+  letter-spacing: 0.04em;
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--hi);
   outline-offset: 3px;
+}
+
+/* The page's column. */
+.wrap {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* Skip link: off screen until focused. */
+.skip {
+  position: fixed;
+  left: var(--space-3);
+  top: var(--space-3);
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 99px;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+/* Reveal (features/reveal): marked elements ease in as they enter the viewport. Hidden only when scripts can run,
+ * so the page is complete without them; reduced motion gets them in place. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  [data-reveal]:not(.in) {
+    opacity: 0;
+    transform: translateY(22px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

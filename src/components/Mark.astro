@@ -1,0 +1,61 @@
+---
+// The favicon mark, inline so it takes the page's tokens: a disc with AY, two wave lines beneath in warm greys
+// (docs/design.md § Favicon). The mask cuts the gaps between the waves. Decorative: its link carries the label.
+interface Props {
+  /** Unique per page, for the mask's id. */
+  id?: string;
+  class?: string;
+}
+
+const { id = 'mark', class: className } = Astro.props;
+const mask = `${id}-mask`;
+---
+
+<svg class:list={['mark', className]} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id={mask}>
+      <circle class="keep" cx="32" cy="32" r="31"></circle>
+      <path
+        class="cut"
+        d="M-2 43.5C10 37.5 21 37.5 32 43.5S54 49.5 66 43.5M-12 53C0 47 11 47 22 53S44 59 56 53S72 49 80 53"
+        fill="none"
+        stroke-width="2.8"></path>
+    </mask>
+  </defs>
+  <g mask={`url(#${mask})`}>
+    <rect class="disc" width="64" height="64"></rect>
+    <path class="wave1" d="M-2 43.5C10 37.5 21 37.5 32 43.5S54 49.5 66 43.5V66H-2z"></path>
+    <path class="wave2" d="M-12 53C0 47 11 47 22 53S44 59 56 53S72 49 80 53V66H-12z"></path>
+  </g>
+  <path
+    class="letter"
+    fill-rule="evenodd"
+    d="M11.5 36L20.3 13.5h5.4L34.5 36h-5.4l-1.7-4.7h-8.8L16.9 36zM20.2 27.2h5.6L23 19.4z"></path>
+  <path class="letter" d="M32.2 13.5h5.7l4.4 8.6 4.4-8.6h5.7l-7.5 13.6V36h-5.2v-8.9z"></path>
+</svg>
+
+<style>
+  .keep {
+    fill: var(--mask-keep);
+  }
+
+  .cut {
+    stroke: var(--mask-cut);
+  }
+
+  .disc {
+    fill: var(--ink);
+  }
+
+  .wave1 {
+    fill: var(--mark-1);
+  }
+
+  .wave2 {
+    fill: var(--mark-2);
+  }
+
+  .letter {
+    fill: var(--paper);
+  }
+</style>

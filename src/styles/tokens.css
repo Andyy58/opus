@@ -18,6 +18,14 @@
   /* The seal's vermilion. */
   --accent: #b92d1a;
 
+  /* The accent the page earns as it blooms: the prototype's rose at full colour. */
+  --bloom-accent: #d03e68;
+
+  /* Grounds that must stay pure white: logo discs (logos are drawn for white), and SVG masks (white keeps, black cuts). */
+  --logo-ground: #fff;
+  --mask-keep: #fff;
+  --mask-cut: #000;
+
   /* Bloom palette: the colours the page gains as it is played. */
   --bloom-blush: #f8c6d4;
   --bloom-pink: #f4a6bc;
@@ -33,12 +41,22 @@
   --mark-1: #7a7268;
   --mark-2: #b9b2a7;
 
-  /* How much colour the page has earned, 0–1. Set at runtime; colours mix from it in CSS. */
+  /* How much colour the page has earned, 0–1. Set at runtime on <html>; colours mix from it in CSS. */
   --bloom: 0;
 
+  /* Colours that follow --bloom (computed on <html>, so set --bloom there). In monochrome --accent-live is the mute
+   * grey and --hi is ink; with colour they become the rose (the prototype's --red and --hi). */
+  --accent-live: color-mix(in srgb, var(--mute), var(--bloom-accent) calc(min(1, var(--bloom) * 1.3) * 100%));
+  --hi: color-mix(in srgb, var(--ink), var(--accent-live) calc(var(--bloom) * 100%));
+
   /* Type. --font-serif and --font-mono are defined by Astro's Fonts API (astro.config.ts). */
-  --serif: var(--font-serif), 'Cormorant Garamond', Garamond, 'Times New Roman', serif;
-  --mono: var(--font-mono), 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  /* Chinese falls through to the system faces behind the Latin ones (docs/design.md § Type). */
+  --serif:
+    var(--font-serif), 'Cormorant Garamond', Garamond, 'Times New Roman', 'Songti SC', 'STSong', 'Noto Serif SC',
+    'Source Han Serif SC', 'SimSun', serif;
+  --mono:
+    var(--font-mono), 'IBM Plex Mono', ui-monospace, Menlo, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei',
+    monospace;
   --cjk-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', serif;
   --weight-body: 480;
   --weight-mono: 500;
@@ -71,4 +89,29 @@
   --accent: #b92d1a;
   --mark-1: #7a7268;
   --mark-2: #b9b2a7;
+}
+
+/* ── Stage (plan 001 M3): wash, petals, water, meter. Appended by the stage milestone; values from the prototype.
+ *    The wash colours carry their own strength. --bloom-hi is what the highlight colour mixes towards as the page
+ *    blooms (the prototype's --red: from --mute to this). */
+:root {
+  --wash-rose: rgb(246 172 188 / 52%);
+  --wash-peach: rgb(250 216 170 / 32%);
+  --wash-sky: rgb(170 208 238 / 56%);
+  --wash-sage: rgb(192 224 178 / 50%);
+  --wash-lilac: rgb(224 192 226 / 34%);
+  --petal-grey: #9e968c;
+  --water: #467cb0;
+  --bloom-hi: #d03e68;
+}
+
+[data-theme='dark'] {
+  --wash-rose: rgb(246 172 188 / 52%);
+  --wash-peach: rgb(250 216 170 / 32%);
+  --wash-sky: rgb(170 208 238 / 56%);
+  --wash-sage: rgb(192 224 178 / 50%);
+  --wash-lilac: rgb(224 192 226 / 34%);
+  --petal-grey: #9e968c;
+  --water: #467cb0;
+  --bloom-hi: #d03e68;
 }

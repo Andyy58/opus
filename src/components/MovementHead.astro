@@ -1,0 +1,62 @@
+---
+// A movement's heading: its numeral, its title (the section's <h2>), and its tempo marking to the right.
+// The section labels itself with the heading's id (`<id>-title`).
+import { translate, type Locale } from '@/content/i18n';
+import { movements } from '@/content/site';
+
+interface Props {
+  locale: Locale;
+  id: 'experience' | 'works' | 'notes';
+}
+
+const { locale, id } = Astro.props;
+const movement = movements.find((m) => m.id === id);
+const titleKey = `headings.${id}` as const;
+const markKey = `marks.${id}` as const;
+---
+
+<div class="mv" data-reveal>
+  <span class="num">{movement?.numeral}</span>
+  <h2 id={`${id}-title`} data-i18n={titleKey}>{translate(locale, titleKey)}</h2>
+  <span class="mark" lang={movement?.markLang} data-i18n={markKey}>{translate(locale, markKey)}</span>
+</div>
+
+<style>
+  .mv {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--ink);
+  }
+
+  .num {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: var(--weight-mono);
+    letter-spacing: 0.1em;
+    color: var(--accent-live);
+  }
+
+  h2 {
+    font-size: clamp(34px, 4.6vw, 62px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.015em;
+  }
+
+  .mark {
+    margin-left: auto;
+    color: var(--mute);
+    font-size: 19px;
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  @media (max-width: 760px) {
+    .mark {
+      display: none;
+    }
+  }
+</style>

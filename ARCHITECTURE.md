@@ -40,7 +40,7 @@ content/pieces/<id>.mid + <id>.ts ──(tools/midi, build time)──▶ compac
 core/score.ts      decode notes, group them into steps (chords)
 core/transport.ts  one shared position per piece; decides what sounds next and when   ← pure, tested
 audio/engine.ts    the AudioContext, master chain, reverb, unlock on first gesture
-audio/instrument.ts  interface Instrument { load(); noteOn(pitch, velocity, when, duration); allOff() }
+audio/instrument.ts  interface Instrument { load(); noteOn(pitch, velocity, when, duration); allOff(when?, fade?) }
 audio/instruments/   synth.ts (instant, no download) · sampled.ts (lazy, real piano samples)
 audio/music.ts     the facade every feature uses
 ```

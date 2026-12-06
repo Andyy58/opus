@@ -1,0 +1,132 @@
+---
+// The sound switch in the header. Inert until M2, which wires [data-sound], toggles aria-pressed and the .on class,
+// and swaps the label's data-i18n keys (sound.off + sound.turnOn ↔ sound.on; the <i> part hides on narrow screens) so the language switch keeps it right.
+import { translate, type Key, type Locale } from '@/content/i18n';
+import SoundIcon from './SoundIcon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = (key: Key) => translate(locale, key);
+---
+
+<button type="button" class="snd mono" data-sound aria-pressed="false" title={t('sound.title')} data-i18n-attr="title:sound.title">
+  <SoundIcon />
+  <span class="bars" aria-hidden="true"><b></b><b></b><b></b></span>
+  <span class="label">
+    <span data-i18n="sound.off">{t('sound.off')}</span><i>{' '}<span data-i18n="sound.turnOn">{t('sound.turnOn')}</span></i>
+  </span>
+</button>
+
+<style>
+  /* Impossible to miss while it is off, quiet once it is on. */
+  .snd {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border: 1px solid var(--ink);
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--paper);
+    white-space: nowrap;
+    animation: ping 2.4s ease-out infinite;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+    view-transition-name: snd;
+  }
+
+  .snd:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .bars {
+    display: none;
+    align-items: flex-end;
+    gap: 2px;
+    height: 11px;
+  }
+
+  .bars b {
+    width: 2px;
+    height: 3px;
+    background: currentcolor;
+  }
+
+  .label i {
+    font-style: normal;
+  }
+
+  .snd.on {
+    padding: 8px 14px;
+    background: var(--paper);
+    color: var(--ink);
+    animation: none;
+  }
+
+  .snd.on:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .snd.on > :global(.ico) {
+    display: none;
+  }
+
+  .snd.on .bars {
+    display: flex;
+  }
+
+  .snd.on .bars b {
+    animation: eq 0.9s ease-in-out infinite alternate;
+  }
+
+  .snd.on .bars b:nth-child(2) {
+    animation-delay: -0.3s;
+  }
+
+  .snd.on .bars b:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+
+  @keyframes ping {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 42%, transparent);
+    }
+
+    75%,
+    100% {
+      box-shadow: 0 0 0 14px color-mix(in srgb, var(--ink) 0%, transparent);
+    }
+  }
+
+  @keyframes eq {
+    from {
+      height: 3px;
+    }
+
+    to {
+      height: 11px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .snd {
+      padding: 9px 14px;
+    }
+
+    .label i {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snd {
+      animation: none;
+    }
+  }
+</style>

@@ -1,16 +1,19 @@
 // Chinese dictionary. `satisfies Dict` makes a missing or extra key a type error, so the two languages cannot
-// drift apart. First pass is rough and awaits the owner's review (docs/tech-debt.md).
+// drift apart. The wording is the prototype's rough table, kept rough on purpose: the owner will rewrite it
+// (docs/tech-debt.md). Italian markings and company, tool and piece names stay as they are.
 import type { Dict } from './index';
 
 export const zh = {
   site: {
     name: 'Andy Yang',
     title: 'Andy Yang — 作品集',
-    description: '滑铁卢大学计算机科学。后端系统、全栈与智能体 AI。',
+    description: '滑铁卢大学计算机科学。后端系统、全栈开发与智能体 AI。',
     home: 'Andy Yang — 回到顶部',
+    skip: '跳到正文',
   },
   nav: {
     label: '乐章',
+    staff: '章节',
   },
   movements: {
     overture: '序曲',
@@ -19,10 +22,215 @@ export const zh = {
     notes: '札记',
     coda: '尾声',
   },
+  movementsShort: {
+    experience: '经历',
+    works: '作品',
+    notes: '札记',
+    coda: '尾声',
+  },
+  headings: {
+    experience: '经历',
+    works: '作品',
+    notes: '曲目解说',
+  },
+  marks: {
+    overture: '',
+    experience: 'Allegro, sempre crescendo',
+    works: '练习曲与业余项目',
+    notes: 'Cantabile',
+    coda: 'Fine',
+  },
   switch: {
     glyph: 'A',
     label: 'Switch to English',
     title: 'English',
+  },
+  sound: {
+    off: '声音已关',
+    turnOn: '· 开启',
+    on: '声音已开',
+    cta: '打开声音',
+    offHint: '声音已关 — 开关在右上角。',
+    title: '静音 — 像在海底弹琴',
+  },
+  meter: {
+    mono: '黑白',
+    full: '全彩',
+    pct: '已上色 {n}%',
+    tip: {
+      start: '弹一个音，或滚动页面，让色彩进来',
+      startShort: '弹奏或滚动来上色',
+      more: '每一个音、每一次滚动都添一点色彩',
+      moreShort: '继续弹奏和滚动',
+      near: '快到了 — 继续弹，继续滚动',
+      nearShort: '快到了',
+    },
+  },
+  hint: {
+    hover: '把光标停在五线谱上，它就会奏响 {piece}。',
+    tap: '轻触五线谱，它就会奏响 {piece}。',
+    idle: '这一页从黑白开始。弹点什么吧 — 拨动五线谱，按一个键。',
+  },
+  dates: {
+    range: '{from} — {to}',
+    rangeSameYear: '{from} — {toMonth}',
+    since: '{from}至今',
+    sinceMonth: '自{month}起',
+    yearNow: '{year} — 至今',
+  },
+  places: {
+    beijing: '北京',
+    toronto: '多伦多',
+    sanMateo: '加州圣马特奥',
+  },
+  roll: {
+    playThrough: '从头播放',
+    stop: '停止',
+    hint: '横向拖动、滑动或双指滚动纸卷 · ← → · 它像八音盒一样转动，页面不会等它',
+    now: '现在 · {date}',
+    internship: '实习',
+    nowPlaying: '正在演奏',
+    of: '第 {n} 段，共 {total} 段',
+    roles: '经历',
+    prev: '上一段经历',
+    next: '下一段经历',
+    timeline: '工作时间线。可横向滚动、拖动，或使用左右方向键。',
+  },
+  experience: {
+    roles: {
+      chase: {
+        role: '全栈工程师',
+        bullets: ['第一段实习：横跨前端与后端的全栈开发。'],
+        topics: ['全栈'],
+        stat: '第 1 号',
+        statNote: '第一个实习学期',
+      },
+      sgcc: {
+        role: '软件工程师 · 大数据中心',
+        bullets: [
+          '搭建了带实时网络检索的 RAG 聊天机器人，用倒数排名融合把 BM25 与向量检索结合起来。',
+          '设计了分层切块与由小到大的检索 — 细粒度匹配，宽上下文。',
+          '基于线程池写了并发抓取引擎，实现低延迟检索。',
+        ],
+        topics: ['向量检索'],
+        stat: 'RAG',
+        statNote: '面向实时网络的混合检索 — BM25 与向量融合',
+      },
+      tencent: {
+        role: '后端工程师 · 微信搜一搜',
+        bullets: [
+          '用 C++ 实现了“最后完成子节点”关键路径算法，定位 RPC 调用链中的瓶颈。',
+          '构建了省内存的流式聚合管线，每天处理数百万条调用链。',
+          '关联分布式日志以重建调用链，并为 BI 计算请求级指标。',
+        ],
+        topics: ['分布式追踪', '流式处理'],
+        stat: '数百万',
+        statNote: '条 RPC 调用链，每日聚合',
+      },
+      bitgo: {
+        role: '软件工程师 · Web 体验',
+        bullets: [
+          '搭建了智能体驱动的“设计到代码”管线，让设计师直接交付可上线、不走样的组件。',
+          '编写了 500 多个 Playwright / Vitest 视觉测试，并让组件与 Figma 对齐。',
+          '把基线生成容器化，启用 Linux CI 运行器，任务延迟降低超过 75%。',
+        ],
+        topics: [],
+        stat: '75%',
+        statNote: '视觉测试任务的 CI 延迟降幅，另写了 500 多个测试',
+      },
+      rundoo: {
+        role: '软件工程师 · AI 团队',
+        bullets: [
+          '设计并主导了一套智能体工程框架；五人团队在两周内交付了 10 多项功能。',
+          '设计了它的编排引擎：编码智能体与专项评审智能体跑在确定性的工作流上。',
+          '搭建了模块化的智能体评测框架，按单条标准做二元判定，并配有自动分诊智能体。',
+          '用 Go 重新设计了一个线上智能体，使其架构不依赖具体模型。',
+        ],
+        topics: ['智能体编排', '评测'],
+        stat: '10+',
+        statNote: '项功能，由五人团队在两周内交付',
+      },
+    },
+  },
+  works: {
+    view: '在 GitHub 上查看 ↗',
+    no: '第 {n} 号',
+    items: {
+      asl: {
+        title: '实时手语翻译器',
+        desc: '实时、连续的手语翻译系统：MediaPipe 提取骨架，送入堆叠的 PyTorch LSTM 做快速离线推理，再由本地 T5 模型把手语词序整理成自然的英语。',
+        topics: [],
+      },
+      rolefill: {
+        title: 'Rolefill',
+        desc: '本地优先的 Chrome 扩展，依据表单语义（标签、无障碍元数据、自动填充标记）填写求职申请，提交前每一栏都可以检查。它是申请的副驾驶，不是海投机器人。',
+        topics: ['Chrome 扩展'],
+      },
+      portfolio: {
+        title: '个人网站',
+        desc: '我在网上的一个小角落，也是数字沙盒。一直在变，永远在施工 — 这份乐谱是它可能的下一个乐章。',
+        topics: [],
+      },
+      signl: {
+        title: 'SiGnL',
+        desc: '为 Hack the North 2022 做的静态手语字母翻译，用微调过的 YOLO 检测器实时识别手势，并带文字转语音。',
+        topics: [],
+      },
+      snakeai: {
+        title: 'snakeAI',
+        desc: '训练 AI 玩贪吃蛇。智能体可在训练与游玩模式间切换 — 一个认真学 PyTorch 的早期借口。',
+        topics: [],
+      },
+      tkchess: {
+        title: 'TkChess',
+        desc: '双人国际象棋：tkinter 棋盘，python-chess 生成走法，另有对战 Stockfish 的单人模式。',
+        topics: [],
+      },
+    },
+  },
+  notes: {
+    bio: [
+      '你好，欢迎来到我在互联网上的小角落！我是滑铁卢大学计算机科学专业的四年级学生。我对开发的各个方向都感兴趣，做过前端也做过后端，目前把探索的重心放在 AI 和机器学习上。',
+      '不写代码的时候，我会打游戏、听音乐，或者弹钢琴。我也喜欢打羽毛球，还有深夜散步 :D',
+    ],
+    bioLast:
+      '随便逛逛吧！这个网站和我一样，一直在成长、在变化，永远在施工，所以你今天看到的，下次来未必还一样。想聊聊的话，欢迎在这里找我：',
+    bioLink: 'LinkedIn',
+    bioEnd: '。',
+    studies: '学业',
+    school: '滑铁卢大学',
+    schoolSeal: '滑铁卢大学校徽',
+    degree: '计算机科学学士，',
+    coop: '带薪实习项目',
+    expected: '· 预计',
+    ensemble: '合奏阵容',
+    languages: '语言',
+    languagesList: 'C++, Python, Go, TypeScript, JavaScript, SQL',
+    libraries: '库',
+    librariesList: 'PyTorch, React, Redux, Express, OpenCV, MediaPipe',
+    tools: '工具',
+    toolsList: 'Docker, Linux, MCP, Playwright, Vitest, Figma, MongoDB, ClickHouse, MySQL',
+  },
+  coda: {
+    lines: ['来，一起', '合奏', '一曲吧。'],
+    links: {
+      github: 'GitHub',
+      linkedin: 'LinkedIn',
+      resume: '简历',
+    },
+    spring: '春天很快就会再来。',
+  },
+  bar: {
+    underHands: '指尖之下',
+    nowPlaying: '正在演奏',
+    nowUnder: '此刻在你指尖之下：{piece}',
+    closeLid: '合上琴盖',
+    openLid: '打开琴盖',
+    programme: '曲目 — 这一页演奏的乐曲',
+    choose: '选择乐曲',
+    play: '播放',
+    again: '再来一次！',
+    keyboard: '钢琴键盘',
   },
   footer: {
     fine: 'Fine',

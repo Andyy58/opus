@@ -1,0 +1,60 @@
+---
+// An organisation's logo in a disc, or — when there is no logo file yet — its initial, as the prototype does.
+// Logos are found by file stem in src/assets/logos/, so adding one is dropping the file and naming it in
+// experience.ts. Greyscale until the page has colour (docs/design.md § Colour), driven by --bloom.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { Role } from '@/content/experience';
+
+interface Props {
+  role: Role;
+  /** Diameter in CSS pixels. */
+  size: number;
+}
+
+const { role, size } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/logos/*.{png,jpg,jpeg,webp,svg}', {
+  eager: true,
+});
+const file = role.logo
+  ? Object.entries(files).find(([path]) => path.replace(/^.*\/|\.\w+$/g, '') === role.logo)?.[1]
+  : undefined;
+// Only a width: with both dimensions Astro crops the image to that box, which cuts a wide logo in half. The disc's
+// CSS (object-fit: contain) does the fitting; a wide logo is rendered wide enough to stay sharp at twice the size.
+const source = file?.default;
+const width = source ? Math.min(source.width, Math.round(size * 2 * Math.max(1, source.width / source.height))) : 0;
+---
+
+<span class="logo" style={`--size: ${size}px`} aria-hidden="true">
+  {file ? <Image src={file.default} alt="" width={width} draggable="false" /> : role.org.charAt(0)}
+</span>
+
+<style>
+  .logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    overflow: hidden;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--logo-ground);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: calc(var(--size) * 0.5);
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  img {
+    width: 74%;
+    height: 74%;
+    object-fit: contain;
+    filter: grayscale(calc(1 - var(--bloom) * 1.6));
+    transition: filter 0.6s;
+  }
+</style>

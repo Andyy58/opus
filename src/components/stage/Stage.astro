@@ -1,0 +1,102 @@
+---
+// The stage: the wash behind the page, the water just above it, and the petals over everything. All decoration, so
+// all aria-hidden and never in the way of a pointer. The client script starts colour accounting and every layer
+// (src/stage). Page.astro includes this once.
+import { WASH } from '@/stage/wash';
+
+const box = ([left, top, width, height]: readonly number[]) =>
+  `left:${left}vw;top:${top}vh;width:${width}vw;height:${height}vh`;
+---
+
+<div class="wash" aria-hidden="true" data-wash>
+  {WASH.flatMap((c) =>
+    [c.a, c.b].map((place, at) => (
+      <b data-group={c.group} data-at={at} style={`${box(place)};opacity:${at ? 0 : 1}`}>
+        <u style={`background:radial-gradient(closest-side,var(${c.token}),transparent)`} />
+      </b>
+    )),
+  )}
+</div>
+<canvas class="ripples" aria-hidden="true" data-ripples></canvas>
+<canvas class="petals" aria-hidden="true" data-petals></canvas>
+
+<script>
+  import { startStage } from '@/stage';
+
+  startStage({
+    wash: document.querySelector<HTMLElement>('[data-wash]'),
+    ripples: document.querySelector<HTMLCanvasElement>('[data-ripples]'),
+    petals: document.querySelector<HTMLCanvasElement>('[data-petals]'),
+  });
+</script>
+
+<style>
+  .wash {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--bloom);
+    overflow: hidden;
+  }
+
+  .wash b {
+    position: absolute;
+    transition: opacity 7s ease-in-out;
+  }
+
+  .wash u {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    will-change: transform, opacity;
+    animation:
+      wash-drift var(--t, 60s) ease-in-out infinite alternate,
+      wash-pulse var(--pt, 6s) ease-in-out infinite alternate;
+  }
+
+  .wash[data-idle] u {
+    animation-play-state: paused;
+  }
+
+  @keyframes wash-drift {
+    to {
+      translate: var(--dx, 0) var(--dy, 0);
+    }
+  }
+
+  @keyframes wash-pulse {
+    from {
+      scale: 1;
+      opacity: 1;
+    }
+
+    to {
+      scale: 1.09;
+      opacity: 0.68;
+    }
+  }
+
+  .ripples,
+  .petals {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .ripples {
+    z-index: -1;
+  }
+
+  .petals {
+    z-index: 26;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wash u {
+      animation: none;
+    }
+  }
+</style>

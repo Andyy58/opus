@@ -1,216 +1,47 @@
 ---
-// The whole single page for one locale: header (mark, name, movement nav, language seal), the five movement
-// shells, and the footer. Both / and /zh/ render this, so the two languages can never differ in structure.
-// Every visible word comes from the dictionaries and carries data-i18n so platform/i18n can swap it in place.
+// The whole single page for one locale. Both / and /zh/ render this, so the two languages can never differ in
+// structure. It only composes: each section is its own component, and the MOUNT point below is where the bottom bar
+// (M5) goes. Every visible word comes from the dictionaries and carries data-i18n so
+// platform/i18n can swap it in place.
 import Base from '@/layouts/Base.astro';
-import { htmlLang, translate, type Key, type Locale } from '@/content/i18n';
-import { opusNumber } from '@/content/site';
+import { translate, type Locale } from '@/content/i18n';
+import Header from './Header.astro';
+import Hero from './sections/Hero.astro';
+import Experience from './sections/Experience.astro';
+import Works from './sections/Works.astro';
+import Notes from './sections/Notes.astro';
+import Coda from './sections/Coda.astro';
+import Stage from './stage/Stage.astro';
+import Meter from './stage/Meter.astro';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const t = (key: Key) => translate(locale, key);
-const other: Locale = locale === 'en' ? 'zh' : 'en';
-
-// Roman numerals are notation, not words, so they live here rather than in the dictionaries.
-const movements = [
-  { id: 'overture', numeral: 'I' },
-  { id: 'experience', numeral: 'II' },
-  { id: 'works', numeral: 'III' },
-  { id: 'notes', numeral: 'IV' },
-  { id: 'coda', numeral: 'V' },
-] as const;
-const key = (id: (typeof movements)[number]['id']): Key => `movements.${id}`;
 ---
 
 <Base locale={locale}>
-  <header class="top">
-    <a class="id" href="#overture" aria-label={t('site.home')} data-i18n-attr="aria-label:site.home">
-      <img src="/favicon.svg" alt="" width="28" height="28" />
-      <span data-i18n="site.name">{t('site.name')}</span>
-    </a>
-    <nav class="mono" aria-label={t('nav.label')} data-i18n-attr="aria-label:nav.label">
-      {movements.map((m) => (
-        <a href={`#${m.id}`}>
-          <i>{m.numeral}</i>
-          <span data-i18n={key(m.id)}>{t(key(m.id))}</span>
-        </a>
-      ))}
-    </nav>
-    <button
-      type="button"
-      class="seal"
-      lang={htmlLang[other]}
-      data-lang-switch
-      data-i18n="switch.glyph"
-      aria-label={t('switch.label')}
-      title={t('switch.title')}
-      data-i18n-attr="aria-label:switch.label title:switch.title"
-    >
-      {t('switch.glyph')}
-    </button>
-  </header>
-
-  <main>
-    {movements.map((m) => (
-      <section id={m.id} aria-labelledby={`${m.id}-title`}>
-        <p class="mono marking">
-          <i>{m.numeral}</i>
-          <span data-i18n={key(m.id)}>{t(key(m.id))}</span>
-        </p>
-        {m.id === 'overture' ? (
-          <>
-            <h1 id={`${m.id}-title`} data-i18n="site.name">
-              {t('site.name')}
-            </h1>
-            <p class="lede" data-i18n="site.description">
-              {t('site.description')}
-            </p>
-          </>
-        ) : (
-          <h2 id={`${m.id}-title`} data-i18n={key(m.id)}>
-            {t(key(m.id))}
-          </h2>
-        )}
-      </section>
-    ))}
+  <Stage />
+  <a class="skip" href="#main" data-i18n="site.skip">
+    {translate(locale, 'site.skip')}
+  </a>
+  <Header locale={locale} />
+  <main id="main">
+    <Hero locale={locale} />
+    <Experience locale={locale} />
+    <Works locale={locale} />
+    <Notes locale={locale} />
+    <Coda locale={locale} />
   </main>
-
-  <footer class="foot mono">
-    <span data-i18n="footer.fine">{t('footer.fine')}</span> ·{' '}
-    <span data-i18n="footer.copyright">{t('footer.copyright')}</span> ·{' '}
-    <span data-i18n="footer.opus">{t('footer.opus')}</span> {opusNumber()}
-  </footer>
+  <Meter locale={locale} />
+  {/* ── MOUNT bar ── M5: the bottom bar (keyboard, lid, programme) goes here, last in <body>. */}
 </Base>
 
 <script>
   import { initTheme } from '@/platform/theme';
-  import { initLangSwitch } from '@/features/header/lang-switch';
+  import { initReveal } from '@/features/reveal';
 
   initTheme();
-  initLangSwitch();
+  initReveal();
 </script>
-
-<style>
-  .top {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-3) var(--gutter);
-    background: var(--paper);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .id {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-style: italic;
-    font-weight: 500;
-    text-decoration: none;
-    view-transition-name: mark;
-  }
-
-  nav {
-    display: flex;
-    gap: var(--space-4);
-    margin-left: auto;
-    view-transition-name: nav;
-  }
-
-  nav a {
-    color: var(--mute);
-    text-decoration: none;
-    transition: color 0.25s ease-in;
-  }
-
-  nav a:hover {
-    color: var(--ink);
-  }
-
-  i {
-    font-style: normal;
-    margin-right: var(--space-1);
-  }
-
-  .seal {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border: 2px solid var(--accent);
-    border-radius: 5px;
-    color: var(--accent);
-    font-family: var(--cjk-serif);
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1;
-    transform: rotate(-6deg);
-    view-transition-name: seal;
-  }
-
-  .seal:lang(en) {
-    font-family: var(--serif);
-    font-weight: 700;
-  }
-
-  main {
-    max-width: var(--measure);
-    margin: 0 auto;
-    padding: 0 var(--gutter);
-  }
-
-  section {
-    min-height: 60vh;
-    padding: var(--space-6) 0;
-    border-top: 1px solid var(--ink);
-  }
-
-  section:first-child {
-    border-top: 0;
-  }
-
-  .marking {
-    color: var(--mute);
-    margin-bottom: var(--space-3);
-  }
-
-  h1 {
-    font-size: clamp(48px, 8vw, 112px);
-    font-weight: 500;
-    line-height: 1;
-  }
-
-  h2 {
-    font-size: clamp(32px, 4vw, 56px);
-    font-weight: 500;
-  }
-
-  .lede {
-    margin-top: var(--space-4);
-    max-width: 30em;
-    color: var(--mute);
-    font-style: italic;
-  }
-
-  .foot {
-    padding: var(--space-5) var(--gutter);
-    color: var(--mute);
-    text-align: center;
-  }
-
-  @media (max-width: 700px) {
-    nav {
-      display: none;
-    }
-
-    .seal {
-      margin-left: auto;
-    }
-  }
-</style>

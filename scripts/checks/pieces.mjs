@@ -26,6 +26,27 @@ export function run(ctx) {
       fix: `add src/content/pieces/${id}.ts (titles in both languages, composer, tempo marking, key signature; copy an existing piece's .ts as a template), or remove the .mid. ${see}`,
     });
   }
+  // Each metadata file default-exports definePiece({ … }) and loads its own MIDI lazily, so the registry
+  // (src/content/pieces/index.ts) can find it and the notes stay in their own chunk.
+  for (const id of metas) {
+    if (!mids.has(id)) continue;
+    const file = `${dir}/${id}.ts`;
+    const text = ctx.read(file);
+    if (!/export\s+default\s+definePiece\s*\(/.test(text)) {
+      out.push({
+        file,
+        message: `piece "${id}" does not default-export definePiece({ … })`,
+        fix: `write \`export default definePiece({ … })\` with definePiece from '@/core/score' (copy an existing piece's .ts). ${see}`,
+      });
+    }
+    if (!new RegExp(`import\\(\\s*['"]\\./${id}\\.mid['"]\\s*\\)`).test(text)) {
+      out.push({
+        file,
+        message: `piece "${id}" does not load ./${id}.mid`,
+        fix: `set \`notes: () => import('./${id}.mid')\` so the notes are converted at build time and load as their own chunk. ${see}`,
+      });
+    }
+  }
   for (const id of metas) {
     if (mids.has(id)) continue;
     out.push({

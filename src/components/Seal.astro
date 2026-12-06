@@ -1,0 +1,110 @@
+---
+// The language seal: shows 杨 on the English page and A on the Chinese one — where a click goes (docs/design.md
+// § Language). Small in the header, large beside the name in the hero; both are switches. The glyph and labels are
+// dictionary entries, so the in-place swap updates them; features/header/lang-switch.ts wires the clicks and keeps
+// the seal's own `lang` (the language it leads to), which picks its typeface below.
+import { htmlLang, translate, type Locale } from '@/content/i18n';
+
+interface Props {
+  locale: Locale;
+  size: 'small' | 'large';
+}
+
+const { locale, size } = Astro.props;
+const other: Locale = locale === 'en' ? 'zh' : 'en';
+const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
+---
+
+<button
+  type="button"
+  class:list={['seal', size]}
+  lang={htmlLang[other]}
+  data-lang-switch
+  data-i18n="switch.glyph"
+  aria-label={t('switch.label')}
+  title={t('switch.title')}
+  data-i18n-attr="aria-label:switch.label title:switch.title"
+>
+  {t('switch.glyph')}
+</button>
+
+<style>
+  .seal {
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-family: var(--cjk-serif);
+    font-weight: 600;
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* Leading to English, the seal shows "A" in the page's serif. */
+  .seal:lang(en) {
+    font-family: var(--serif);
+    font-weight: 700;
+  }
+
+  .small {
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid var(--hi);
+    border-radius: 5px;
+    color: var(--hi);
+    font-size: 17px;
+    transform: rotate(-5deg);
+    transition:
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+      background-color 0.3s,
+      color 0.3s;
+    view-transition-name: lang;
+  }
+
+  .small:lang(en) {
+    font-size: 20px;
+    padding-bottom: 1px;
+  }
+
+  .small:hover,
+  .small:focus-visible {
+    transform: rotate(4deg) scale(1.07);
+    background: var(--hi);
+    color: var(--paper);
+  }
+
+  .large {
+    position: absolute;
+    right: clamp(20px, 6vw, 90px);
+    top: 19%;
+    width: 58px;
+    height: 58px;
+    border: 2.5px solid var(--accent-live);
+    border-radius: 7px;
+    color: var(--accent-live);
+    font-size: 34px;
+    opacity: 0.92;
+    mix-blend-mode: multiply;
+    transform: rotate(-6deg);
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    view-transition-name: seal;
+  }
+
+  .large:hover {
+    transform: rotate(5deg) scale(1.08);
+  }
+
+  .large:focus-visible {
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 700px) {
+    .large {
+      width: 40px;
+      height: 40px;
+      font-size: 23px;
+      top: 64px;
+      right: 20px;
+    }
+  }
+</style>
