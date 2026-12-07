@@ -58,14 +58,6 @@ export const zh = {
     full: '全彩',
     pct: '已上色 {n}%',
     wash: '背景色',
-    tip: {
-      start: '弹个音或滚动一下页面，颜色就会慢慢出来',
-      startShort: '弹奏、滚动都能上色',
-      more: '每弹一个音、每滚一下，都会多一点颜色',
-      moreShort: '接着弹，接着滚',
-      near: '就差一点了，接着弹、接着滚',
-      nearShort: '就差一点',
-    },
   },
   dates: {
     range: '{from} — {to}',

@@ -1,16 +1,15 @@
 ---
-// The colour meter: bottom centre, just above the keyboard, saying how far the page has bloomed and how to move it
-// along (features/meter). Decorative duplicate of the header's colour tag, so aria-hidden. Rendered monochrome; the
+// The colour meter: bottom centre, just above the keyboard, saying how far the page has bloomed and nothing more
+// (features/meter). Decorative duplicate of the header's colour tag, so aria-hidden. Rendered monochrome; the
 // script keeps the words in step with the colour and the language.
 import { translate, type Locale } from '@/content/i18n';
-import { statusKey, tipKeys } from '@/features/meter/status';
+import { statusKey } from '@/features/meter/status';
 
 interface Props {
   locale?: Locale;
 }
 
 const locale: Locale = Astro.props.locale ?? (Astro.currentLocale === 'zh' ? 'zh' : 'en');
-const tip = tipKeys(0);
 ---
 
 <div class="meter mono" aria-hidden="true" data-meter>
@@ -18,10 +17,6 @@ const tip = tipKeys(0);
     <i></i>
   </span>
   <b data-meter-pct>{translate(locale, statusKey(0))}</b>
-  <em data-meter-tip>
-    <span data-long>{tip && translate(locale, tip.long)}</span>
-    <span data-short>{tip && translate(locale, tip.short)}</span>
-  </em>
 </div>
 
 <script>
@@ -42,7 +37,7 @@ const tip = tipKeys(0);
     display: flex;
     align-items: center;
     gap: 11px;
-    padding: 7px 18px 8px 15px;
+    padding: 8px 16px 8px 15px;
     border-radius: 99px;
     border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
     background: color-mix(in srgb, var(--paper) 80%, transparent);
@@ -80,20 +75,6 @@ const tip = tipKeys(0);
   b {
     font-weight: 600;
     color: var(--ink);
-  }
-
-  em {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 15.5px;
-    line-height: 1;
-    text-transform: none;
-    letter-spacing: 0;
-  }
-
-  em[data-empty],
-  [data-short] {
-    display: none;
   }
 
   .meter.full {
@@ -145,25 +126,13 @@ const tip = tipKeys(0);
   @media (max-width: 640px) {
     .meter {
       gap: 8px;
-      padding: 6px 12px 7px 11px;
+      padding: 7px 12px 7px 11px;
       font-size: 9.5px;
     }
 
     .bar {
       width: 26px;
       height: 3px;
-    }
-
-    em {
-      font-size: 13.5px;
-    }
-
-    [data-long] {
-      display: none;
-    }
-
-    [data-short] {
-      display: inline;
     }
   }
 

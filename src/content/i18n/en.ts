@@ -67,14 +67,6 @@ export const en = {
     full: 'In full colour',
     pct: '{n}% in colour',
     wash: 'Background colour',
-    tip: {
-      start: 'play a note or scroll to bring the colour in',
-      startShort: 'play or scroll to colour it',
-      more: 'every note and every scroll adds a little',
-      moreShort: 'playing and scrolling add more',
-      near: 'nearly there — keep playing, keep scrolling',
-      nearShort: 'nearly there',
-    },
   },
   dates: {
     range: '{from} — {to}',
