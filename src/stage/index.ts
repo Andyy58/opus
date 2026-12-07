@@ -4,11 +4,10 @@
 import { startBloom } from './bloom';
 import { startPetals } from './petals';
 import { startRipples } from './ripples';
-import { startShake } from './shake';
 import { startWash } from './wash';
 
 export { bloom, addNote, setBloom } from './bloom';
-export { spawn, storm, boost, setLift as setPetalLift, count as petalCount, type SpawnOptions } from './petals';
+export { spawn, storm, boost, count as petalCount, type SpawnOptions } from './petals';
 export { add as addRipple, count as rippleCount } from './ripples';
 export { addString, drawString, type StringHandle, type StringOptions } from './strings';
 export { reducedMotion, surface, type Surface } from './canvas';
@@ -26,8 +25,5 @@ export function startStage({ wash, ripples, petals }: StageElements): void {
   startBloom();
   if (wash) startWash(wash);
   if (ripples) startRipples(ripples);
-  if (petals) {
-    startPetals(petals);
-    startShake();
-  }
+  if (petals) startPetals(petals);
 }

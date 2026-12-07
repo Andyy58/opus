@@ -1,8 +1,9 @@
 // Petals (docs/design.md § Petals and water): a full-viewport canvas over the page. They fall only once there is
-// colour, more as colour grows; music adds a little energy (boost); scrolling shakes them loose from the top in
-// proportion to speed (shake.ts). About one in ten carries a drop of water, and about one in eight lands with a soft
+// colour, more as colour grows, and music adds a little energy (boost); but only a few of them anywhere except the
+// Coda, where they come thick. Moving the page looses none: the rest come from what the visitor plays or touches. About one in ten carries a drop of water, and about one in eight lands with a soft
 // ring. Grey petals blush pink as the page blooms. Nothing falls for reduced motion; the layer sleeps when empty.
 import { onFrame } from '@/platform/frame';
+import { inCoda } from '@/platform/place';
 import { bloom } from './bloom';
 import { phone, reducedMotion, surface, type Surface } from './canvas';
 import { css, mix, rgbOf, type RGB } from './color';
@@ -33,14 +34,16 @@ interface Petal {
 
 const MAX = 190;
 /** On a phone petals come loose this much as often, however they are asked for. */
-export const PHONE_SHARE = 0.3;
+const PHONE_SHARE = 0.3;
+/** How often petals come loose by themselves, against the full rate: seldom on the way, often in the Coda. */
+const ELSEWHERE = 0.3;
+const IN_CODA = 1.75;
 const STORM_GAP_MS = 34;
 const PINKS = ['--bloom-pink', '--bloom-blush', '--bloom-rose', '--bloom-mist'] as const;
 
 const petals: Petal[] = [];
 let layer: Surface | null = null;
 let energy = 0;
-let lift = 1;
 /** Petals still owed by a storm, and the time banked towards the next one, ms. */
 let owed = 0;
 let banked = 0;
@@ -93,20 +96,14 @@ export function boost(d: number): void {
   wake();
 }
 
-/** Make petals come loose `k` times as often as the page's colour alone would (1 is as usual). */
-export function setLift(k: number): void {
-  lift = Math.max(0, k);
-  if (rate(bloom.get()) > 0) wake();
-}
-
 /** How many petals are in the air now (for checks and tuning). */
 export const count = (): number => petals.length;
 
 /** The ambient chance per 60 fps frame that a petal comes loose, from colour and energy. */
 function rate(b: number): number {
   if (b <= 0) return 0;
-  const share = phone.get() ? PHONE_SHARE : 1;
-  return share * (0.3 + 0.7 * b) * ((b > 0.05 ? (0.0045 + 0.0045 * b * b) * lift : 0) + energy * 0.15);
+  const share = (phone.get() ? PHONE_SHARE : 1) * (inCoda.get() ? IN_CODA : ELSEWHERE);
+  return share * (0.3 + 0.7 * b) * ((b > 0.05 ? 0.0045 + 0.0045 * b * b : 0) + energy * 0.15);
 }
 
 function frame(dt: number): void {
@@ -173,6 +170,9 @@ export function startPetals(canvas: HTMLCanvasElement): void {
   layer = surface(canvas);
   bloom.subscribe((b) => {
     if (rate(b) > 0) wake();
+  });
+  inCoda.subscribe(() => {
+    if (rate(bloom.get()) > 0) wake();
   });
   reducedMotion.subscribe((reduce) => {
     if (!reduce) return wake();

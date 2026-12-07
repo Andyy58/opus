@@ -1,5 +1,6 @@
 ---
-// The last line of the score: "Fine · © 2026 Andy Yang · Op. 01" (opus number from content/site.ts).
+// The last line of the score: "Fine · © 2026 Andy Yang · Op. 01" (opus number from content/site.ts). The copyright
+// ([data-copyright]) is also the mark of being in the Coda: while it shows, the Coda's things happen (platform/place.ts).
 import { translate, type Key, type Locale } from '@/content/i18n';
 import { opusNumber } from '@/content/site';
 
@@ -16,7 +17,9 @@ const t = (key: Key) => translate(locale, key);
     {t('footer.fine')}
   </span>
   {' · '}
-  <span data-i18n="footer.copyright">{t('footer.copyright')}</span>
+  <span data-i18n="footer.copyright" data-copyright>
+    {t('footer.copyright')}
+  </span>
   {' · '}
   <span data-i18n="footer.opus">{t('footer.opus')}</span> {opusNumber()}
 </footer>

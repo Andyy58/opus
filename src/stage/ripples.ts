@@ -1,8 +1,10 @@
 // Water: fine rings where a note sounds, where a petal lands, where the visitor presses (docs/design.md § Petals and
 // water). No two splashes are alike: one to three rings, their spacing, reach, flatness and speed all vary. A falling
 // drop is seen coming down first, then throws up a few beads, and sometimes one that lands again and rings a second
-// time. Ink-coloured on a grey page, turning to water blue as the page blooms. Off for reduced motion.
+// time. Ink-coloured on a grey page, turning to water blue as the page blooms. Only in the Coda, never on a phone,
+// and off for reduced motion.
 import { onFrame } from '@/platform/frame';
+import { inCoda } from '@/platform/place';
 import { bloom } from './bloom';
 import { phone, reducedMotion, surface, type Surface } from './canvas';
 import { css, mix, rgbOf } from './color';
@@ -44,8 +46,8 @@ const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 
 /** A ring at (x, y) in viewport px, of size `s` (about 0.4–1). `drop`: a falling drop that splashes. */
 export function add(x: number, y: number, s = 1, drop = false): void {
-  // No water on a phone: the rings crowd a small screen.
-  if (!layer || reducedMotion.get() || phone.get()) return;
+  // Water belongs to the Coda, and there is none on a phone, where the rings crowd a small screen.
+  if (!layer || reducedMotion.get() || phone.get() || !inCoda.get()) return;
   if (list.length > MAX) list.shift();
   const u = Math.random();
   const r: Ripple = {

@@ -398,3 +398,21 @@ From the owner, after trying the live site on a phone:
   first idea is built on the branch `experiment/experience-roll` only (the whole timeline fitted to the width, a
   moving playhead, the roll pinned under the header; no role chips), for the owner to look at. Nothing of it is on
   `main` until the owner approves it; desktop and phone may end up with different designs.
+
+## 2026-12-07 — Petals and water belong to the Coda; "in the Coda" is the copyright line
+
+From the owner:
+
+- **Few petals on the way.** Outside the Coda petals come loose by themselves at 0.3 of the full rate (about one
+  every six seconds at full colour on a desktop); in the Coda at 1.75 times it, as before. The share now scales the
+  whole ambient rate, music's stir included.
+- **No petals from moving the page.** `stage/shake.ts` is gone. Petals that answer something the visitor does stay:
+  a strum, a role struck on the roll, the meter's wreath, a piece played to its end, the hidden tune.
+- **Water only in the Coda.** Every ring goes through `add()` in `stage/ripples.ts`, which now does nothing outside
+  the Coda (and, as before, nothing on a phone).
+- **"In the Coda" is the copyright line showing** (`[data-copyright]` in the footer, at least nine-tenths on screen
+  and clear of the closed bottom bar), instead of the section's top reaching the top of the screen. It is one
+  observer on one element, and it means the same on every screen. Everything that waited on the old condition
+  follows the new one: the piece playing itself, the duet, the lid opening, and now petals and water.
+- The Coda's shortcuts would otherwise stop a little short of that line on a screen shorter than the section, and
+  nothing would happen; a negative `scroll-margin-top` on the section makes them land at the end of the page.
