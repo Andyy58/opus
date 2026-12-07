@@ -78,10 +78,11 @@ export function under(notes: readonly Note[], t: number): number {
   return best;
 }
 
-/** Where to bring the playhead to show `note`: a little way in, or "now" for the current role. */
-export function target(note: Note): number {
-  return note.open ? note.b : note.a + Math.min(0.8, (note.b - note.a) * 0.3);
-}
+/**
+ * Where to bring the playhead to show `note`: its end, so the whole note lies behind the playhead, filled ("now" for
+ * the current role, which ends there).
+ */
+export const target = (note: Note): number => note.b;
 
 /** True when the playhead at `t` is at the end of the roll (shown as "now"). */
 export const atNow = (t: number, line: Timeline): boolean => t >= line.end - 0.08;
@@ -109,7 +110,10 @@ export interface Geometry {
   readonly gutter: number;
   /** Pixels per month. */
   readonly ppm: number;
-  /** Where the playhead stands, px from the roll's left edge. */
+  /**
+   * Where the playhead stands, px from the roll's left edge: near the right, so the window shows the past. The
+   * margin keeps room for a note just beginning (its logo and name) and the dashed line of a role still going.
+   */
   readonly head: number;
 }
 
@@ -117,5 +121,5 @@ export function geometry(width: number): Geometry {
   const phone = width < 760;
   const gutter = phone ? 42 : 68;
   const ppm = phone ? 46 : Math.max(56, Math.min(78, width / 16));
-  return { phone, gutter, ppm, head: gutter + (width - gutter) * (phone ? 0.46 : 0.28) };
+  return { phone, gutter, ppm, head: Math.max(gutter + 40, width - (phone ? 64 : 168)) };
 }

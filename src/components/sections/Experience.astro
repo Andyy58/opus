@@ -1,14 +1,14 @@
 ---
 // II. Experience (docs/design.md § Sections): the movement head, the role chips, and every role in full. That list is
 // the whole section without scripts. features/roll enhances it in place ([data-live] on the section): the chips
-// become buttons, the controls and the piano roll (experience/Roll.astro) appear, and the roles stack so one shows
-// at a time below the roll, with a plucked string along its top edge.
+// become buttons, the controls, the hint and the piano roll (experience/Roll.astro, pinned under the header while the
+// section is read) appear, and the roles stack so one shows at a time right below the roll, with a plucked string
+// along its top edge.
 import type { Locale } from '@/content/i18n';
-import { roles } from '@/content/experience';
+import { roles, rollSpan } from '@/content/experience';
 import { translate } from '@/content/i18n';
 import MovementHead from '../MovementHead.astro';
 import Role from '../experience/Role.astro';
-import RoleNav from '../experience/RoleNav.astro';
 import RoleLogo from '../experience/RoleLogo.astro';
 import Roll from '../experience/Roll.astro';
 
@@ -27,7 +27,7 @@ const { locale } = Astro.props;
   aria-labelledby="experience-title"
   data-xp
 >
-  <div class="wrap">
+  <div class="wrap xwrap" style={`--rows: ${rollSpan.rows}`}>
     <MovementHead locale={locale} id="experience" />
     <div class="xbar" data-reveal>
       <nav class="chips" aria-label={translate(locale, 'roll.roles')} data-i18n-attr="aria-label:roll.roles">
@@ -71,13 +71,12 @@ const { locale } = Astro.props;
         </button>
       </div>
     </div>
-    <Roll locale={locale} />
     <p class="mono cap" data-i18n="roll.hint">
       {translate(locale, 'roll.hint')}
     </p>
+    <Roll locale={locale} />
     <div class="roles" data-roll-detail>
       <canvas aria-hidden="true" data-roll-string></canvas>
-      <RoleNav locale={locale} />
       {roles.map((role, i) => (
         <Role locale={locale} role={role} n={i + 1} total={roles.length} />
       ))}
@@ -94,6 +93,14 @@ const { locale } = Astro.props;
 <style>
   .pad {
     padding: clamp(70px, 11vh, 140px) 0;
+  }
+
+  /* The pinned roll's measures (experience/Roll.astro): the header it pins under, its band of months, a row, a note. */
+  .xwrap {
+    --pin: 74px;
+    --axis: 30px;
+    --rowh: 36px;
+    --noteh: 32px;
   }
 
   .xbar {
@@ -168,7 +175,7 @@ const { locale } = Astro.props;
 
   :global([data-live]) .cap {
     display: block;
-    margin: 12px 0 0;
+    margin: 14px 0 16px;
     color: var(--mute);
   }
 
@@ -177,9 +184,29 @@ const { locale } = Astro.props;
     margin-top: clamp(26px, 4.5vh, 50px);
   }
 
-  /* One role at a time: the panels share one grid cell, so the section keeps the height of the tallest. */
+  /* One role at a time: the panels share one grid cell, so the section keeps the height of the tallest. It starts
+     right at the roll's bottom edge, which it stays against while the roll closes up (experience/Roll.astro). */
   :global([data-live]) .roles {
     display: grid;
+    margin-top: 0;
+  }
+
+  /* The roll has no ground: what has gone up past its bottom edge is cut off there (--cut, features/roll/pin.ts). */
+  :global([data-live]) .roles:global(.under) {
+    clip-path: inset(var(--cut) -100vmax -100vmax);
+  }
+
+  /* The pinned roll's slot keeps the height of the open roll, so the single row would leave while the last
+     (rows - 1) × rowh of the card were still showing. This tail lets it stay pinned until the card's end reaches it,
+     and the negative margin gives the room back, so the section is no taller. */
+  :global([data-live]).pad .xwrap {
+    margin-bottom: calc((1 - var(--rows)) * var(--rowh));
+  }
+
+  :global([data-live]).pad .xwrap::after {
+    content: '';
+    display: block;
+    height: calc((var(--rows) - 1) * var(--rowh));
   }
 
   :global([data-live]) canvas {
@@ -192,14 +219,14 @@ const { locale } = Astro.props;
     pointer-events: none;
   }
 
-  /* One column: the chips of the roles before and after sit in a band across the top (experience/RoleNav.astro). */
-  @media (max-width: 900px) {
-    :global([data-live]) .roles {
-      padding-top: 50px;
-    }
-  }
-
   @media (max-width: 760px) {
+    .xwrap {
+      --pin: 72px;
+      --axis: 22px;
+      --rowh: 28px;
+      --noteh: 26px;
+    }
+
     .chips > :global(*) {
       padding: 4px;
     }

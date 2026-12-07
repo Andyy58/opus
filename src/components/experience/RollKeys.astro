@@ -1,0 +1,93 @@
+---
+// The roll's keyboard gutter (docs/design.md § Sections, "Experience"): one key a row, a black key standing on the
+// line above each sharp row. It stays at the roll's left edge, and a key chooses the role on its row (features/roll).
+// As the roll's rows go up under the band of months (--up, experience/Roll.astro) the keys go with them, whole, until
+// the last key is the one left, its black key standing between the band and the row.
+import { rollSpan } from '@/content/experience';
+
+const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as readonly number[]).includes(i));
+---
+
+<div class="gut" aria-hidden="true" data-roll-gut>
+  <div class="keys">
+    {keys.map((sharp) => (
+      <b class:list={{ sharp }} />
+    ))}
+  </div>
+</div>
+
+<style>
+  /* Inside the scroller, so the roll can still be dragged, swiped and wheeled from here; it stays at the left edge
+     and takes no room of its own (the track runs underneath it). */
+  .gut {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    box-sizing: border-box;
+    flex: none;
+    width: 68px;
+    height: 100%;
+    margin-right: -68px;
+    overflow: hidden;
+    border-right: 1px solid var(--ink);
+    background: var(--paper);
+  }
+
+  /* The keys go up with the rows. What covers them stops short of the band's foot by half a black key, so the black
+     key of the row that is left stands whole, between the band and its row. */
+  .gut::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    height: calc(var(--axis) - var(--rowh) * 0.22 - 1px);
+    background: var(--paper);
+  }
+
+  .keys {
+    display: flex;
+    flex-direction: column;
+    height: calc(var(--rows) * var(--rowh));
+    margin-top: var(--axis);
+    transform: translateY(calc(-1 * var(--up)));
+  }
+
+  .gut b {
+    position: relative;
+    flex: 1;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+    transition: background 0.25s;
+  }
+
+  .gut b:hover {
+    background: color-mix(in srgb, var(--hi) 22%, var(--paper));
+  }
+
+  .gut b:last-child {
+    border-bottom: 0;
+  }
+
+  .gut b.sharp::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -22%;
+    z-index: 1;
+    width: 62%;
+    height: 44%;
+    border-radius: 0 2px 2px 0;
+    background: var(--ink);
+  }
+
+  .gut b:global(.on) {
+    background: var(--hi);
+  }
+
+  @media (max-width: 760px) {
+    .gut {
+      width: 42px;
+      margin-right: -42px;
+    }
+  }
+</style>

@@ -1,11 +1,13 @@
 // II. Experience as a piano roll (docs/design.md § Sections). Enhances the section's markup in place: the role list
-// stays the content, the roll (components/experience/Roll.astro) appears above it, and one role shows at a time.
-// The roll scrolls sideways on its own (drag, swipe, two-finger scroll, ← → when focused) and never by itself; the
-// role under the playhead is the one shown. Choosing a role (its chip, its note, or the gutter key on its row) glides
-// to it; holding an arrow key turns the roll steadily; "Play through" winds back to the start, then runs the
-// playhead across the whole roll. The roll ends at today's date. However it is moved, the roll plays the piece while
-// it turns (a touch for each month that passes) and strikes each role the playhead reaches; only the winding back is
-// silent. Scroll and pointer handlers only record; the work is in onFrame.
+// stays the content, the roll (components/experience/Roll.astro) appears above it, pinned under the header while the
+// section is read (pin.ts), and one role shows at a time. The roll scrolls sideways on its own (drag, swipe,
+// two-finger scroll, ← → when focused) and never by itself; the playhead stands near its right edge and the role
+// under it is the one shown. Choosing a role (its chip, its note, the gutter key on its row, or ← →) glides the
+// role's end to the playhead and, when chosen by hand, brings its card up under the roll; holding an arrow key turns
+// the roll steadily; "Play through" winds back to the start, then runs the playhead across the whole roll. The roll
+// ends at today's date. However it is moved, the roll plays the piece while it turns (a touch for each month that
+// passes) and strikes each role the playhead reaches; only the winding back is silent. Scroll and pointer handlers
+// only record; the work is in onFrame.
 import { music } from '@/audio';
 import { atNow, monthAt, monthSpec, progress, target, timeline, under } from '@/core/roll';
 import { roles, rollSpan } from '@/content/experience';
@@ -13,6 +15,7 @@ import { onFrame } from '@/platform/frame';
 import { date, lang, t } from '@/platform/i18n';
 import { addRipple, reducedMotion, spawn } from '@/stage';
 import { Driver } from './driver';
+import { Pin } from './pin';
 import { layout, type Layout } from './ruler';
 import { Selection } from './selection';
 import { turnWithWheel } from './wheel';
@@ -24,6 +27,8 @@ const HELD_MONTHS_PER_S = 4.5;
 
 interface Parts {
   roll: HTMLElement;
+  pinAt: HTMLElement;
+  detail: HTMLElement;
   scroller: HTMLElement;
   track: HTMLElement;
   ticks: HTMLElement;
@@ -40,6 +45,8 @@ function find(section: HTMLElement): Parts | null {
   const notes = roles.map((r) => one(`[data-note="${r.id}"]`));
   const parts = {
     roll: one('[data-roll]'),
+    pinAt: one('[data-roll-pin]'),
+    detail: one('[data-roll-detail]'),
     scroller: one('[data-roll-scroller]'),
     track: one('[data-roll-track]'),
     ticks: one('[data-roll-ticks]'),
@@ -69,6 +76,7 @@ function run(section: HTMLElement, parts: Parts): void {
   const rows = roles.map((r) => r.roll.row);
   section.dataset['live'] = '';
   const select = new Selection(section, roles);
+  const pin = new Pin(parts.pinAt, roll, parts.detail, section);
 
   let geo: Layout | null = null;
   let relabel = (): void => {};
@@ -83,6 +91,8 @@ function run(section: HTMLElement, parts: Parts): void {
   let started: boolean[] = line.notes.map(() => false);
   let shownLabel = '';
   let lastMonth = Number.NaN;
+  /** The playhead's month at the last frame, kept through a new layout (the old one may be clamped by then). */
+  let shownAt = Number.NaN;
   /** The first frame shows the current role without plucking. */
   let opened = false;
   let stop: (() => void) | null = null;
@@ -111,34 +121,34 @@ function run(section: HTMLElement, parts: Parts): void {
   const glideMs = (to: number): number =>
     reducedMotion.get() ? 0 : Math.max(450, Math.min(1300, Math.abs(to - scroller.scrollLeft) * 0.9));
 
-  /** Choose role `i`: show it, play a beat, and bring the playhead to it (`rewind`: to its start). */
-  function choose(i: number, rewind = false): void {
+  /** Glide the roll to `to` px, stopping whatever else was moving it. */
+  function glide(to: number): void {
+    halt();
+    driver.glideTo(to, glideMs(to));
+    wake();
+  }
+
+  /** Choose role `i`: show it, play a beat, and bring its end to the playhead (and, `byHand`, its card up). */
+  function choose(i: number, byHand = true): void {
     const note = line.notes[i];
     if (!note) return;
     halt();
     locked = i;
     select.show(i, true);
+    pin.bring(byHand ? 'into' : 'up');
     music.next();
-    const to = posOf(rewind ? target({ ...note, open: false }) : target(note));
+    const to = posOf(target(note));
     driver.glideTo(to, glideMs(to), false, () => {
       locked = -1;
     });
     wake();
   }
 
-  function stepBy(dir: 1 | -1): void {
-    const i = select.current;
-    const note = line.notes[i];
-    if (!note || !geo) return;
-    const now = line.start + scroller.scrollLeft / geo.ppm;
-    if (dir > 0) {
-      if (i < line.notes.length - 1) choose(i + 1);
-      else {
-        halt();
-        driver.glideTo(geo.max, reducedMotion.get() ? 0 : 600);
-      }
-    } else if (now > note.a + 1.2 || i === 0) choose(i, true);
-    else choose(i - 1);
+  /** ← →: the role before or after the one showing; past the first, the start of the roll; past the last, now. */
+  function stepBy(dir: 1 | -1, byHand: boolean): void {
+    const i = select.current + dir;
+    if (line.notes[i]) choose(i, byHand);
+    else glide(dir > 0 ? (geo?.max ?? 0) : 0);
   }
 
   function strike(i: number): void {
@@ -159,6 +169,7 @@ function run(section: HTMLElement, parts: Parts): void {
     if (!geo) return;
     const pos = scroller.scrollLeft;
     const at = line.start + pos / geo.ppm;
+    shownAt = at;
     const best = under(line.notes, at);
     let struck = false;
     line.notes.forEach((note, i) => {
@@ -182,13 +193,17 @@ function run(section: HTMLElement, parts: Parts): void {
     const month = Math.floor(at);
     if (opened && !quiet && (struck || month !== lastMonth)) music.next({ turning: true });
     lastMonth = month;
-    if (locked < 0) select.show(best, opened);
+    if (locked < 0 && best !== select.current) {
+      // Moved there some other way than by choosing: a reader deep in the card that changed is brought back up.
+      if (opened) pin.bring('up');
+      select.show(best, opened);
+    }
     opened = true;
     const label = atNow(at, line)
       ? t('roll.now', { date: date(`month:${monthSpec(line.end)}`) })
       : date(`month:${monthSpec(at)}`);
     if (label !== shownLabel) headLabel.textContent = shownLabel = label;
-    prev.disabled = select.current === 0 && at < (line.notes[0]?.a ?? 0) + 1;
+    prev.disabled = pos < 1;
     next.disabled = atNow(at, line);
     if (!driver.busy && !dirty) {
       stop?.();
@@ -201,20 +216,20 @@ function run(section: HTMLElement, parts: Parts): void {
   }
 
   function build(): void {
-    const keep = geo ? scroller.scrollLeft / geo.ppm : null;
     ({ layout: geo, relabel } = layout(parts, line, rows, rollSpan.rows));
+    pin.measure();
     // It opens on the present, and never moves unless it is moved.
-    scroller.scrollLeft = keep === null ? geo.max : keep * geo.ppm;
+    scroller.scrollLeft = Number.isNaN(shownAt) ? geo.max : (shownAt - line.start) * geo.ppm;
     wake();
   }
 
   // ── Input: record, then let the frame act. ──
-  let size = { w: 0, h: 0 };
+  // Only its width lays the roll out again: its height follows the page's scroll (pin.ts).
+  let width = 0;
   new ResizeObserver(([entry]) => {
-    if (!entry) return;
-    const { width: w, height: h } = entry.contentRect;
-    if (Math.abs(w - size.w) <= 8 && Math.abs(h - size.h) <= 8) return;
-    size = { w, h };
+    const w = entry?.contentRect.width ?? width;
+    if (Math.abs(w - width) <= 8) return;
+    width = w;
     build();
   }).observe(roll);
   scroller.addEventListener('scroll', wake, { passive: true });
@@ -223,7 +238,7 @@ function run(section: HTMLElement, parts: Parts): void {
     const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!dir) return;
     e.preventDefault();
-    if (!e.repeat) return stepBy(dir);
+    if (!e.repeat) return stepBy(dir, false);
     // Held down: the roll turns steadily, where stepping again at every repeat would stutter.
     if (held === dir || reducedMotion.get() || !geo) return;
     halt();
@@ -259,13 +274,13 @@ function run(section: HTMLElement, parts: Parts): void {
   );
   select.onChoose(choose);
   // A key of the gutter chooses the role written on its row (the newest, should two ever share one).
-  section.querySelectorAll<HTMLElement>('[data-roll-gut] > b').forEach((key, row) =>
+  section.querySelectorAll<HTMLElement>('[data-roll-gut] b').forEach((key, row) =>
     key.addEventListener('click', () => {
       if (!driver.dragged) choose(rows.lastIndexOf(row));
     }),
   );
-  prev.addEventListener('click', () => stepBy(-1));
-  next.addEventListener('click', () => stepBy(1));
+  prev.addEventListener('click', () => stepBy(-1, true));
+  next.addEventListener('click', () => stepBy(1, true));
   play.addEventListener('click', () => {
     if (through) return halt();
     halt();

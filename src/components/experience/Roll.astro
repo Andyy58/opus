@@ -1,10 +1,15 @@
 ---
-// The piano roll's markup (docs/design.md § Sections, "Experience"): the scroller with the keyboard gutter (it stays
-// at the left edge; a key chooses the role on its row) and one note per role (experience/RollNote.astro), the
-// playhead, and the right-hand fade. Shown only once features/roll has taken over the section ([data-live]);
-// it places the notes and draws the month ruler. Without scripts the role list below it is the whole section.
+// The piano roll's markup (docs/design.md § Sections, "Experience"): the scroller with the keyboard gutter
+// (experience/RollKeys.astro) and one note per role (experience/RollNote.astro), the
+// playhead near the right edge with its date in the band of months, and the right-hand fade. The roll is pinned
+// under the header in a slot that keeps its full height. As the page scrolls on, its rows and keys go up under the
+// band of months, at the page's own speed, until the last row is the only one left; nothing is squashed (--k, written
+// by features/roll/pin.ts; everything vertical here follows it). Shown only once features/roll has
+// taken over the section ([data-live]); it places the notes and draws the month ruler. Without scripts the role
+// list below it is the whole section.
 import { translate, type Locale } from '@/content/i18n';
-import { roles, rollSpan } from '@/content/experience';
+import { roles } from '@/content/experience';
+import RollKeys from './RollKeys.astro';
 import RollNote from './RollNote.astro';
 
 interface Props {
@@ -12,50 +17,65 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as readonly number[]).includes(i));
 ---
 
-<div class="roll" data-roll data-reveal>
-  <div
-    class="scroller"
-    tabindex="0"
-    role="region"
-    aria-label={translate(locale, 'roll.timeline')}
-    data-i18n-attr="aria-label:roll.timeline"
-    data-roll-scroller
-    data-no-ripple
-  >
-    <div class="gut" aria-hidden="true" data-roll-gut>
-      {keys.map((sharp) => (
-        <b class:list={{ sharp }} />
-      ))}
+<div class="pinat" data-roll-pin></div>
+<div class="slot">
+  <div class="roll" data-roll data-reveal>
+    <div
+      class="scroller"
+      tabindex="0"
+      role="region"
+      aria-label={translate(locale, 'roll.timeline')}
+      data-i18n-attr="aria-label:roll.timeline"
+      data-roll-scroller
+      data-no-ripple
+    >
+      <RollKeys />
+      <div class="track" data-roll-track>
+        <div class="ticks" aria-hidden="true" data-roll-ticks></div>
+        {roles.map((role) => (
+          <RollNote locale={locale} role={role} />
+        ))}
+      </div>
     </div>
-    <div class="track" data-roll-track>
-      <div class="ticks" aria-hidden="true" data-roll-ticks></div>
-      {roles.map((role) => (
-        <RollNote locale={locale} role={role} />
-      ))}
+    <div class="head" aria-hidden="true" data-roll-playhead>
+      <span class="mono" data-roll-head></span>
     </div>
+    <div class="fade" aria-hidden="true"></div>
   </div>
-  <div class="head" aria-hidden="true" data-roll-playhead>
-    <span class="mono" data-roll-head></span>
-  </div>
-  <div class="fade" aria-hidden="true"></div>
 </div>
 
 <style>
-  .roll {
-    position: relative;
+  /* Heights come from the section (sections/Experience.astro): the header the roll pins under (--pin), the band of
+     months (--axis), a row (--rowh), a note (--noteh), and the number of rows (--rows). --k runs from 0 (every row
+     showing) to 1 (the last row alone) over (rows - 1) × rowh of page scroll (--up is how far the rows have gone),
+     so the roll's bottom edge rises exactly as fast as the page. */
+  .slot {
+    position: sticky;
+    top: var(--pin);
+    z-index: 6;
     display: none;
-    height: clamp(228px, 32vh, 290px);
-    margin-top: 16px;
+    height: calc(var(--axis) + var(--rowh) * var(--rows) + 2px);
+    pointer-events: none;
+  }
+
+  :global([data-live]) .slot {
+    display: block;
+  }
+
+  .roll {
+    --k: 0;
+    --up: calc((var(--rows) - 1) * var(--rowh) * var(--k));
+
+    position: relative;
+    height: calc(var(--axis) + var(--rowh) * (var(--rows) - (var(--rows) - 1) * var(--k)) + 2px);
     overflow: hidden;
     border-top: 1px solid var(--ink);
     border-bottom: 1px solid var(--ink);
-  }
-
-  :global([data-live]) .roll {
-    display: block;
+    /* No ground of its own: the page's colour shows through it. The role beneath is cut off at its bottom edge
+       instead (sections/Experience.astro, --cut). */
+    pointer-events: auto;
   }
 
   .scroller {
@@ -89,56 +109,6 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
     overflow: hidden;
   }
 
-  /* Inside the scroller, so the roll can still be dragged, swiped and wheeled from here; it stays at the left edge
-     and takes no room of its own (the track runs underneath it). */
-  .gut {
-    position: sticky;
-    left: 0;
-    z-index: 4;
-    box-sizing: border-box;
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    width: 68px;
-    height: 100%;
-    margin-right: -68px;
-    padding-top: 30px;
-    border-right: 1px solid var(--ink);
-    background: var(--paper);
-  }
-
-  .gut b {
-    position: relative;
-    flex: 1;
-    border-bottom: 1px solid var(--rule);
-    cursor: pointer;
-    transition: background 0.25s;
-  }
-
-  .gut b:hover {
-    background: color-mix(in srgb, var(--hi) 22%, var(--paper));
-  }
-
-  .gut b:last-child {
-    border-bottom: 0;
-  }
-
-  .gut b.sharp::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: -22%;
-    z-index: 1;
-    width: 62%;
-    height: 44%;
-    border-radius: 0 2px 2px 0;
-    background: var(--ink);
-  }
-
-  .gut b:global(.on) {
-    background: var(--hi);
-  }
-
   /* Ruler and row lines, drawn by features/roll/ruler.ts. */
   .ticks :global(.ruler),
   .ticks :global(.rowline) {
@@ -149,13 +119,21 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
   }
 
   .ticks :global(.ruler) {
-    top: 30px;
+    top: var(--axis);
     background: var(--rule);
+  }
+
+  /* Row lines go up with the rows (--r is the line's row) and are cut off at the band of months. */
+  .ticks :global(.rows) {
+    position: absolute;
+    inset: var(--axis) 0 0;
+    overflow: hidden;
   }
 
   .ticks :global(.rowline) {
     top: 0;
     background: var(--faint);
+    transform: translateY(calc(var(--r) * var(--rowh) - var(--up)));
   }
 
   .ticks :global(.mo),
@@ -167,13 +145,13 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
   }
 
   .ticks :global(.mo) {
-    top: 22px;
+    top: calc(var(--axis) - 8px);
     background: var(--faint);
   }
 
   .ticks :global(.mo span) {
     position: absolute;
-    top: -15px;
+    top: calc(8px - var(--axis) + 7px);
     left: 5px;
     color: var(--mute);
     font-size: 9.5px;
@@ -217,11 +195,14 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
     border-top: 8px solid var(--hi);
   }
 
+  /* The date stands in the band of months, to the left of the line, so it is never cut off at the edge and never
+     covers a note. */
   .head span {
     position: absolute;
-    bottom: 6px;
-    left: 8px;
+    top: calc((var(--axis) - 19px) / 2);
+    right: 7px;
     padding: 3px 8px;
+    line-height: 13px;
     border-radius: 99px;
     background: var(--hi);
     color: var(--paper);
@@ -241,9 +222,20 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
   }
 
   @media (max-width: 760px) {
-    .gut {
-      width: 42px;
-      margin-right: -42px;
+    .ticks :global(.yr span) {
+      top: 2px;
+      left: 6px;
+      font-size: 16px;
+    }
+
+    .ticks :global(.mo span) {
+      font-size: 8.5px;
+    }
+
+    .head span {
+      top: calc((var(--axis) - 17px) / 2);
+      padding: 2px 7px;
+      font-size: 10px;
     }
   }
 </style>
