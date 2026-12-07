@@ -532,14 +532,16 @@ The owner found scrolling laggy in general, most of all on a fresh page.
   both languages. The meter is its bar and "n% in colour". With the staff's hint gone as well, nothing on the page
   now says in words how colour is earned; the page shows it.
 
-## 2026-12-07 — The accent is a warmer pink
+## 2026-12-07 — The accent is the owner's orchid pink
 
-The owner asked for the text accent to be a warmer pink. The rose the page's highlights turn to at full colour
-(`--bloom-accent`, and `--bloom-hi`, the same colour for the stage) goes from the prototype's `#d03e68`, which
-leans to magenta, to `#d43f56`: the same strength and darkness, turned about eight degrees towards red. Its
-contrast on paper is as before (about 4.3 to 1; it was 4.4), which mattered because small labels use it. A lighter,
-pinker warm rose (`#dc4a63`) was tried beside it and looks softer, but drops to 3.9 to 1. The seal's vermilion, the
-wash and the petals are not changed.
+The rose the page's highlights turn to at full colour (`--bloom-accent`, and `--bloom-hi`, the same colour for the
+stage) was the prototype's `#d03e68`. The owner asked for a warmer pink; a first try (`#d43f56`, the same rose
+turned towards red) did not match the theme for them, and they picked `#dd87d9` themselves, an orchid pink close
+to the wash's lilac and rose, to try. It is much lighter than the rose: about 2.4 to 1 against the paper, where
+the rose was 4.4. Large titles and filled shapes (the selected chip, the playhead, the meter's bar) carry it; small
+labels in it (section numerals, "Now playing", the selected chip's name in paper on pink) are faint. If it stays, a
+darker shade of the same hue for small text is the way to keep both. The seal's vermilion, the wash and the petals
+are not changed.
 
 ## 2026-12-07 — No rule above a movement's heading; a smaller name in the hero
 

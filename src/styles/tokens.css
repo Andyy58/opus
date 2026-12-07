@@ -18,9 +18,9 @@
   /* The seal's vermilion. */
   --accent: #b92d1a;
 
-  /* The accent the page earns as it blooms: a warm rose at full colour (the prototype's was cooler, #d03e68).
-     --bloom-hi below is the same colour. */
-  --bloom-accent: #d43f56;
+  /* The accent the page earns as it blooms: the owner's orchid pink at full colour (the prototype's was a rose,
+     #d03e68). --bloom-hi below is the same colour. */
+  --bloom-accent: #dd87d9;
 
   /* Grounds that must stay pure white: logo discs (logos are drawn for white), and SVG masks (white keeps, black cuts). */
   --logo-ground: #fff;
@@ -103,7 +103,7 @@
   --wash-lilac: rgb(224 192 226 / 34%);
   --petal-grey: #9e968c;
   --water: #467cb0;
-  --bloom-hi: #d43f56;
+  --bloom-hi: #dd87d9;
 }
 
 [data-theme='dark'] {
@@ -114,7 +114,7 @@
   --wash-lilac: rgb(224 192 226 / 34%);
   --petal-grey: #9e968c;
   --water: #467cb0;
-  --bloom-hi: #d43f56;
+  --bloom-hi: #dd87d9;
 }
 
 /* ── Bottom bar (plan 001 M5): the programme's drop shadow (the prototype's ink at half strength). */
