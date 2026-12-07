@@ -7,7 +7,7 @@
 import { signal, type Signal } from '@/core/signal';
 import { toScore } from '@/core/score';
 import { createTransport, type NextOptions, type Output, type TransportState } from '@/core/transport';
-import { pieceById, pieces } from '@/content/pieces';
+import { pieceById, pieces, playedNotes } from '@/content/pieces';
 import { current, unlock } from './engine.ts';
 import type { Instrument } from './instrument.ts';
 import { createSampled } from './instruments/sampled.ts';
@@ -128,7 +128,7 @@ function setSound(on: boolean): void {
     const engine = unlock();
     if (engine && !instrument) {
       const synth = createSynth(engine.context, engine.input);
-      const sampled = createSampled(engine.context, engine.input);
+      const sampled = createSampled(engine.context, engine.input, playedNotes);
       instruments.push(synth, sampled);
       instrument = synth;
       piano.set('synth');

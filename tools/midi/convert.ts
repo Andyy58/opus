@@ -267,3 +267,16 @@ export function opening(bytes: Uint8Array, { from = 0, split = 60, bpm, rest = 0
   }
   return { line, beats: perBar, pulse, bars: out };
 }
+
+/**
+ * Every distinct [pitch, velocity] in a compact note array, with the longest hold (1/100 s) it is played with;
+ * ascending by pitch then velocity.
+ */
+export function played(notes: CompactNotes): [pitch: number, velocity: number, hold: number][] {
+  const longest = new Map<number, number>();
+  for (let q = 0; q + 3 < notes.length; q += 4) {
+    const key = (notes[q + 1] as number) * 128 + (notes[q + 3] as number);
+    longest.set(key, Math.max(longest.get(key) ?? 0, notes[q + 2] as number));
+  }
+  return [...longest].sort((a, b) => a[0] - b[0]).map(([key, hold]) => [Math.floor(key / 128), key % 128, hold]);
+}

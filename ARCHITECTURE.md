@@ -42,11 +42,13 @@ All sound comes from one engine, so every source behaves the same.
 
 ```
 content/pieces/<id>.mid + <id>.ts ──(tools/midi, build time)──▶ compact notes + where each beat begins
+                                                                 + every pitch and velocity it plays
 core/score.ts      decode the notes; a score is its notes, its beats and a beat's usual length
 core/transport.ts  one shared position per piece; decides what sounds next and when   ← pure, tested
+core/piano.ts      which piano recordings the pieces' notes need, and how much   ← pure, tested
 audio/engine.ts    the AudioContext, master chain, reverb, unlock on first gesture
 audio/instrument.ts  interface Instrument { load(); noteOn(pitch, velocity, when, duration); allOff(when?, fade?) }
-audio/instruments/   synth.ts (instant, no download) · sampled.ts (lazy, real piano samples)
+audio/instruments/   synth.ts (instant, no download) · sampled.ts (lazy, only the samples the pieces need, trimmed)
 audio/scheduler.ts   the look-ahead timer
 audio/music.ts     the facade every feature uses
 ```

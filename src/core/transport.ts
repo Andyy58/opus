@@ -99,6 +99,8 @@ const EARLY = 4;
 const EMPTY_BEATS = 1.75;
 /** A turning touch carries the music on only if it comes this close to the end of the beat, ms. */
 const TURN_WINDOW = 300;
+/** Each note is played up to this fraction louder or softer than written, so repeats are never quite identical. */
+export const VELOCITY_SPREAD = 0.04;
 
 export function createTransport(pieces: readonly TransportPiece[], random: () => number = Math.random) {
   if (pieces.length === 0) throw new Error('createTransport: no pieces.');
@@ -232,7 +234,13 @@ export function createTransport(pieces: readonly TransportPiece[], random: () =>
         const n = notes[p.k++] as Note;
         const at = Math.max(now, p.t0 + n.t + random() * 6);
         // As loud as it was recorded, however it came to be played: a touch and real-time playback sound alike.
-        out.notes.push({ pitch: n.p, velocity: n.v * (0.96 + random() * 0.08), at, hold: n.h, free: p.free });
+        out.notes.push({
+          pitch: n.p,
+          velocity: n.v * (1 - VELOCITY_SPREAD + random() * 2 * VELOCITY_SPREAD),
+          at,
+          hold: n.h,
+          free: p.free,
+        });
       }
       // A beat run that was asked for another beat carries straight on into it.
       if (p.until === null || !p.more || p.k < p.until || p.until >= notes.length) break;

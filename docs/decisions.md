@@ -41,7 +41,8 @@ The prototype's hand-written additive synth sounds synthetic. The piano is `smpl
 public-domain samples), with the synth as the instant stand-in while samples load. Both sit behind `Instrument`, so
 another library is one file; the runner-up, if pedal realism ever matters, is `spessasynth_lib` with a CC0 SoundFont
 (heavier, needs a worklet). The sustain pedal is folded into note lengths at build time, so no instrument needs
-pedal support. The samples load from smplr's public host (about 2.7 MB for the first subset, about 20 MB in all) and
+pedal support. The samples load from smplr's public host (about 2.7 MB for the first subset, about 10 MB in all: see
+the entry of 2026-12-06 on which recordings load) and
 stay there: the owner approved the sound and decided against self-hosting, which would add megabytes of audio to
 the repository for little gain. If that host is ever unreachable, the synth still plays.
 
@@ -629,3 +630,33 @@ Two things the converter did not know, which the piece needed:
 - The staff's four notes are the melody's (A♭ F E♭ F): both hands begin in the treble, so the right hand is taken
   from B♭4 up (`split=70`). Its marking is "Andante ♩. = 54": Debussy wrote "Andante très expressif" and no
   metronome mark; the full marking runs into the notes on a phone, and 54 is the file's own average.
+
+## 2026-12-06 — The piano loads only the recordings the pieces use
+
+A friend's iPhone could not open the page: Safari reported that "a problem repeatedly occurred". The likely cause
+was memory. Turning sound on loaded the whole Splendid Grand Piano, 226 recordings that decode to about 537 MB of
+audio, more than iOS lets a tab hold. Safari killed the tab, reloaded it, and the remembered sound setting loaded
+the piano again at the next tap. Now only what the pieces need is loaded, and only as much of each recording as is
+ever heard: 96 recordings, about 136 MB. This is not yet confirmed on an iPhone.
+
+- **No fortissimo layer.** Velocities 101–127 are about 3 notes in 1000 across the four pieces; they play on the
+  layer below.
+- **A recording within a semitone.** In each layer, only the recordings within one semitone of a note the pieces
+  play at that loudness are loaded, and a note is pitch-shifted at most one semitone. Allowing two semitones would
+  bring it to about 150 MB, if phones still struggle.
+- **Each recording cut where its notes stop.** The recordings run up to 12 s, but a note sounds for its hold plus a
+  0.5 s release, and one shifted up a semitone runs through its recording about 6% faster. Each decoded recording
+  is cut a little after the furthest any note played on it reaches, with a short fade (`audio/instruments/trim.ts`):
+  242 MB down to 136 MB, with nothing heard lost. No recording is cut shorter than a struck key of the bottom bar
+  needs. The cut is worked out for the full set; in the first seconds, while only the small subset is here, a long
+  note shifted further than a semitone can end early.
+- **Worked out at build time, from the pieces themselves.** The MIDI plugin's `?played` form lists every pitch and
+  velocity a piece plays and the longest it is held; `src/content/pieces/index.ts` gathers them, slowing holds by
+  each piece's stretch (the étude's longest is 6.7 s), and `core/piano.ts` picks the recordings and how much of
+  each to keep, allowing for the transport's ±4% velocity spread. Adding a piece is still two files: what it plays is counted
+  automatically. The bottom bar's keys (velocity 80, C3–C6) fall within a semitone of what the pieces load.
+- Each layer is its own `smplr` instance, loaded one after another, so recordings two layers share (ppp is pp's,
+  filtered) are fetched and decoded once.
+- **Not mono.** The recordings are wide, spaced-microphone stereo: left and right are barely alike (correlation
+  about 0 in the middle of the keyboard, negative at the top), so adding them together would hollow the sound out.
+  If phones need yet less memory, keeping one channel on phones would halve it again at the cost of width.

@@ -14,3 +14,10 @@ declare module '*&opening' {
   const opening: import('@/core/score').Opening;
   export default opening;
 }
+
+// `./<id>.mid?played`: every distinct [pitch, velocity] the piece plays, with the longest hold it is played with in
+// 1/100 s (tools/midi/convert.ts `played`), from which the sampled piano picks and trims its recordings (core/piano.ts).
+declare module '*?played' {
+  const played: readonly (readonly [pitch: number, velocity: number, hold: number])[];
+  export default played;
+}
