@@ -38,13 +38,13 @@ export default defineConfig({
     // A display italic with more show than the text face: only for the greeting the bio opens with
     // (components/sections/Notes.astro; docs/decisions.md).
     {
-      name: 'Playfair Display',
+      name: 'Fraunces',
       cssVariable: '--font-initial',
       provider: fontProviders.fontsource(),
-      weights: [400],
+      weights: [300],
       styles: ['italic'],
       subsets: ['latin'],
-      fallbacks: ['Didot', 'Georgia', 'serif'],
+      fallbacks: ['Georgia', 'serif'],
     },
   ],
   // Content-security policy, written into each page as a <meta> with hashes of our own scripts and styles

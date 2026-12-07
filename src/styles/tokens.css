@@ -61,7 +61,7 @@
   --cjk-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', serif;
   /* The one ornamental face (--font-initial, astro.config.ts): the greeting the bio opens with. Chinese has its
    * brush-written system face in its place. */
-  --initial: var(--font-initial), 'Playfair Display', Didot, Georgia, serif;
+  --initial: var(--font-initial), 'Fraunces', Georgia, serif;
   --cjk-initial: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', 'STSong', serif;
   --weight-body: 480;
   --weight-mono: 500;

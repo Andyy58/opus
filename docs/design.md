@@ -185,8 +185,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 
 ## Type
 
-- Cormorant Garamond for text and display, IBM Plex Mono for labels. One ornamental face, a display italic (Playfair
-  Display), for the greeting the bio opens with and nothing else; in Chinese, the system's brush-written face. Nothing lighter than body weight 480 / mono 500;
+- Cormorant Garamond for text and display, IBM Plex Mono for labels. One ornamental face, a display italic (Fraunces,
+  light), for the greeting the bio opens with and nothing else; in Chinese, the system's brush-written face. Nothing lighter than body weight 480 / mono 500;
   thin strokes at small sizes are hard to read.
 - Chinese uses the system serif. Small labels are upper-case mono in English only.
 
