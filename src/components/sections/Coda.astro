@@ -72,6 +72,9 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
 <style>
   section {
     position: relative;
+    /* The shortcuts to the Coda land at the end of the page, where the copyright line shows, even on a screen a
+       little shorter than the section: a negative margin asks for a landing point further down. */
+    scroll-margin-top: -40vh;
     padding: clamp(80px, 14vh, 170px) 0 clamp(70px, 10vh, 120px);
     overflow: hidden;
     text-align: center;

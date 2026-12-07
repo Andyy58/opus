@@ -53,7 +53,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   leaving stops it and the position goes back to the first note not yet heard. On a touch screen a tap on the staff
   starts it and another stops it.
 - Turning sound on plays one to two seconds of the piece at its own tempo, from the shared position.
-- **The Coda plays.** With the sound on, arriving in the Coda (where its shortcut lands, or lower) sets the piece
+- **The Coda plays.** With the sound on, arriving in the Coda (the copyright line at the foot of the page is
+  showing; the Coda's shortcuts land there) sets the piece
   playing from the shared position, as the play button would; leaving stops it. Paused there by the visitor, it
   stays paused until they come back.
 - A key of the bottom bar's keyboard sounds its own pitch, outside the piece.
@@ -69,11 +70,11 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 ## Petals and water
 
 - Petals fall only once there is colour; more of them as colour grows, noticeably present at 100%.
-- Scrolling shakes petals loose from the top of the screen in proportion to scroll speed, bounded (a handful per
-  second at most). Lively, never a storm.
-- In the Coda they come loose a little more often.
-- A phone-sized screen (760 px wide or less) is quieter: petals come loose about a third as often, however they are
-  asked for, and there is no water at all, neither the drops nor the ring where a finger presses.
+- Petals come loose by themselves seldom on the way down the page, and often in the Coda. Moving the page looses
+  none; the others come from what the visitor plays or touches (a strum, a role struck, a piece played to its end).
+- Water is the Coda's: the rings where a note sounds, a petal lands or the visitor presses appear only there.
+- A phone-sized screen (760 px wide or less) is quieter still: petals come loose about a third as often, however
+  they are asked for, and there is no water at all.
 - About one petal in ten carries a water drop; drops are always rarer than petals. Splashes vary in ring count, reach
   and speed. There is no control for turning water off.
 
@@ -129,7 +130,7 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   (GitHub, LinkedIn, a sheet for the résumé) and a rule that is a string: a cursor coming onto it plucks the rule,
   lifts the sign with the word and plays a beat. Under the links, one short line, chosen afresh at each visit from a few. Behind the text, a
   faint pixel-art duet: a violinist at the left, a pianist at the right. It comes when the page is in the Coda
-  (where its shortcut lands, or lower) and in full colour, only after a second there, and then very slowly; it
+  (its copyright line showing) and in full colour, only after a second there, and then very slowly; it
   leaves quickly.
 
 ## Bottom bar
@@ -140,8 +141,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   highlight colour (ink in monochrome, the rose as the page blooms).
 - Pressing a key sounds that key's own pitch and turns the sound on.
 - The lid starts shut: the bar is one line of small text — state, piece, composer, time — and the string alone
-  across the bottom. It opens by itself the first time the page reaches the Coda (where the Coda's shortcut lands,
-  or lower), once a visit; a visitor can open or shut it at any time, and a lid left open by hand is open on the
+  across the bottom. It opens by itself the first time the page reaches the Coda (its copyright line showing),
+  once a visit; a visitor can open or shut it at any time, and a lid left open by hand is open on the
   next visit. The tab, the meter and the end of the page move with the lid; the page above never jumps.
 - The programme (piece list) opens from the bar.
 - A piece played to its end is answered with a shower of petals. One hidden tune (seven notes, in any key) fills
