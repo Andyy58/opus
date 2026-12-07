@@ -531,3 +531,12 @@ The owner found scrolling laggy in general, most of all on a fresh page.
   scroll to bring the colour in", "every note and every scroll adds a little", "nearly there…") are removed in
   both languages. The meter is its bar and "n% in colour". With the staff's hint gone as well, nothing on the page
   now says in words how colour is earned; the page shows it.
+
+## 2026-12-07 — The accent is a warmer pink
+
+The owner asked for the text accent to be a warmer pink. The rose the page's highlights turn to at full colour
+(`--bloom-accent`, and `--bloom-hi`, the same colour for the stage) goes from the prototype's `#d03e68`, which
+leans to magenta, to `#d43f56`: the same strength and darkness, turned about eight degrees towards red. Its
+contrast on paper is as before (about 4.3 to 1; it was 4.4), which mattered because small labels use it. A lighter,
+pinker warm rose (`#dc4a63`) was tried beside it and looks softer, but drops to 3.9 to 1. The seal's vermilion, the
+wash and the petals are not changed.
