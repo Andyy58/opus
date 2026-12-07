@@ -4,7 +4,7 @@ import { definePiece } from '@/core/score';
 import opening from './pavane.mid?from=0&split=60&bpm=70&opening';
 
 export default definePiece({
-  order: 3,
+  order: 4,
   title: { en: 'Pavane', zh: '帕凡舞曲' },
   longTitle: { en: 'Ravel’s Pavane pour une infante défunte', zh: '拉威尔《悼念公主的帕凡舞曲》' },
   composer: { en: 'Ravel', zh: '拉威尔' },

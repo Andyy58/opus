@@ -615,7 +615,8 @@ From the owner, who is setting the page's spacing by the type itself:
 ## 2026-12-07 — A fourth piece: Clair de lune; compound time
 
 The owner added Debussy's Clair de lune (a MIDI of the full score with its rubato written in as tempo changes;
-3:55 as recorded, played as it is). It is the programme's fourth piece: `clair.mid` and `clair.ts`, nothing else.
+3:55 as recorded, played as it is), and then made it the piece the page opens with, first in the programme, ahead
+of the Chopin étude. It is two files, `clair.mid` and `clair.ts`, and nothing else.
 Two things the converter did not know, which the piece needed:
 
 - **Compound time.** The piece is in 9/8. A beat was always a quarter note of the file's grid, which would have

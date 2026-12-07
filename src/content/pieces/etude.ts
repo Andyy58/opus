@@ -4,7 +4,7 @@ import { definePiece } from '@/core/score';
 import opening from './etude.mid?from=0&split=64&opening';
 
 export default definePiece({
-  order: 1,
+  order: 2,
   title: { en: 'Op. 25 No. 5', zh: 'Op. 25 No. 5' },
   longTitle: { en: 'Chopin’s Étude Op. 25 No. 5', zh: '肖邦练习曲 Op. 25 No. 5' },
   composer: { en: 'Chopin', zh: '肖邦' },

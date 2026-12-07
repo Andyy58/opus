@@ -5,7 +5,7 @@ import { definePiece } from '@/core/score';
 import opening from './clair.mid?from=0&split=70&rest=0.5&opening';
 
 export default definePiece({
-  order: 4,
+  order: 1,
   title: { en: 'Clair de lune', zh: '月光' },
   longTitle: { en: 'Debussy’s Clair de lune', zh: '德彪西《月光》' },
   composer: { en: 'Debussy', zh: '德彪西' },

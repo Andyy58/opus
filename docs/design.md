@@ -60,8 +60,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   playing from the shared position, as the play button would; leaving stops it. Paused there by the visitor, it
   stays paused until they come back.
 - A key of the bottom bar's keyboard sounds its own pitch, outside the piece.
-- The pieces: Chopin Étude Op. 25 No. 5, middle section (Più lento ♩ = 128), which the page opens with; 彩云追月
-  (Andante ♩ = 92); Ravel's Pavane (Assez doux ♩ = 70); Debussy's Clair de lune (Andante ♩. = 54, in 9/8). The
+- The pieces: Debussy's Clair de lune (Andante ♩. = 54, in 9/8), which the page opens with; Chopin Étude Op. 25
+  No. 5, middle section (Più lento ♩ = 128); 彩云追月 (Andante ♩ = 92); Ravel's Pavane (Assez doux ♩ = 70). The
   piece is chosen from the programme in the bottom bar, nowhere else.
 - The page is written in the piece it plays, from its right hand: the staff's four noteheads are its first four
   notes (a chord by its top note), and each work's incipit is one of its first bars. Both change with the programme.
@@ -186,9 +186,9 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 
 ## Type
 
-- Cormorant Garamond for text and display, IBM Plex Mono for labels. One ornamental face, a display italic (Fraunces,
-  light), for the greeting the bio opens with and nothing else; in Chinese, the system's brush-written face. Nothing lighter than body weight 480 / mono 500;
-  thin strokes at small sizes are hard to read.
+- Cormorant Garamond for text and display, IBM Plex Mono for labels. One ornamental face, a display italic
+  (Fraunces, light), for the greeting the bio opens with and nothing else; in Chinese, the system's brush-written
+  face. Nothing lighter than body weight 480 / mono 500 for text; thin strokes at small sizes are hard to read.
 - Chinese uses the system serif. Small labels are upper-case mono in English only.
 
 ## Favicon
