@@ -1,5 +1,6 @@
 ---
-// A role's headline stat: a figure ("75%") or a word ("Millions"), with its note beneath (beside it on narrow screens).
+// A role's headline stat: a figure ("75%") or a word ("Millions"), with its note beneath (beside it on narrow
+// screens). Left out on phone-sized screens, where it has no place of its own (docs/design.md § Sections).
 import { translate, type Locale } from '@/content/i18n';
 import type { Role } from '@/content/experience';
 
@@ -69,6 +70,12 @@ const long = translate('en', `${base}.stat`).length > 5;
 
     .stat span {
       margin: 0;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .stat {
+      display: none;
     }
   }
 </style>

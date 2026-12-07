@@ -451,3 +451,5 @@ place on the timeline in sight.
   description, and chose the buttons, since they work on phones as well. Each role ends with one to the role
   before and one to the role after; pressing one is choosing that role.
 - **Phones** have the same design, smaller; the owner is open to a different one there.
+- **No headline figure on phones.** At the foot of a one-column card it looked awkward and did not fit (the owner).
+  It is left out at 760 px and narrower; what it says is in the role's points anyway.

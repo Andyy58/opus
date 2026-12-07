@@ -131,7 +131,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
     over the roll turns it, two months a notch, and at either end goes back to scrolling the page; a trackpad's
     up-and-down scrolling is always the page's. "Play through" winds back to the start, silently, then runs briskly.
     A reader deep in a card when the role changes under them is brought back up to its start.
-  - Phones have the same design, smaller.
+  - Phones have the same design, smaller, without a role's headline figure: the card is one column there and the
+    figure has no place beside the text.
 - **Works.** A thematic catalogue: number, title and tags, an incipit (one bar of the current piece's right
   hand, its notes spaced as they fall in the bar and written with their values: beams, flags, dots, triplets), year;
   rows
