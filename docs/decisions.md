@@ -506,3 +506,22 @@ all on a fresh page.
   "monochrome" forms), and the line over the roll about dragging, swiping or two-finger scrolling it. The empty line
   under the hero's call to action stays, because the nudge to turn the sound on is written there for a moment.
 
+## 2026-12-07 — How the roll closes, in the owner's words; a measuring mark that drifted
+
+Still on `experiment/experience-sticky`.
+
+- **The rule, as the owner put it:** the rows should not move at all; only the header (the band of months) moves
+  down, and pushes any experience content down with it; the collapse happens from the top and none of the bottom
+  rows should ever move. That is what was built on 2026-12-07 ("clipped, not squashed"), described then from the
+  window's side ("the rows go up under the band"). `docs/design.md` now says it the owner's way, from the page's
+  side, because the first wording was misread once: for one unshipped build the rows were pinned in the window and
+  cut off from below, with the top row left. That was undone.
+- **What actually broke.** Removing the roll's hint line moved a margin between the roll's place in the page and
+  the zero-height mark the script measured from, so everything script moves (the rows inside the pinned roll, the
+  band thinning, the role's cut-off) ran 26 px ahead of the edges the browser moves. The owner saw the rows pulled
+  up and "weird jumping". The mark is gone: the script measures from the element that keeps the roll's place
+  (`.room`), so no spacing can come between them.
+- **Checked by numbers:** with the page scrolled through the closing, each key's place on the page is the same at
+  every step, the bottom key's foot is on the roll's bottom edge throughout, and the top role's note goes down the
+  page with the band while the bottom one does not move.
+

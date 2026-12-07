@@ -28,7 +28,6 @@ const { locale } = Astro.props;
 >
   <div class="wrap xwrap" style={`--rows: ${rollSpan.rows}`}>
     <MovementHead locale={locale} id="experience" />
-    <div class="pinat" data-roll-pin></div>
     <div class="zone">
       <div class="rail">
         <div class="shutter">
@@ -37,7 +36,7 @@ const { locale } = Astro.props;
           </div>
         </div>
       </div>
-      <div class="room"></div>
+      <div class="room" data-roll-pin></div>
       <RoleBar locale={locale} />
       <div class="roles" data-roll-detail>
         <div class="lift">
@@ -85,7 +84,9 @@ const { locale } = Astro.props;
 
   /* How the roll is pinned and closed. The page's own scrolling does it, so its edge, the bar and the role keep
      together exactly; no script sizes anything here.
-       .room     keeps the open roll's place in the page, so the bar and the role start below it.
+       .room     keeps the open roll's place in the page, so the bar and the role start below it. It is also what
+                 features/roll/pin.ts measures from ([data-roll-pin]): how far the page has gone past the roll's own
+                 place, not past a mark beside it that a margin could part from it.
        .rail     lies over the zone, short of its foot by the bar's room: what the roll is pinned within, so roll and
                  bar leave together when the role's end comes up to them.
        .shutter  as tall as the open roll, and it only cuts off what is outside it. It goes up with the page until

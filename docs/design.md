@@ -115,9 +115,11 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   through it. The keyboard gutter is wide enough to read as a keyboard, and a key chooses the role on its row.
   - *Pinned.* While the section is read the roll stays under the header, with the roles' bar right under it (a
     small chip for each role, and the ← "Play through" → buttons) and the role showing below that. As the page
-    scrolls on, the roll's rows and keys go up under its band of months at the page's own speed, cut off there,
-    never squashed; each role rides its row and is caught on the top one. What is left is one row with every role on
-    it, and one white key with its black key standing whole between the band and the row. Then the roll closes
+    scrolls on, the roll closes from the top. Its rows and keys never move on the page: they go on scrolling with
+    it, as the role below does, never squashed. Only the band of months stays, so it travels down over them, hiding
+    each row it passes and taking down with it any role it meets, which stays in the row just under it. The bottom
+    row never moves and is the one left, with every role on it: one white key, its black key standing whole between
+    the band and the row. Then the roll closes
     further: the band of months thins to a strip (the months' names and the playhead's date go, the years stay,
     small), and the row that is left grows a little smaller with its key and its notes, whose logos, standing out
     of their pills while the roll is open, come to fit inside them. The closed roll and the

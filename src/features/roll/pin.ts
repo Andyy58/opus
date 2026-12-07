@@ -32,7 +32,7 @@ export class Pin {
   private still = 0;
 
   constructor(
-    /** A zero-height marker just before the slot, standing where the slot would be unpinned. */
+    /** What keeps the open roll's place in the page: its top is where the roll stands before it is pinned. */
     private readonly at: HTMLElement,
     private readonly roll: HTMLElement,
     /** The roles below the roll. */
