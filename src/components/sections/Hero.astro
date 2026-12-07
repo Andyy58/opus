@@ -68,8 +68,8 @@ const sections = movements.filter((m) => m.id !== 'overture');
 <style>
   section {
     position: relative;
-    /* The open bar's height whether or not the lid is closed, so closing it never moves the page. */
-    height: calc(100svh - var(--kb-open, 0px));
+    /* The closed bar's height (the lid starts shut) whether or not it is open, so the lid never moves the page. */
+    height: calc(100svh - var(--kb-shut, 0px));
     min-height: 560px;
     overflow: hidden;
   }

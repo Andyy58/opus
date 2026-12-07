@@ -3,12 +3,13 @@
  * selector starts at .kb. Values from the prototype's kb.css.
  */
 
-/* --kb-open is the open bar's height. --kb is the room the page leaves for the bar (bottom padding, the meter,
-   the programme): the same while open; the lid's script moves it with the lid's tab as it closes and opens, and
-   holds it at the closed height (38px, FLAT in features/bar/lid.ts) while shut. The hero is sized by --kb-open, so
-   the page itself never reflows when the lid moves. */
+/* --kb-open is the open bar's height, --kb-shut the closed one (FLAT in features/bar/lid.ts). --kb is the room the
+   page leaves for the bar (bottom padding, the meter, the programme): the open height while open; the lid's script
+   moves it with the lid's tab as it closes and opens, and holds it at the closed height while shut. The lid starts
+   shut, so the hero is sized by --kb-shut, a constant: the page itself never reflows when the lid moves. */
 :root {
   --kb-open: 68px;
+  --kb-shut: 38px;
   --kb: var(--kb-open);
 }
 

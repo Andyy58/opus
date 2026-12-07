@@ -4,7 +4,7 @@
 // time. Ink-coloured on a grey page, turning to water blue as the page blooms. Off for reduced motion.
 import { onFrame } from '@/platform/frame';
 import { bloom } from './bloom';
-import { reducedMotion, surface, type Surface } from './canvas';
+import { phone, reducedMotion, surface, type Surface } from './canvas';
 import { css, mix, rgbOf } from './color';
 
 interface Bead {
@@ -44,7 +44,8 @@ const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 
 /** A ring at (x, y) in viewport px, of size `s` (about 0.4–1). `drop`: a falling drop that splashes. */
 export function add(x: number, y: number, s = 1, drop = false): void {
-  if (!layer || reducedMotion.get()) return;
+  // No water on a phone: the rings crowd a small screen.
+  if (!layer || reducedMotion.get() || phone.get()) return;
   if (list.length > MAX) list.shift();
   const u = Math.random();
   const r: Ripple = {

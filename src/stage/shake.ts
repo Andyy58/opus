@@ -3,8 +3,8 @@
 // little harder at speed, and never more than nine a second. The listener only records; the frame does the work.
 import { onFrame } from '@/platform/frame';
 import { bloom } from './bloom';
-import { reducedMotion } from './canvas';
-import { spawn } from './petals';
+import { phone, reducedMotion } from './canvas';
+import { PHONE_SHARE, spawn } from './petals';
 
 const PX_PER_PETAL = 340;
 /** The token bucket that bounds the rate: refills at nine a second, holds at most five. */
@@ -29,7 +29,7 @@ function frame(_dt: number, now: number): void {
   tokens = Math.min(BURST, tokens + gap * REFILL);
   const b = bloom.get();
   if (b <= 0 || reducedMotion.get() || !d) return;
-  owed += (d * (0.4 + 0.6 * b)) / PX_PER_PETAL;
+  owed += ((phone.get() ? PHONE_SHARE : 1) * (d * (0.4 + 0.6 * b))) / PX_PER_PETAL;
   const n = Math.min(3, Math.floor(owed), Math.floor(tokens));
   owed = (owed - n) % 1;
   tokens -= n;

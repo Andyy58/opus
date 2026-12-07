@@ -366,3 +366,23 @@ From the owner, looking at the live site (all in v1.0.1):
 The owner's rule: the opus number printed on the page changes only with a major version. `v1.x.y` is Opus 01,
 `v2.0.0` is Opus 02. A release is titled "Opus NN"; later releases within the same opus carry their version after
 it ("Opus 01 · v1.0.1"). Minor and patch releases never touch `site.opus`.
+
+## 2026-12-07 — Phones: sound that is heard, a quieter stage; the lid waits for the Coda
+
+From the owner, after trying the live site on a phone:
+
+- **No sound on the phone, though the browser showed audio playing.** The engine was created and resumed inside the
+  gesture as it should be, so the likely cause is the iPhone's ring/silent switch: iOS treats Web Audio as an
+  "ambient" sound and mutes it when the switch is on silent. The engine now asks for the "playback" audio session
+  (`navigator.audioSession.type`, Safari 16.4 and later) before creating its context. Not confirmed on a device at
+  the time of writing: if a phone is still silent with the switch off silent, the cause is something else.
+- **A quieter stage on phones** (760 px wide or less, `phone` in `stage/canvas.ts`): petals at about a third of the
+  rate from every source (ambient, scrolling, showers), and no ripples at all. A small screen fills up quickly.
+- **The lid starts shut and opens in the Coda.** The keyboard used to be open on every screen from the start; now
+  the bar is its one line of text until the page reaches the Coda, when the lid opens by itself, once a visit and
+  without being remembered. The owner asked for "the same trigger as the duet"; the lid uses the place alone, not
+  the duet's second condition (full colour), since a visitor with the sound off may never reach full colour and
+  would never see the piano. The hero is now sized by the closed bar's height, the constant that is true at load.
+  The stored preference means only "left open by hand": anything else starts shut.
+- **`inCoda` moved to `platform/place.ts`**, a shared signal, because two features now act on it (the Coda and the
+  bar) and features do not import each other.

@@ -46,6 +46,12 @@ export function surface(canvas: HTMLCanvasElement, onResize?: () => void): Surfa
 
 const motionQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
+const phoneQuery = typeof matchMedia === 'function' ? matchMedia('(max-width: 760px)') : null;
+
+/** True on a phone-sized screen, where the stage is quieter: far fewer petals, no water. Follows changes live. */
+export const phone = signal(phoneQuery?.matches ?? false);
+phoneQuery?.addEventListener('change', (e) => phone.set(e.matches));
+
 /** True when the visitor asks for reduced motion: nothing falls, drifts or ripples. Follows changes live. */
 export const reducedMotion = signal(motionQuery?.matches ?? false);
 motionQuery?.addEventListener('change', (e) => reducedMotion.set(e.matches));

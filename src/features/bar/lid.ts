@@ -1,9 +1,10 @@
 // The lid (docs/design.md § Bottom bar). Closing it brings the string down over the bar: whatever it passes is cut
 // away, keys and all, until it reaches the bottom; then the bar becomes one line of small text and the string lifts
-// to sit beside it. Opening runs the other way: the string drops, then rises and uncovers the keys. The choice is
-// remembered. The room the page leaves for the bar is published on <html> as --kb and moves with the lid's tab,
+// to sit beside it. Opening runs the other way: the string drops, then rises and uncovers the keys. The lid starts
+// shut and opens by itself the first time the page reaches the Coda; a choice made by hand is remembered. The room the page leaves for the bar is published on <html> as --kb and moves with the lid's tab,
 // so the meter and the end of the page glide with it; the hero is sized by the open height and never reflows.
 import { onFrame } from '@/platform/frame';
+import { inCoda } from '@/platform/place';
 import { getPref, setPref } from '@/platform/prefs';
 import { t } from '@/platform/i18n';
 import { reducedMotion } from '@/stage';
@@ -34,12 +35,12 @@ function glide(from: number, to: number, ms: number, each: (v: number) => void, 
 }
 
 /**
- * Inline script for the end of the bar's markup: closes the bar before first paint when the visitor left it closed,
- * so a reload never flashes the keys.
+ * Inline script for the end of the bar's markup: closes the bar before first paint unless the visitor left it open,
+ * so a load never flashes the keys.
  */
 export function lidBootScript(readPref: string): string {
   return (
-    `(function(){if(${readPref}!=="shut")return;var b=document.querySelector("[data-bar]");` +
+    `(function(){if(${readPref}==="open")return;var b=document.querySelector("[data-bar]");` +
     `if(b)b.classList.add("flat");document.documentElement.style.setProperty("--kb","${FLAT}px")})()`
   );
 }
@@ -48,7 +49,7 @@ export function startLid(bar: HTMLElement, button: HTMLButtonElement, edge: Edge
   const root = document.documentElement;
   const label = button.querySelector<HTMLElement>('[data-i18n]');
   const glyph = button.querySelector<HTMLElement>('i');
-  let shut = getPref('lid') === 'shut';
+  let shut = getPref('lid') !== 'open';
   let busy = false;
 
   const show = (): void => {
@@ -125,17 +126,29 @@ export function startLid(bar: HTMLElement, button: HTMLButtonElement, edge: Edge
     });
   };
 
-  button.addEventListener('click', () => {
-    if (busy) return;
+  const turn = (): void => {
     shut = !shut;
-    setPref('lid', shut ? 'shut' : 'open');
     show();
     busy = true;
     bar.classList.add('busy');
     if (shut) close();
     else open();
+  };
+  button.addEventListener('click', () => {
+    if (busy) return;
+    turn();
+    setPref('lid', shut ? 'shut' : 'open');
   });
+  // The piano comes out for the Coda: once a page view, and not remembered, so the next visit begins shut again.
+  let arrived = false;
+  const arrive = (inside: boolean): void => {
+    if (!inside || arrived) return;
+    arrived = true;
+    if (shut && !busy) turn();
+  };
+  inCoda.subscribe(arrive);
 
   show();
   if (shut) flatten();
+  arrive(inCoda.get());
 }

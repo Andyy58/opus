@@ -63,6 +63,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 - The page is written in the piece it plays, from its right hand: the staff's four noteheads are its first four
   notes (a chord by its top note), and each work's incipit is one of its first bars. Both change with the programme.
 - The piano should sound like a piano: sampled, with the instant synth only as a stand-in while samples load.
+- Sound that is on is heard: on an iPhone the page asks to be treated as music playback, so the ring/silent switch
+  does not mute it.
 
 ## Petals and water
 
@@ -70,6 +72,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 - Scrolling shakes petals loose from the top of the screen in proportion to scroll speed, bounded (a handful per
   second at most). Lively, never a storm.
 - In the Coda they come loose a little more often.
+- A phone-sized screen (760 px wide or less) is quieter: petals come loose about a third as often, however they are
+  asked for, and there is no water at all, neither the drops nor the ring where a finger presses.
 - About one petal in ten carries a water drop; drops are always rarer than petals. Splashes vary in ring count, reach
   and speed. There is no control for turning water off.
 
@@ -133,8 +137,10 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 - The string is also the piece's progress: from the left, as far as the position is through the piece, it takes the
   highlight colour (ink in monochrome, the rose as the page blooms).
 - Pressing a key sounds that key's own pitch and turns the sound on.
-- The lid can be closed. Closed, the bar is one line of small text — state, piece, composer, time — and the string
-  alone across the bottom. The tab, the meter and the end of the page move with the lid; the page above never jumps.
+- The lid starts shut: the bar is one line of small text — state, piece, composer, time — and the string alone
+  across the bottom. It opens by itself the first time the page reaches the Coda (where the Coda's shortcut lands,
+  or lower), once a visit; a visitor can open or shut it at any time, and a lid left open by hand is open on the
+  next visit. The tab, the meter and the end of the page move with the lid; the page above never jumps.
 - The programme (piece list) opens from the bar.
 - A piece played to its end is answered with a shower of petals. One hidden tune (seven notes, in any key) fills
   the page with colour.

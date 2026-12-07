@@ -4,7 +4,7 @@
 // ring. Grey petals blush pink as the page blooms. Nothing falls for reduced motion; the layer sleeps when empty.
 import { onFrame } from '@/platform/frame';
 import { bloom } from './bloom';
-import { reducedMotion, surface, type Surface } from './canvas';
+import { phone, reducedMotion, surface, type Surface } from './canvas';
 import { css, mix, rgbOf, type RGB } from './color';
 import { add as ripple } from './ripples';
 
@@ -32,6 +32,8 @@ interface Petal {
 }
 
 const MAX = 190;
+/** On a phone petals come loose this much as often, however they are asked for. */
+export const PHONE_SHARE = 0.3;
 const STORM_GAP_MS = 34;
 const PINKS = ['--bloom-pink', '--bloom-blush', '--bloom-rose', '--bloom-mist'] as const;
 
@@ -80,7 +82,7 @@ export function spawn(x: number, y: number, n = 1, up = false, opts: SpawnOption
 /** A shower from above the top edge: `n` petals, one about every 34 ms (the end of a piece, the hidden tune). */
 export function storm(n = 60): void {
   if (!layer || reducedMotion.get()) return;
-  owed = Math.min(MAX, owed + n);
+  owed = Math.min(MAX, owed + Math.round(n * (phone.get() ? PHONE_SHARE : 1)));
   wake();
 }
 
@@ -103,7 +105,8 @@ export const count = (): number => petals.length;
 /** The ambient chance per 60 fps frame that a petal comes loose, from colour and energy. */
 function rate(b: number): number {
   if (b <= 0) return 0;
-  return (0.3 + 0.7 * b) * ((b > 0.05 ? (0.0045 + 0.0045 * b * b) * lift : 0) + energy * 0.15);
+  const share = phone.get() ? PHONE_SHARE : 1;
+  return share * (0.3 + 0.7 * b) * ((b > 0.05 ? (0.0045 + 0.0045 * b * b) * lift : 0) + energy * 0.15);
 }
 
 function frame(dt: number): void {

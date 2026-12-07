@@ -71,6 +71,21 @@ function unlockIOS(ctx: AudioContext): void {
 }
 
 /**
+ * An iPhone treats Web Audio as an ambient sound, which its ring/silent switch mutes: the page looks as if it is
+ * playing and nothing is heard. Asking for the "playback" audio session makes it behave like a music player, heard
+ * whatever the switch says (Audio Session API, Safari 16.4 and later; a no-op everywhere else).
+ */
+function asPlayback(): void {
+  const session = (navigator as { audioSession?: { type: string } }).audioSession;
+  if (!session) return;
+  try {
+    session.type = 'playback';
+  } catch {
+    // A browser that knows the API but not the type: leave it as it was.
+  }
+}
+
+/**
  * Create the context (first call) and make sure it is running. Call it from a user gesture: browsers only let a
  * context start inside one. Returns null where Web Audio is unavailable.
  */
@@ -78,6 +93,7 @@ export function unlock(): Engine | null {
   if (!engine) {
     const Ctx = contextClass();
     if (!Ctx) return null;
+    asPlayback();
     const ctx = new Ctx({ latencyHint: 'interactive' });
     engine = build(ctx);
     unlockIOS(ctx);

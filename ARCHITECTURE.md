@@ -31,7 +31,9 @@ Neither is imported by `src/`.
 ## Signals
 
 `core/signal.ts` is a ~30-line observable value: `get()`, `set()`, `subscribe()`. Shared state is a handful of named
-signals — language, theme, colour (`bloom`), sound on/off, transport state. Features subscribe; nothing polls.
+signals — language, theme, colour (`bloom`), sound on/off, transport state, and whether the page is in the Coda
+(`inCoda` in `platform/place.ts`, which the Coda feature starts and the bottom bar's lid also follows). Features
+subscribe; nothing polls.
 
 ## Music
 
