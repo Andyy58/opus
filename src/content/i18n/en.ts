@@ -59,7 +59,7 @@ export const en = {
     turnOn: '· turn on',
     on: 'Sound on',
     cta: 'Turn the sound on',
-    offHint: 'The sound is off — the switch is top right.',
+    offHint: 'The sound is off. The switch is at the top right.',
     title: 'Muted — like playing from the bottom of the sea',
   },
   meter: {
@@ -183,7 +183,7 @@ export const en = {
       },
       portfolio: {
         title: 'Portfolio website (prev)',
-        desc: 'The site before this one: my personal corner of the web and digital sandbox, built with React and Tailwind. Opus is its next movement.',
+        desc: 'The site before this one, built with React and Tailwind as a place to try things out. Opus is its next movement.',
         topics: [],
       },
       signl: {
@@ -203,12 +203,12 @@ export const en = {
     bioOpen: 'Hi',
     bio: [
       ", and welcome to my little corner of the internet! I'm Andy, a fourth-year Computer Science student at the University of Waterloo. Over six internship terms I've worked on everything from large-scale distributed systems and search infrastructure to full-stack applications and autonomous AI agents.",
-      'What I enjoy most is the engineering behind complex systems: how the parts play together, where the abstractions break down, and the trade-offs that keep the whole thing reliable and fast. Lately that has taken me to where traditional software engineering meets AI, building agentic systems and learning how the models underneath them work. Give me an unfamiliar area and something interesting to build in it, and I am happy.',
+      "What I enjoy most is the engineering behind complex systems: how the parts play together, where the abstractions break down, and the trade-offs that keep the whole thing reliable and fast. Lately that's taken me to where traditional software engineering meets AI, building agentic systems and learning how the models underneath them work. Give me an unfamiliar area and something interesting to build in it, and I'm happy.",
       "Away from the keyboard (the computer one) I'm usually at the other one: I play the piano, with some violin and guitar on the side, which is how this page ended up as a score. Otherwise it's music, games, badminton, and late-night walks :D",
     ],
     /** The last paragraph ends by pointing to the Coda: the words before the link, the link, and what follows it. */
     bioLast:
-      "Have a wander, and play something while you're here. Like me, this site is forever under construction, so it may sound different next time. If anything catches your eye, or you just want to chat, I'd love to hear from you! You can find my contact",
+      "Have a wander, and play something while you're here. Like me, this site is forever under construction, so it may sound different next time. If anything catches your eye, or you just want to chat, I'd love to hear from you! You can find my contact details",
     bioLink: 'below',
     bioEnd: '.',
     studies: 'Studies',

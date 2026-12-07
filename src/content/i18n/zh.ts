@@ -173,7 +173,7 @@ export const zh = {
       },
       portfolio: {
         title: '个人网站（旧版）',
-        desc: '本站的上一版：我在网上的小角落，也是我的数字试验田，用 React 和 Tailwind 搭建。Opus 是它的下一乐章。',
+        desc: '本站的上一版，用 React 和 Tailwind 搭建，是我拿来试东西的地方。Opus 是它的下一乐章。',
         topics: [],
       },
       signl: {
