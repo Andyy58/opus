@@ -1,5 +1,6 @@
 ---
-// One catalogue entry (components/sections/Works.astro): number, title and tags, incipit, year. The head is one
+// One catalogue entry (components/sections/Works.astro): number, title and tags, incipit, year, all standing on the
+// title's baseline (the incipit's bottom line is on it, and its staff is as tall as the title's capitals). The head is one
 // <button> (it covers the head) with aria-expanded / aria-controls that opens the row to its description and link
 // ([data-more]); features/works wires it, sets [data-open] on the row while open, and draws the rule (the canvas) as
 // a string. Without scripts the description stays visible and the rule is the border.
@@ -68,6 +69,8 @@ const more = `work-${work.id}-more`;
 
 <style>
   .work {
+    /* The title's size: the incipit (works/Incipit.astro) takes its height from this face's capitals. */
+    --title: clamp(28px, 3.6vw, 52px);
     --sh: clamp(14px, 1.7vw, 24px);
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -89,7 +92,7 @@ const more = `work-${work.id}-more`;
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: subgrid;
-    align-items: center;
+    align-items: baseline;
   }
 
   .no {
@@ -104,7 +107,7 @@ const more = `work-${work.id}-more`;
   }
 
   h3 {
-    font-size: clamp(28px, 3.6vw, 52px);
+    font-size: var(--title);
     font-weight: 500;
     line-height: 1.04;
     letter-spacing: -0.015em;
@@ -261,11 +264,14 @@ const more = `work-${work.id}-more`;
       display: none;
     }
 
+    /* Under the title here, not beside it: sized by the room, with room of its own for notes outside the staff. */
     .head > :global(.inc) {
       grid-column: 2;
       justify-self: start;
+      width: 100%;
       max-width: 210px;
-      margin-top: 4px;
+      height: auto;
+      margin: 16px 0 12px;
     }
 
     .more {

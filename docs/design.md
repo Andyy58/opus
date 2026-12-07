@@ -110,7 +110,9 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 - Each movement after the first opens with its numeral, its title and its marking, with nothing ruled above them:
   the space between sections is what parts them.
 - **Overture (hero).** The name, one line of description, and a staff that is both the nav (four noteheads, the
-  current piece's first four notes, labelled with the sections) and an instrument.
+  current piece's first four notes, labelled with the sections) and an instrument. On a wide screen the clef and
+  the noteheads are gathered towards the middle, so the staff runs on empty at both ends; the empty lines can be
+  strummed like the rest. A phone has no room for that and fills its width.
 - **Experience.** Work only, as a piano roll scrolled sideways on its own; the page never waits for it and it never
   scrolls itself. The roll ends at today's date: a role still going runs up to it, and after a role that has ended
   there is empty roll. The playhead stands near the roll's right edge, so the roll shows what came before it; it
@@ -143,7 +145,9 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 - **Works.** A thematic catalogue: number, title and tags, an incipit (one bar of the current piece's right
   hand, its notes spaced as they fall in the bar and written with their values: beams, flags, dots, triplets), year;
   rows
-  open to a description and link, one at a time, the first open to begin with. Row rules are strings that can be
+  open to a description and link, one at a time, the first open to begin with. Beside the title, everything in a
+  row stands on the title's baseline: the number, the year, and the incipit, whose bottom line is on it and whose
+  staff is exactly as tall as the title's capitals (on a phone the incipit goes under the title instead). Row rules are strings that can be
   plucked; a mouse crossing a row plucks its rule and plays a beat, and resting on the catalogue plays.
 - **Notes.** A short bio in the owner's voice, set a little smaller than display text and ending by pointing to the
   Coda for contact (no outside links in the prose), a Studies card (the university seal, degree, dates), and Ensemble

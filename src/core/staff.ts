@@ -1,6 +1,7 @@
 // Geometry of the hero staff (docs/design.md § Sections, Overture): where the five lines, the clef, the key and
 // time signatures, the tempo marking and the four section noteheads go for a canvas of a given size, and which line
-// a sounding pitch belongs to. Pure; features/staff draws it. The numbers are the prototype's.
+// a sounding pitch belongs to. Pure; features/staff draws it. On a wide screen the clef and the noteheads are
+// gathered towards the middle, so the staff runs on empty at both ends; a narrow one has no room for that.
 
 /** Points per staff line (core/strings Str). */
 export const STAFF_POINTS = 160;
@@ -36,7 +37,9 @@ export interface StaffLayout {
   key: { flat: boolean; x: readonly number[]; steps: readonly number[] };
   /** Centre of the time signature's figures. */
   sigX: number;
-  /** Lines are held fast up to this point index, just right of the time signature. */
+  /** Lines are held fast between these point indices, from just left of the clef to just right of the time
+   * signature, and swing freely on both sides. */
+  heldFrom: number;
   nut: number;
   tempoY: number;
   tempoSize: number;
@@ -49,11 +52,14 @@ export interface StaffLayout {
 }
 
 export function staffLayout(width: number, height: number, sharps: number): StaffLayout {
-  const s = Math.max(13, Math.min(22, height * 0.028));
-  const y0 = Math.max(height * 0.68, height - 9.5 * s - 60) - 2 * s - 30;
   const narrow = width < 640;
-  const noteX = NAV_STEPS.map((_, i) => (narrow ? width * (0.36 + i * 0.17) : width * (0.3 + i * 0.15)));
-  const cx = narrow ? 14 : Math.max(28, width * 0.05);
+  const s = narrow ? Math.max(13, Math.min(22, height * 0.028)) : Math.max(13, Math.min(19, height * 0.024));
+  const y0 = Math.max(height * 0.68, height - 9.5 * s - 60) - 2 * s - 30;
+  // Wide: the noteheads about 58% of the way across, 12% of the width apart (never so close that their labels
+  // meet), and the clef a quarter of the width before the first, or as near that as the key signature allows.
+  const gap = Math.max(width * 0.12, Math.min(width * 0.15, 120));
+  const noteX = NAV_STEPS.map((_, i) => (narrow ? width * (0.36 + i * 0.17) : width * 0.58 + (i - 1.5) * gap));
+  const cx = narrow ? 14 : Math.max(28, (noteX[0] ?? 0) - Math.max(width * 0.24, s * 13));
   const want = Math.min(7, Math.abs(sharps));
   const fits = (noteX[0] ?? 0) - s * 1.6 > cx + s * (5.7 + want * KEY_GAP);
   const count = fits ? want : 0;
@@ -69,6 +75,7 @@ export function staffLayout(width: number, height: number, sharps: number): Staf
     noteX,
     key: { flat: sharps < 0, steps, x: steps.map((_, i) => cx + s * 3.6 + i * s * KEY_GAP) },
     sigX,
+    heldFrom: width > 0 ? Math.max(0, Math.floor(((cx - s * 0.8) / width) * (STAFF_POINTS - 1))) : 0,
     nut: width > 0 ? Math.ceil(((sigX + s * 0.8) / width) * (STAFF_POINTS - 1)) : 0,
     tempoY: y0 - s * 2.75,
     tempoSize: Math.max(17, s * 1.25),

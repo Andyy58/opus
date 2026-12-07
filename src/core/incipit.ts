@@ -8,9 +8,8 @@
 import type { Opening, OpeningBar } from './score.ts';
 import { place } from './staff.ts';
 
-/** The drawing's box, in its own units (the prototype's viewBox). */
+/** The drawing's width, in its own units (the prototype's). */
 export const INCIPIT_WIDTH = 220;
-export const INCIPIT_HEIGHT = 56;
 /** The five staff lines, top to bottom. */
 export const INCIPIT_LINES: readonly number[] = [12, 20, 28, 36, 44];
 /** Where the bar begins and how wide it is: a chord at time `at` (0–1) stands at LEFT + at × SPAN. */

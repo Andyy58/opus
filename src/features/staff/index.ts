@@ -87,7 +87,7 @@ export function startStaff(section: HTMLElement | null): void {
   };
   const relayout = (): void => {
     layout = staffLayout(canvas.clientWidth, canvas.clientHeight, piece()?.sharps ?? 0);
-    for (const str of strings) str.nut = layout.nut;
+    for (const str of strings) Object.assign(str, { heldFrom: layout.heldFrom, nut: layout.nut });
     nav?.place(layout);
     wake();
   };

@@ -550,3 +550,22 @@ From the owner:
 - **The hero's name is a bit smaller**, to try: about 15% (11.5% of the window's width instead of 13.5%, between
   60 and 180 px instead of 68 and 210; 166 px on a 1440 px window, where it was 194). The description under it and
   the seal beside it keep their sizes and places.
+
+## 2026-12-07 — Works rows stand on one baseline; the hero staff gathers to the middle
+
+From the owner:
+
+- **A works row stands on the title's baseline.** The number, the title, the incipit and the year were centred
+  against the title and its tags together, so no two of them lined up. Now all four share the title's baseline: the
+  incipit's bottom line is on it, and its staff is as tall as the title's capitals (the `cap` unit of the title's
+  size; 0.63 em where a browser does not know it). The drawing's box is the staff alone, with notes above and below
+  drawn outside it. The incipit therefore scales with the title: 32 px tall at the title's largest, 20 px at a
+  900 px window, where it used to be about 25. On a phone it stays under the title, sized as before.
+- **The hero's description sits lower** (about 20 px on a desktop), away from the name's descenders and closer to
+  the middle of the room above the staff.
+- **The hero staff's contents are smaller and gathered to the middle**, to try, leaving empty staff at both ends:
+  a staff space is at most 19 px (was 22), the noteheads stand at 40–76% of the width (were 30–75%) and the clef
+  about 16% in (was 5%). Between 640 and 1000 px the noteheads keep at least their old distance so the labels do
+  not meet. Phones are unchanged. The lines used to be held fast from the left edge to the time signature; now
+  they are held only from the clef to the time signature (`Str.heldFrom`), so the empty lines on the left swing
+  when strummed, like those on the right.

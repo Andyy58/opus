@@ -85,7 +85,7 @@ const sections = movements.filter((m) => m.id !== 'overture');
     touch-action: pan-y;
   }
 
-  /* Where the prototype draws the noteheads' labels: across the lower staff, 30% → 75% of the width. */
+  /* Where the staff draws the noteheads' labels (core/staff.ts): across the lower staff, 40% → 76% of the width. */
   .staff-nav {
     position: absolute;
     left: 0;
@@ -95,9 +95,9 @@ const sections = movements.filter((m) => m.id !== 'overture');
 
   .staff-nav a {
     position: absolute;
-    left: calc(30% + var(--i) * 15%);
+    left: calc(40% + var(--i) * 12%);
     transform: translateX(-50%);
-    font-size: clamp(20px, 2vw, 29px);
+    font-size: clamp(20px, 1.8vw, 26px);
     font-weight: 500;
     line-height: 1;
     text-decoration: none;
@@ -164,7 +164,7 @@ const sections = movements.filter((m) => m.id !== 'overture');
 
   .title p {
     max-width: 30em;
-    margin: clamp(26px, 3.4vw, 46px) auto 0;
+    margin: clamp(38px, 4.8vw, 68px) auto 0;
     color: var(--mute);
     font-size: clamp(17px, 1.5vw, 22px);
     font-style: italic;

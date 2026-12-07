@@ -4,7 +4,9 @@
 // [data-notes] and --bar when another piece is chosen ([data-incipit] carries the row). Decorative. While the row is
 // played with, the bar "sings": each chord lifts at its own moment, and the bar lasts as long as it does in the
 // piece (features/works sets [data-sing] on the row, and [data-open] while it is open; the keyframes are here).
-import { INCIPIT_HEIGHT, INCIPIT_LINES, INCIPIT_WIDTH, incipitOf } from '@/core/incipit';
+// The drawing's box is the staff alone, top line to bottom line, so the row can stand its bottom line on the title's
+// baseline and make it as tall as the title's capitals; notes above and below the staff are drawn outside the box.
+import { INCIPIT_LINES, INCIPIT_WIDTH, incipitOf } from '@/core/incipit';
 import { pieces } from '@/content/pieces';
 
 interface Props {
@@ -25,7 +27,7 @@ const bars = `M4 ${top}V${bottom}M${right - 3.5} ${top}V${bottom}M${right} ${top
 
 <svg
   class="inc"
-  viewBox={`0 0 ${INCIPIT_WIDTH} ${INCIPIT_HEIGHT}`}
+  viewBox={`0 ${top} ${INCIPIT_WIDTH} ${bottom - top}`}
   aria-hidden="true"
   focusable="false"
   data-incipit={row}
@@ -36,12 +38,14 @@ const bars = `M4 ${top}V${bottom}M${right - 3.5} ${top}V${bottom}M${right} ${top
 </svg>
 
 <style>
+  /* As tall as a capital of the row's title (--title, works/WorkRow.astro; 0.63em where `cap` is not known). */
   .inc {
     display: block;
     justify-self: end;
-    width: 100%;
-    max-width: 250px;
-    height: auto;
+    width: auto;
+    height: 0.63em;
+    height: 1cap;
+    font-size: var(--title);
     overflow: visible;
   }
 

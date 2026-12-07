@@ -10,7 +10,9 @@ export class Str {
   readonly v: Float32Array;
   /** Mean absolute motion after the last step; below ~0.004 the string is at rest. */
   energy = 0;
-  /** Points up to and including this index are held fast. */
+  /** Points from `heldFrom` up to and including `nut` are held fast; the string is free on both sides of them
+   * (with `heldFrom` 0, it is held from its start). */
+  heldFrom = 0;
   nut = 0;
 
   /**
@@ -66,16 +68,22 @@ export class Str {
   /** One frame: three sub-steps of the wave equation. */
   step(): void {
     const { y, v, n, damp, k, loss } = this;
+    // The held stretch is [hi, lo): at rest, and an end to the free string on either side.
     const lo = Math.min(n - 2, this.nut) + 1;
+    const hi = Math.max(1, Math.min(this.heldFrom, lo));
     let e = 0;
-    for (let i = 1; i < lo; i++) y[i] = v[i] = 0;
+    for (let i = hi; i < lo; i++) y[i] = v[i] = 0;
     for (let s = 0; s < 3; s++) {
-      for (let i = lo; i < n - 1; i++) {
+      for (let i = 1; i < n - 1; i++) {
+        if (i === hi) i = lo;
+        if (i >= n - 1) break;
         const yi = y[i]!;
         const vi = v[i]!;
         v[i] = vi + k * (y[i - 1]! + y[i + 1]! - 2 * yi) - 0.0015 * yi + loss * (v[i - 1]! + v[i + 1]! - 2 * vi);
       }
-      for (let i = lo; i < n - 1; i++) {
+      for (let i = 1; i < n - 1; i++) {
+        if (i === hi) i = lo;
+        if (i >= n - 1) break;
         const vi = v[i]! * damp;
         v[i] = vi;
         y[i] = y[i]! + vi;
