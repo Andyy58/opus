@@ -48,12 +48,15 @@ export function layout(
   const max = (line.end - line.start) * geo.ppm;
 
   const frag = document.createDocumentFragment();
+  // The row lines stand in one sheet, which is what goes up as the roll closes, inside the window that cuts it off.
   const rules = div('rows');
+  const sheet = div('sheet');
   for (let r = 1; r < rowCount; r++) {
     const rule = div('rowline');
     rule.style.setProperty('--r', String(r));
-    rules.append(rule);
+    sheet.append(rule);
   }
+  rules.append(sheet);
   frag.append(div('ruler'), rules);
   const labels: Label[] = [];
   for (const tick of ticks(line.start - geo.head / geo.ppm, line.end + (width - geo.head) / geo.ppm)) {

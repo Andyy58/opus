@@ -457,3 +457,27 @@ place on the timeline in sight.
 - **Phones** have the same design, smaller; the owner is open to a different one there.
 - **No headline figure on phones.** At the foot of a one-column card it looked awkward and did not fit (the owner).
   It is left out at 760 px and narrower; what it says is in the role's points anyway.
+
+## 2026-12-07 — The pinned roll is closed by the page's own scrolling
+
+Still on `experiment/experience-sticky`. The owner found the closing "very not smooth, stuttery, and laggy". The
+first build wrote the roll's height from script on every scroll frame: the roll was laid out and painted again each
+frame, and its edge, sized on the main thread, trailed the page, which the browser scrolls by itself. The card's
+cut-off was a clip path rewritten each frame, repainting the card.
+
+- **Now the browser does the geometry.** The roll is pinned at its open height and never resized. A shutter, as tall
+  as the open roll and only clipping, goes up with the page and stops once the roll has closed; its foot is the
+  roll's bottom edge. The chips' bar is pinned under the closed roll and simply rides the page until then, the role
+  under it. Roll and bar are pinned within the same stretch, so they leave together at the role's end (the spare
+  tail and negative margin that did this before are gone). None of this is script.
+- **Script only moves layers.** Inside the roll the keys, the sheet of row lines and each note are layers that are
+  moved, not laid out. The card's cut-off is two opposite moves (the roles' box down, its content back up), so the
+  box's top edge stays at the bar's foot without repainting.
+- **What still lays out:** the last short stretch (the band thinning, the row, notes and logos growing smaller, 24 px
+  of scroll on desktop) changes sizes inside the roll. Measured at under 1 ms a frame for style and layout here;
+  recorded in tech-debt.
+- **Measured, not seen.** The geometry was checked at each stage on desktop and phone widths; smoothness itself was
+  not judged by eye here (the test browser's pane does not animate while hidden). The owner is the judge. If script
+  still trails on some browser, the next step is CSS scroll-driven animations for the moves inside the roll, with
+  this as the fallback.
+

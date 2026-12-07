@@ -1,17 +1,20 @@
-// The roll pinned under the header (docs/design.md § Sections, "Experience"). It stands in a sticky slot whose
-// height never changes; as the page scrolls past the point where it pins, the roll's rows go up under its band of
-// months until one is left with every role on it (--k, 0 → 1, over exactly the distance the rows give up), and
-// then the band thins and the last row grows smaller (--c, 0 → 1, over what they give up), so the role stays against the
-// slot's bottom edge the whole way, and the closed roll stays pinned until the section has gone. The stylesheet moves
-// the rows and the band (components/experience/Roll.astro); this only writes --k and --c, and --cut on the roles:
-// the roll has no ground of its own, so what has passed the slot's bottom edge is cut off there. Choosing a role
-// also brings its card up to the roll. The scroll listener only records; the frame reads and writes.
+// The roll pinned under the header (docs/design.md § Sections, "Experience"). The page's own scrolling pins it and
+// cuts it off from below as it closes (sections/Experience.astro), so its edge, the bar and the role beneath keep
+// together without any script. What is left for this: inside the roll, the rows go up under the band of months until
+// one is left with every role on it (--k, 0 → 1, over exactly the distance the rows give up; transforms only, so
+// nothing is laid out again), and then the band thins and the last row grows smaller (--c, 0 → 1, over what they
+// give up); and, once the roll has closed, --cut on the roles: roll and bar have no ground of their own, so what
+// has passed the bar's foot is cut off there. Choosing a role also brings its card up to the bar. The scroll
+// listener only records; the frame reads and writes, and sleeps again a moment after the page stops.
 import { onFrame } from '@/platform/frame';
 import { reducedMotion } from '@/stage';
 
 /** Where to bring the page when a role is chosen: `into` the stretch where the card sits under the roll, or only
  * `up` to its end when the reader is deeper (in a card that has just changed under them). */
 export type Bring = 'into' | 'up';
+
+/** Frames without the page moving after which the pin stops looking. */
+const IDLE_FRAMES = 12;
 
 export class Pin {
   /** Header height (where the roll pins), the distance the rows take to leave, and the band and last row to close, px. */
@@ -25,6 +28,8 @@ export class Pin {
   private cut = -1;
   private want: Bring | null = null;
   private stop: (() => void) | null = null;
+  /** Frames since the page last moved. */
+  private still = 0;
 
   constructor(
     /** A zero-height marker just before the slot, standing where the slot would be unpinned. */
@@ -56,12 +61,16 @@ export class Pin {
   }
 
   private wake(): void {
+    this.still = 0;
     this.stop ??= onFrame(() => this.frame(), this.section);
   }
 
   private frame(): void {
-    this.stop?.();
-    this.stop = null;
+    // Stay awake a few frames after the last move, so a scroll in progress does not start the loop anew each frame.
+    if (++this.still > IDLE_FRAMES) {
+      this.stop?.();
+      this.stop = null;
+    }
     // How far the page is past the point where the roll pins: 0 as it pins, `rows` once it is one row, `span`
     // once the band is thin too.
     const d = this.pin - this.at.getBoundingClientRect().top;

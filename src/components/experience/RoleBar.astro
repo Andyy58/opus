@@ -1,7 +1,7 @@
 ---
 // The roles' bar (docs/design.md § Sections, "Experience"): a chip for each role and, once features/roll has taken
 // the section over ([data-live]), the ← "Play through" → buttons. It stands right under the piano roll and is pinned
-// with it (sections/Experience.astro), so a role can be chosen from anywhere in the section. It is one line, never
+// under the closed roll (sections/Experience.astro), so a role can be chosen from anywhere in the section. It is one line, never
 // wrapped: its height is part of the pinned slot's. Without scripts the chips are links to the roles in the list.
 import { translate, type Locale } from '@/content/i18n';
 import { roles } from '@/content/experience';
@@ -64,8 +64,14 @@ const { locale } = Astro.props;
     justify-content: space-between;
     gap: 12px;
     height: var(--chiph);
-    margin: var(--bargap) 0 0;
-    pointer-events: auto;
+    margin: var(--bargap) 0 var(--barfoot);
+  }
+
+  /* Pinned under the closed roll: it goes up the page with the role until the roll has closed, then stays. */
+  :global([data-live]) .xbar {
+    position: sticky;
+    top: calc(var(--pin) + var(--open) - var(--shut) + var(--bargap));
+    z-index: 6;
   }
 
   .chips {

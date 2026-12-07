@@ -2,8 +2,8 @@
 // II. Experience (docs/design.md § Sections): the movement head, the role chips, and every role in full. That list is
 // the whole section without scripts. features/roll enhances it in place ([data-live] on the section): the hint and
 // the piano roll (experience/Roll.astro) appear, the chips under it (experience/RoleBar.astro) become buttons and
-// gain the step buttons, roll and bar are pinned under the header while the section is read, and the roles stack so
-// one shows at a time right below them.
+// gain the step buttons, roll and bar are pinned under the header while the section is read (see .zone below), and
+// the roles stack so one shows at a time right below them.
 import type { Locale } from '@/content/i18n';
 import { roles, rollSpan } from '@/content/experience';
 import { translate } from '@/content/i18n';
@@ -33,14 +33,23 @@ const { locale } = Astro.props;
       {translate(locale, 'roll.hint')}
     </p>
     <div class="pinat" data-roll-pin></div>
-    <div class="slot">
-      <Roll locale={locale} />
+    <div class="zone">
+      <div class="rail">
+        <div class="shutter">
+          <div class="run">
+            <Roll locale={locale} />
+          </div>
+        </div>
+      </div>
+      <div class="room"></div>
       <RoleBar locale={locale} />
-    </div>
-    <div class="roles" data-roll-detail>
-      {roles.map((role, i) => (
-        <Role locale={locale} role={role} n={i + 1} total={roles.length} />
-      ))}
+      <div class="roles" data-roll-detail>
+        <div class="lift">
+          {roles.map((role, i) => (
+            <Role locale={locale} role={role} n={i + 1} total={roles.length} />
+          ))}
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -72,7 +81,9 @@ const { locale } = Astro.props;
     --bargap: 8px;
     --chiph: 28px;
     --barfoot: 10px;
-    /* How far the roll closes: the rows that leave, then the band thinning and the last row growing smaller. */
+    /* The open roll's height, its two rules included; and how far it closes: the rows that leave, then the band
+       thinning and the last row growing smaller. */
+    --open: calc(var(--axis) + var(--rows) * var(--rowh) + 2px);
     --shut: calc((var(--rows) - 1) * var(--rowh) + var(--axis) - var(--axis2) + var(--rowh) - var(--rowh2));
   }
 
@@ -86,19 +97,54 @@ const { locale } = Astro.props;
     color: var(--mute);
   }
 
-  /* Where the roll pins: under the header, the roles' bar right below it. With the roll at work the slot keeps the
-     height of the open roll, so nothing below moves while the roll closes; without scripts it is only the chips. */
-  .slot {
+  /* How the roll is pinned and closed. The page's own scrolling does it, so its edge, the bar and the role keep
+     together exactly; no script sizes anything here.
+       .room     keeps the open roll's place in the page, so the bar and the role start below it.
+       .rail     lies over the zone, short of its foot by the bar's room: what the roll is pinned within, so roll and
+                 bar leave together when the role's end comes up to them.
+       .shutter  as tall as the open roll, and it only cuts off what is outside it. It goes up with the page until
+                 the roll has closed as far as it does (--shut), then stays: its foot is the roll's bottom edge.
+       .run      taller than the shutter by --shut: the room the roll (experience/Roll.astro, pinned under the header
+                 from the start) needs to stay put while the shutter goes up over it.
+     Without scripts none of it is there; the chips are a plain row. */
+  .zone {
     margin-top: 22px;
   }
 
-  :global([data-live]) .slot {
-    position: sticky;
-    top: var(--pin);
-    z-index: 6;
-    height: calc(var(--axis) + var(--rowh) * var(--rows) + 2px + var(--bargap) + var(--chiph) + var(--barfoot));
+  .rail,
+  .room {
+    display: none;
+  }
+
+  :global([data-live]) .zone {
+    position: relative;
     margin-top: 0;
+  }
+
+  :global([data-live]) .room {
+    display: block;
+    height: var(--open);
+  }
+
+  :global([data-live]) .rail {
+    position: absolute;
+    inset: 0 0 calc(var(--bargap) + var(--chiph) + var(--barfoot));
+    z-index: 6;
+    display: block;
     pointer-events: none;
+  }
+
+  .shutter {
+    position: sticky;
+    top: calc(var(--pin) - var(--shut));
+    box-sizing: border-box;
+    height: var(--open);
+    overflow: clip;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .run {
+    height: calc(var(--open) - 1px + var(--shut));
   }
 
   .roles {
@@ -107,28 +153,31 @@ const { locale } = Astro.props;
   }
 
   /* One role at a time: the panels share one grid cell, so the section keeps the height of the tallest. It starts
-     right at the roll's bottom edge, which it stays against while the roll closes up (experience/Roll.astro). */
+     right under the bar, and goes up the page with it while the roll closes. */
   :global([data-live]) .roles {
-    display: grid;
     margin-top: 0;
   }
 
-  /* The roll has no ground: what has gone up past its bottom edge is cut off there (--cut, features/roll/pin.ts). */
+  :global([data-live]) .lift {
+    display: grid;
+  }
+
+  /* Roll and bar have no ground: once they are pinned, what of the role has gone up past the bar's foot is cut off
+     there. The roles' box is moved down by that much (--cut, features/roll/pin.ts) and what is in it moved back up
+     by the same, so the text stays where it is and the box's top edge, which cuts it off, stays at the bar's foot.
+     Two moves of two layers: nothing is painted again as the page scrolls. */
+  :global([data-live]) .roles,
+  :global([data-live]) .lift {
+    will-change: transform;
+  }
+
   :global([data-live]) .roles:global(.under) {
-    clip-path: inset(var(--cut) -100vmax -100vmax);
+    clip-path: inset(0 -100vmax -100vmax);
+    transform: translateY(var(--cut));
   }
 
-  /* The slot keeps the height of the open roll, so the closed roll would leave while the last of the card (as much
-     as the roll closes, --shut) were still showing. This tail lets it stay pinned until the card's end reaches it,
-     and the negative margin gives the room back, so the section is no taller. */
-  :global([data-live]).pad .xwrap {
-    margin-bottom: calc(-1 * var(--shut));
-  }
-
-  :global([data-live]).pad .xwrap::after {
-    content: '';
-    display: block;
-    height: var(--shut);
+  :global([data-live]) .roles:global(.under) .lift {
+    transform: translateY(calc(-1 * var(--cut)));
   }
 
   @media (max-width: 760px) {

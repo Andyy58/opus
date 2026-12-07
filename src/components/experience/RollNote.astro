@@ -54,8 +54,10 @@ const date = formatDate(locale, spec);
     border-radius: calc(var(--nh) / 2);
     background: none;
     color: var(--ink);
-    /* The place follows the scroll at once; only the lift on hover eases. */
+    /* The place follows the scroll at once; only the lift on hover eases. A layer of its own, so going up with its
+       row paints nothing. */
     transform: translate(var(--x), var(--y));
+    will-change: transform;
     transition:
       translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
       border-color 0.3s,

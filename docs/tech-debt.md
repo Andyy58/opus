@@ -22,3 +22,4 @@ One line each: what the shortcut is, and what would retire it. Remove the line w
   place, move the collector proxy into a small edge function that sets the header.
 - Umami's tracker is proxied unpinned (whatever `cloud.umami.is/script.js` serves) → acceptable for a first-party
   analytics script from the chosen provider; pin or self-host it if it ever misbehaves.
+- The Experience roll's last stretch of closing (`--c`: the band of months thinning, the row, notes and logos growing smaller) changes sizes inside the roll each scroll frame rather than moving layers. It is short (24 px of scroll) and measured under 1 ms a frame; turn it into moves if it ever shows.

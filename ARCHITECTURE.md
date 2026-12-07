@@ -111,6 +111,10 @@ Do these always; do not go further without a measurement.
   fixed-position thing that must move with another (the meter with the lid) may follow a custom property, as long
   as nothing in the page's flow is sized by it.
 - Scroll and pointer listeners are passive and do no work themselves.
+- What must keep exactly with the scrolling page (a pinned thing that closes as the page moves, and whatever stands
+  against its edge) is placed by the page's own scrolling: sticky positioning and clipping, never a size or position
+  written by script each frame, which trails the page. Script may move layers inside it (`will-change: transform`
+  on the few things that move). The Experience roll is the example: `components/sections/Experience.astro`.
 - Audio is scheduled on the audio clock; voices are capped; finished nodes are released.
 - Fonts are self-hosted and subset; Chinese uses system faces. A piece's notes load at the
   visitor's first movement and the piano samples when sound is turned on, not with the page.

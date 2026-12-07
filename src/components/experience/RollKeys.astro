@@ -63,6 +63,8 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
     height: calc(var(--rows) * var(--rh));
     margin-top: var(--band);
     transform: translateY(calc(-1 * var(--up)));
+    /* It only ever moves: kept as a layer of its own, so moving it paints nothing. */
+    will-change: transform;
   }
 
   .gut b {
