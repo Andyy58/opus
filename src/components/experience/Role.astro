@@ -254,6 +254,8 @@ const ofVars = { n, total };
   @media (max-width: 900px) {
     .xp {
       grid-template-columns: minmax(0, 1fr);
+      /* The roles share one cell as tall as the longest: a shorter one keeps its parts together at the top. */
+      align-content: start;
       gap: 6px;
       padding-top: 30px;
     }
