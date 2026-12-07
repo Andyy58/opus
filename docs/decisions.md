@@ -600,7 +600,11 @@ From the owner, who is setting the page's spacing by the type itself:
   its smallest where it was 21. It still stands above the points under it (20 px).
 - **A role's company name is a bit smaller too** (what the owner meant by "job titles"; the job title's new size
   stays): about 14%, 86 px on a desktop where it was 101, 40 px at its smallest where it was 46.
-- **The bio's "Hi" is in italics**, with more room between it and the text. Upright, the two large letters looked
-  wrong to the owner, who asked for another font; the italic of the page's own face was tried first, since a new
-  face would be a new download and a third voice on the page. In Chinese 你好 stays upright (Chinese is never
-  slanted) and is set smaller, three times the text's size, because two characters are far wider than "Hi".
+- **The bio's "Hi" is in an engraver's script** (Pinyon Script, the hand on the title pages of old sheet music),
+  three lines of the text tall, with room at both sides. The owner found the two large letters wrong upright, and
+  still wrong in the italic of the page's own face, and pointed out that a large initial is usually in a very
+  stylised face. It is a third face on the page and a new download (39 kB, latin only, fetched at build time and
+  served from our own origin like the other two; nothing to write by hand, a face is drawn, not coded). It is used
+  for this greeting and nothing else: if a second use appears, ask first. In Chinese 你好 is in the system's
+  brush-written face (Kaiti) instead, set smaller, three times the text's size, because two characters are far
+  wider than "Hi".

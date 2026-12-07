@@ -35,6 +35,17 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['ui-monospace', 'Menlo', 'monospace'],
     },
+    // An engraver's script, as on the title page of old sheet music: only for the greeting the bio opens with
+    // (components/sections/Notes.astro; docs/decisions.md).
+    {
+      name: 'Pinyon Script',
+      cssVariable: '--font-script',
+      provider: fontProviders.fontsource(),
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Snell Roundhand', 'cursive'],
+    },
   ],
   // Content-security policy, written into each page as a <meta> with hashes of our own scripts and styles
   // (ARCHITECTURE.md § Build and deploy). Everything is same-origin except the piano samples and the collector of

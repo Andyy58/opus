@@ -109,20 +109,25 @@ const ensemble = [
     line-height: 1.45;
   }
 
-  /* The greeting the bio opens with is set large and in italics (Chinese stays upright), the paragraph running
-     round it. */
+  /* The greeting the bio opens with is set large in the ornamental script, as an initial is in an old score, the
+     paragraph running round it. */
   .drop {
     float: left;
-    padding: 0.06em 0.12em 0 0;
+    /* A script's letters are small in their em and its flourishes long: large, in a short line box, with room at
+       the left for the H's opening stroke. It stands three lines of the text tall. */
+    padding: 0.1em 0.24em 0 0.14em;
     color: var(--accent-live);
-    font-size: 4.1em;
-    font-style: italic;
-    font-weight: 500;
-    line-height: 0.8;
+    font-family: var(--script);
+    font-size: 5.6em;
+    font-weight: 400;
+    line-height: 0.62;
   }
 
-  /* Two Chinese characters are far wider than "Hi": smaller, so they do not take half a phone's width. */
+  /* Chinese has its brush-written face instead. Two characters are far wider than "Hi": smaller, so they do not
+     take half a phone's width. */
   .drop:lang(zh) {
+    padding: 0.04em 0.18em 0 0;
+    font-family: var(--cjk-script);
     font-size: 3em;
     line-height: 1;
   }
