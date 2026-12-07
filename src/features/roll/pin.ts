@@ -1,7 +1,7 @@
 // The roll pinned under the header (docs/design.md § Sections, "Experience"). It stands in a sticky slot whose
 // height never changes; as the page scrolls past the point where it pins, the roll's rows go up under its band of
 // months until one is left with every role on it (--k, 0 → 1, over exactly the distance the rows give up), and
-// then the band thins to a strip (--c, 0 → 1, over what the band gives up), so the role below stays against the
+// then the band thins and the last row grows smaller (--c, 0 → 1, over what they give up), so the role stays against the
 // slot's bottom edge the whole way, and the closed roll stays pinned until the section has gone. The stylesheet moves
 // the rows and the band (components/experience/Roll.astro); this only writes --k and --c, and --cut on the roles:
 // the roll has no ground of its own, so what has passed the slot's bottom edge is cut off there. Choosing a role
@@ -14,7 +14,7 @@ import { reducedMotion } from '@/stage';
 export type Bring = 'into' | 'up';
 
 export class Pin {
-  /** Header height (where the roll pins), the distance the rows take to leave and the band to thin, px. */
+  /** Header height (where the roll pins), the distance the rows take to leave, and the band and last row to close, px. */
   private pin = 0;
   private rows = 0;
   private band = 0;
@@ -43,7 +43,7 @@ export class Pin {
     const px = (name: string): number => Number.parseFloat(css.getPropertyValue(name)) || 0;
     this.pin = px('--pin');
     this.rows = (px('--rows') - 1) * px('--rowh');
-    this.band = px('--axis') - px('--axis2');
+    this.band = px('--axis') - px('--axis2') + px('--rowh') - px('--rowh2');
     this.k = this.c = -1;
     this.cut = -1;
     this.wake();

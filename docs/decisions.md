@@ -442,9 +442,13 @@ place on the timeline in sight.
 - **Closed further, and the chips pinned.** The owner liked it but found the closed roll still tall, and wanted the
   role chips under the timeline and always in reach. After the rows are gone the band of months thins from 30 px to
   14 (22 to 12 on phones), keeping the years and dropping the months' names and the playhead's date, which the
-  card states anyway; the row keeps its height, because the keys are not to be squashed. The chips and the step
-  buttons moved from above the roll into the pinned slot under it, on one line, smaller (28 px; 26 on phones,
-  logos only). Closed, roll and bar take about 100 px under the header on desktop, 90 on phones.
+  card states anyway. At first the row kept its height, so as not to squash the key; the owner then asked for the
+  row to close further too and for the logos to fit inside their pills when closed (the larger logos are fine
+  while open). So with the band the last row goes from 36 px to 28 (28 to 24 on phones), its notes from 32 to 24
+  (26 to 20) and their logos from 42 to 20 (34 to 16), moving inside the pill; the key shrinks in proportion. The
+  chips and the step buttons moved from above the roll into the pinned slot under it, on one line, smaller (28 px;
+  26 on phones, logos only). Closed, the roll is 44 px (38 on phones), and roll and bar take about 90 px under the
+  header on desktop, 80 on phones.
 - **No line under the chips; previous and next at the end of a role.** The plucked string along the top of the
   role's card is gone: under the pinned chips the owner saw no point in it. The owner then wanted a way between
   roles near the text again, weighed chevrons at the sides of the card against buttons under the end of the

@@ -117,8 +117,10 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
     small chip for each role, and the ← "Play through" → buttons) and the role showing below that. As the page
     scrolls on, the roll's rows and keys go up under its band of months at the page's own speed, cut off there,
     never squashed; each role rides its row and is caught on the top one. What is left is one row with every role on
-    it, and one white key with its black key standing whole between the band and the row. Then the band of months
-    thins to a strip: the months' names and the playhead's date go, the years stay, small. The closed roll and the
+    it, and one white key with its black key standing whole between the band and the row. Then the roll closes
+    further: the band of months thins to a strip (the months' names and the playhead's date go, the years stay,
+    small), and the row that is left grows a little smaller with its key and its notes, whose logos, standing out
+    of their pills while the roll is open, come to fit inside them. The closed roll and the
     bar stay until the section has gone. Neither has a ground of its own: the page's colour shows through, and the
     role beneath is cut off at the bar's foot.
   - *Choosing.* A role is chosen by its chip, its note, its key, or the ← → buttons: the roll glides until the role's

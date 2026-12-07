@@ -48,7 +48,7 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
   .gut::before {
     left: 0;
     width: 62%;
-    height: calc(var(--band) - var(--rowh) * 0.22);
+    height: calc(var(--band) - var(--rh) * 0.22);
   }
 
   .gut::after {
@@ -60,7 +60,7 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
   .keys {
     display: flex;
     flex-direction: column;
-    height: calc(var(--rows) * var(--rowh));
+    height: calc(var(--rows) * var(--rh));
     margin-top: var(--band);
     transform: translateY(calc(-1 * var(--up)));
   }

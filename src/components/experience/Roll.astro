@@ -45,11 +45,12 @@ const { locale } = Astro.props;
 </div>
 
 <style>
-  /* Heights come from the section (sections/Experience.astro): the band of months (--axis; --axis2 thinned), a row
-     (--rowh), a note (--noteh), and the number of rows (--rows). --k runs from 0 (every row showing) to 1 (the last
-     row alone) over (rows - 1) × rowh of page scroll (--up is how far the rows have gone); then --c runs from 0 to 1
-     while the band thins to a strip with the years alone (--band is its height). Both follow the page exactly, so
-     the roll's bottom edge rises as fast as the page. */
+  /* Heights come from the section (sections/Experience.astro): the band of months (--axis), a row (--rowh), a note
+     (--noteh), each with its closed measure (--axis2, --rowh2, --noteh2), and the number of rows (--rows). --k runs
+     from 0 (every row showing) to 1 (the last row alone) over (rows - 1) × rowh of page scroll (--up is how far the
+     rows have gone); then --c runs from 0 to 1 while the band thins to a strip with the years alone and the row
+     that is left, its key and its notes grow smaller (--band, --rh and --nh are their heights now). Both follow the
+     page exactly, so the roll's bottom edge rises as fast as the page. */
 
   :global([data-live]) .roll {
     display: block;
@@ -58,12 +59,14 @@ const { locale } = Astro.props;
   .roll {
     --k: 0;
     --c: 0;
-    --up: calc((var(--rows) - 1) * var(--rowh) * var(--k));
+    --rh: calc(var(--rowh) - (var(--rowh) - var(--rowh2)) * var(--c));
+    --nh: calc(var(--noteh) - (var(--noteh) - var(--noteh2)) * var(--c));
+    --up: calc((var(--rows) - 1) * var(--rh) * var(--k));
     --band: calc(var(--axis) - (var(--axis) - var(--axis2)) * var(--c));
 
     display: none;
     position: relative;
-    height: calc(var(--band) + var(--rowh) * var(--rows) - var(--up) + 2px);
+    height: calc(var(--band) + var(--rh) * var(--rows) - var(--up) + 2px);
     overflow: hidden;
     border-top: 1px solid var(--ink);
     border-bottom: 1px solid var(--ink);
@@ -127,7 +130,7 @@ const { locale } = Astro.props;
   .ticks :global(.rowline) {
     top: 0;
     background: var(--faint);
-    transform: translateY(calc(var(--r) * var(--rowh) - var(--up)));
+    transform: translateY(calc(var(--r) * var(--rh) - var(--up)));
   }
 
   .ticks :global(.mo),

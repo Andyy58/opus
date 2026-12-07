@@ -56,20 +56,24 @@ const { locale } = Astro.props;
     padding: clamp(70px, 11vh, 140px) 0;
   }
 
-  /* The pinned roll's measures (experience/Roll.astro): the header it pins under, its band of months open and
-     thinned (--axis, --axis2), a row, a note; and the roles' bar under it (experience/RoleBar.astro): the room
-     above it, its height, the room below. */
+  /* The pinned roll's measures (experience/Roll.astro): the header it pins under; its band of months, a row, a note
+     and a note's logo, each open and closed (--axis and --axis2, and so on); and the roles' bar under it
+     (experience/RoleBar.astro): the room above it, its height, the room below. */
   .xwrap {
     --pin: 74px;
     --axis: 30px;
     --axis2: 14px;
     --rowh: 36px;
+    --rowh2: 28px;
     --noteh: 32px;
+    --noteh2: 24px;
+    --logo: 42px;
+    --logo2: 20px;
     --bargap: 8px;
     --chiph: 28px;
     --barfoot: 10px;
-    /* How far the roll closes: the rows that leave, then the band thinning. */
-    --shut: calc((var(--rows) - 1) * var(--rowh) + var(--axis) - var(--axis2));
+    /* How far the roll closes: the rows that leave, then the band thinning and the last row growing smaller. */
+    --shut: calc((var(--rows) - 1) * var(--rowh) + var(--axis) - var(--axis2) + var(--rowh) - var(--rowh2));
   }
 
   .cap {
@@ -133,7 +137,11 @@ const { locale } = Astro.props;
       --axis: 22px;
       --axis2: 12px;
       --rowh: 28px;
+      --rowh2: 24px;
       --noteh: 26px;
+      --noteh2: 20px;
+      --logo: 34px;
+      --logo2: 16px;
       --chiph: 26px;
       --barfoot: 8px;
     }

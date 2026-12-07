@@ -3,7 +3,8 @@
 // copy of the pill filled to --p shows progress through the role. features/roll sets its place across (--x, width),
 // its row (--row), --p, and --sx, which keeps the name pinned at the keys while the note runs off the left. Its
 // height on the roll is the stylesheet's: it goes up with its row as the rows leave (--up, experience/Roll.astro) and
-// is caught at the top one, so every role ends on the row that is left.
+// is caught at the top one, so every role ends on the row that is left. As the roll closes further (--c) the note
+// grows smaller and its logo, which stands out of the pill while the roll is open, comes to fit inside it.
 import { formatDate, type DateSpec, type Locale } from '@/content/i18n';
 import type { Role } from '@/content/experience';
 import RoleLogo from './RoleLogo.astro';
@@ -42,15 +43,15 @@ const date = formatDate(locale, spec);
     --sx: 0px;
     --x: 0px;
     --row: 0;
-    --y: calc(var(--band) + max(0px, var(--row) * var(--rowh) - var(--up)) + (var(--rowh) - var(--noteh)) / 2);
+    --y: calc(var(--band) + max(0px, var(--row) * var(--rh) - var(--up)) + (var(--rh) - var(--nh)) / 2);
 
     position: absolute;
     left: 0;
     top: 0;
-    height: var(--noteh);
+    height: var(--nh);
     padding: 0;
     border: 1.5px solid var(--ink);
-    border-radius: calc(var(--noteh) / 2);
+    border-radius: calc(var(--nh) / 2);
     background: none;
     color: var(--ink);
     /* The place follows the scroll at once; only the lift on hover eases. */
@@ -76,10 +77,10 @@ const date = formatDate(locale, spec);
     display: flex;
     align-items: center;
     overflow: hidden;
-    padding: 0 14px 0 44px;
-    border-radius: calc(var(--noteh) / 2 - 2px);
+    padding: 0 14px 0 calc(44px - var(--c) * 16px);
+    border-radius: calc(var(--nh) / 2 - 2px);
     font-family: var(--serif);
-    font-size: 19px;
+    font-size: calc(19px - var(--c) * 3px);
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
@@ -105,7 +106,7 @@ const date = formatDate(locale, spec);
   .fill {
     position: absolute;
     inset: -1.5px;
-    border-radius: calc(var(--noteh) / 2 + 1.5px);
+    border-radius: calc(var(--nh) / 2 + 1.5px);
     background: var(--ink);
     color: var(--paper);
     clip-path: inset(0 calc(100% - var(--p)) 0 0);
@@ -120,12 +121,16 @@ const date = formatDate(locale, spec);
     background: var(--hi);
   }
 
+  /* Open, the logo stands out of the pill; closed, it sits inside, a hair from the pill's edge all round. */
   .note :global(.logo) {
+    --size: calc(var(--logo) - (var(--logo) - var(--logo2)) * var(--c)) !important;
+
     position: absolute;
-    left: -5px;
+    left: calc(-5px + var(--c) * 5.5px);
     top: 50%;
     z-index: 2;
-    margin-top: -21px;
+    margin-top: calc(var(--size) / -2);
+    border-width: calc(1.5px - var(--c) * 0.5px);
     transform: translateX(var(--sx));
     transition: border-color 0.3s;
   }
@@ -146,16 +151,16 @@ const date = formatDate(locale, spec);
 
   .note.open {
     border-right: 0;
-    border-radius: calc(var(--noteh) / 2) 0 0 calc(var(--noteh) / 2);
+    border-radius: calc(var(--nh) / 2) 0 0 calc(var(--nh) / 2);
   }
 
   .note.open .lbs {
-    border-radius: calc(var(--noteh) / 2 - 2px) 0 0 calc(var(--noteh) / 2 - 2px);
+    border-radius: calc(var(--nh) / 2 - 2px) 0 0 calc(var(--nh) / 2 - 2px);
   }
 
   .note.open .fill {
     right: 0;
-    border-radius: calc(var(--noteh) / 2 + 1.5px) 0 0 calc(var(--noteh) / 2 + 1.5px);
+    border-radius: calc(var(--nh) / 2 + 1.5px) 0 0 calc(var(--nh) / 2 + 1.5px);
   }
 
   .note.open::after {
@@ -170,15 +175,12 @@ const date = formatDate(locale, spec);
 
   @media (max-width: 760px) {
     .lbs {
-      padding-left: 36px;
-      font-size: 16px;
+      padding-left: calc(36px - var(--c) * 12px);
+      font-size: calc(16px - var(--c) * 2px);
     }
 
     .note :global(.logo) {
-      --size: 34px !important;
-
-      left: -4px;
-      margin-top: -17px;
+      left: calc(-4px + var(--c) * 4.5px);
     }
   }
 </style>
