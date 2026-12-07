@@ -17,10 +17,11 @@ export type Bring = 'into' | 'up';
 const IDLE_FRAMES = 12;
 
 export class Pin {
-  /** Header height (where the roll pins), the distance the rows take to leave, and the band and last row to close, px. */
+  /** Header height (where the roll pins), the distance the rows take to leave, and the further distance the band
+   * and the last row take to close, px. */
   private pin = 0;
   private rows = 0;
-  private band = 0;
+  private close = 0;
   /** The --k and --c last written; -1 before the first. */
   private k = -1;
   private c = -1;
@@ -33,7 +34,7 @@ export class Pin {
 
   constructor(
     /** What keeps the open roll's place in the page: its top is where the roll stands before it is pinned. */
-    private readonly at: HTMLElement,
+    private readonly room: HTMLElement,
     private readonly roll: HTMLElement,
     /** The roles below the roll. */
     private readonly detail: HTMLElement,
@@ -42,13 +43,16 @@ export class Pin {
     addEventListener('scroll', () => this.wake(), { passive: true });
   }
 
-  /** Read the pin point and the rows' height from the stylesheet (on load and resize). */
+  /** Read the pin point and the closing distances from the stylesheet and the layout (on load and resize). */
   measure(): void {
     const css = getComputedStyle(this.roll);
     const px = (name: string): number => Number.parseFloat(css.getPropertyValue(name)) || 0;
     this.pin = px('--pin');
     this.rows = (px('--rows') - 1) * px('--rowh');
-    this.band = px('--axis') - px('--axis2') + px('--rowh') - px('--rowh2');
+    // The whole distance is the room the stylesheet gives the pinned roll to stay put in (--shut): what stands
+    // around it is taller than it by exactly that.
+    const shut = (this.roll.parentElement?.offsetHeight ?? 0) - this.roll.offsetHeight;
+    this.close = Math.max(0, shut - this.rows);
     this.k = this.c = -1;
     this.cut = -1;
     this.wake();
@@ -73,11 +77,11 @@ export class Pin {
     }
     // How far the page is past the point where the roll pins: 0 as it pins, `rows` once it is one row, `span`
     // once the band is thin too.
-    const d = this.pin - this.at.getBoundingClientRect().top;
-    const span = this.rows + this.band;
+    const d = this.pin - this.room.getBoundingClientRect().top;
+    const span = this.rows + this.close;
     const part = (from: number, len: number): number => (len > 0 ? Math.max(0, Math.min(1, (d - from) / len)) : 0);
     const k = part(0, this.rows);
-    const c = part(this.rows, this.band);
+    const c = part(this.rows, this.close);
     if (Math.abs(k - this.k) > 1e-4) {
       this.k = k;
       this.roll.style.setProperty('--k', k.toFixed(4));

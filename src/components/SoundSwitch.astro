@@ -103,7 +103,6 @@ const t = (key: Key) => translate(locale, key);
     padding: 8px 14px;
     background: var(--paper);
     color: var(--ink);
-    animation: none;
   }
 
   .snd.on:hover {
@@ -192,7 +191,6 @@ const t = (key: Key) => translate(locale, key);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .snd,
     .snd:global(.nudge) {
       animation: none;
     }

@@ -387,18 +387,17 @@ From the owner, after trying the live site on a phone:
 - **`inCoda` moved to `platform/place.ts`**, a shared signal, because two features now act on it (the Coda and the
   bar) and features do not import each other.
 
-## 2026-12-07 — A mouse wheel turns the roll; the Experience redesign is an experiment
+## 2026-12-07 — A mouse wheel turns the roll; the Experience section is to be redesigned
 
 - **Mouse wheel.** The owner's point: without a trackpad the roll could only be dragged. A notched wheel over the
   roll now turns it (two months a notch) and hands the wheel back to the page at either end, so the page is never
   held. Browsers do not say what sent a wheel event, so "notched" is inferred (whole lines, or the legacy
   `wheelDelta` in steps of 120); a trackpad's vertical scrolling is left to the page, as before.
-- **Experience redesign: not decided.** The owner finds the section does not work on phones and feels detached from
-  the timeline on desktop, but likes the desktop concept and doubts that it can do without sideways scrolling. A
-  first idea was built on the branch `experiment/experience-roll` (the whole timeline fitted to the width, a
-  moving playhead, the roll pinned under the header; no role chips); the owner kept the pinning and dropped the
-  rest (see the next entry but one). Nothing is on `main` until the owner approves it; desktop and phone may end up
-  with different designs.
+- **Why the Experience section was redesigned.** The owner found that it did not work on phones and felt detached
+  from the timeline on desktop, but liked the desktop concept and doubted that it could do without sideways
+  scrolling. A first idea was built on a branch and never merged (the whole timeline fitted to the width, a moving
+  playhead, the roll pinned under the header; no role chips); the owner kept the pinning and dropped the rest. What
+  was built instead, and approved, is the next entry but one.
 
 ## 2026-12-07 — Petals and water belong to the Coda; "in the Coda" is the copyright line
 
@@ -418,11 +417,11 @@ From the owner:
 - The Coda's shortcuts would otherwise stop a little short of that line on a screen shorter than the section, and
   nothing would happen; a negative `scroll-margin-top` on the section makes them land at the end of the page.
 
-## 2026-12-07 — Experiment: the roll pins under the header and closes to one row
+## 2026-12-07 — The roll pins under the header and closes to one row
 
-On the branch `experiment/experience-sticky` only, until the owner approves it. It replaces the fit-to-width idea:
-the owner wanted the roll as it is (sideways scrolling, a fixed playhead), but pinned, so a role is read with its
-place on the timeline in sight.
+Built on a branch, approved by the owner and merged into `main` (the last entry of this day). It replaces the
+fit-to-width idea: the owner wanted the roll as it is (sideways scrolling, a fixed playhead), but pinned, so a role
+is read with its place on the timeline in sight.
 
 - **Pinned, then one row.** The roll stays under the header while the section is read. Scrolling on takes its rows
   away until one is left, which stays until the section has gone. A career is linear, so every role fits on one row.
@@ -460,7 +459,7 @@ place on the timeline in sight.
 
 ## 2026-12-07 — The pinned roll is closed by the page's own scrolling
 
-Still on `experiment/experience-sticky`. The owner found the closing "very not smooth, stuttery, and laggy". The
+The owner found the closing "very not smooth, stuttery, and laggy". The
 first build wrote the roll's height from script on every scroll frame: the roll was laid out and painted again each
 frame, and its edge, sized on the main thread, trailed the page, which the browser scrolls by itself. The card's
 cut-off was a clip path rewritten each frame, repainting the card.
@@ -483,8 +482,7 @@ cut-off was a clip path rewritten each frame, repainting the card.
 
 ## 2026-12-07 — A pass over performance; two hint lines removed
 
-On `experiment/experience-sticky` with the Experience redesign. The owner found scrolling laggy in general, most of
-all on a fresh page.
+The owner found scrolling laggy in general, most of all on a fresh page.
 
 - **Why a fresh page was the worst.** Colour is earned by scrolling, and while it rose it was published every frame.
   `--bloom` is a custom property on the root: each change restyled the whole document (3.3 ms measured for style and
@@ -508,8 +506,6 @@ all on a fresh page.
 
 ## 2026-12-07 — How the roll closes, in the owner's words; a measuring mark that drifted
 
-Still on `experiment/experience-sticky`.
-
 - **The rule, as the owner put it:** the rows should not move at all; only the header (the band of months) moves
   down, and pushes any experience content down with it; the collapse happens from the top and none of the bottom
   rows should ever move. That is what was built on 2026-12-07 ("clipped, not squashed"), described then from the
@@ -525,3 +521,13 @@ Still on `experiment/experience-sticky`.
   every step, the bottom key's foot is on the roll's bottom edge throughout, and the top role's note goes down the
   page with the band while the bottom one does not move.
 
+
+## 2026-12-07 — The Experience redesign is approved and merged; the meter says only its figure
+
+- **Approved.** The owner is satisfied with the pinned roll as built in the four entries above; after a review and
+  a tidy of the code it was merged into `main`. It is not released: the live site changes only with the next
+  release.
+- **The meter's hint is gone** (the owner, to make the meter smaller): the words beside the figure ("play a note or
+  scroll to bring the colour in", "every note and every scroll adds a little", "nearly there…") are removed in
+  both languages. The meter is its bar and "n% in colour". With the staff's hint gone as well, nothing on the page
+  now says in words how colour is earned; the page shows it.

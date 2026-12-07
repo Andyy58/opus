@@ -1,13 +1,13 @@
 ---
 // The piano roll's markup (docs/design.md § Sections, "Experience"): the scroller with the keyboard gutter
-// (experience/RollKeys.astro) and one note per role (experience/RollNote.astro), the
-// playhead near the right edge with its date in the band of months, and the right-hand fade. The roll is pinned
-// under the header at its full height, and the section cuts it off from below as the page scrolls on
-// (sections/Experience.astro). Inside, its rows and keys go up under the band of months, at the page's own speed,
-// until the last row is the only one left; nothing is squashed; then the band thins to a strip (--k, --c, written by
-// features/roll/pin.ts; everything vertical here follows them). Shown only once features/roll has
-// taken over the section ([data-live]); it places the notes and draws the month ruler. Without scripts the role
-// list below it is the whole section.
+// (experience/RollKeys.astro) and one note per role (experience/RollNote.astro), the playhead near the right edge
+// with its date in the band of months, and the right-hand fade. The roll is pinned under the header at its full
+// height, and the section cuts it off from below as the page scrolls on (sections/Experience.astro). Inside, its
+// rows and keys are moved up at the page's own speed, so on the page they stand still while the band of months
+// comes down over them, until the last row is the only one left; then the band thins to a strip (--k, --c, written
+// by features/roll/pin.ts; everything vertical here follows them). Shown only once features/roll has taken over
+// the section ([data-live]); it places the notes and draws the month ruler. Without scripts the role list below it
+// is the whole section.
 import { translate, type Locale } from '@/content/i18n';
 import { roles } from '@/content/experience';
 import RollKeys from './RollKeys.astro';
@@ -73,7 +73,8 @@ const { locale } = Astro.props;
     box-sizing: border-box;
     overflow: hidden;
     border-top: 1px solid var(--ink);
-    /* No ground of its own: the page's colour shows through it. */
+    /* It has no ground of its own (the page's colour shows through it), and what it is pinned within lets the
+       pointer through to the page (.rail, sections/Experience.astro): the roll itself takes it. */
     pointer-events: auto;
   }
 

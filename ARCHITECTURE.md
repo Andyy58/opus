@@ -119,7 +119,9 @@ Do these always; do not go further without a measurement.
 - What must keep exactly with the scrolling page (a pinned thing that closes as the page moves, and whatever stands
   against its edge) is placed by the page's own scrolling: sticky positioning and clipping, never a size or position
   written by script each frame, which trails the page. Script may move layers inside it (`will-change: transform`
-  on the few things that move). The Experience roll is the example: `components/sections/Experience.astro`.
+  on the few things that move). The Experience roll is the example: `components/sections/Experience.astro`. Its
+  one exception is recorded in docs/tech-debt.md: where the role's card is cut off under the bar is still written
+  by script.
 - Audio is scheduled on the audio clock; voices are capped; finished nodes are released.
 - Fonts are self-hosted and subset; Chinese uses system faces. A piece's notes load at the
   visitor's first movement and the piano samples when sound is turned on, not with the page.

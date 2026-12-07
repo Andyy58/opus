@@ -1,6 +1,6 @@
 // II. Experience as a piano roll (docs/design.md § Sections). Enhances the section's markup in place: the role list
 // stays the content, the roll (components/experience/Roll.astro) appears above it, pinned under the header while the
-// section is read (pin.ts), and one role shows at a time. The roll scrolls sideways on its own (drag, swipe,
+// section is read (the stylesheet pins it; pin.ts moves what is inside as it closes), and one role shows at a time. The roll scrolls sideways on its own (drag, swipe,
 // two-finger scroll, ← → when focused) and never by itself; the playhead stands near its right edge and the role
 // under it is the one shown. Choosing a role (its chip, its note, the gutter key on its row, or ← →) glides the
 // role's end to the playhead and, when chosen by hand, brings its card up under the roll; holding an arrow key turns
@@ -27,7 +27,7 @@ const HELD_MONTHS_PER_S = 4.5;
 
 interface Parts {
   roll: HTMLElement;
-  pinAt: HTMLElement;
+  room: HTMLElement;
   detail: HTMLElement;
   scroller: HTMLElement;
   track: HTMLElement;
@@ -45,7 +45,7 @@ function find(section: HTMLElement): Parts | null {
   const notes = roles.map((r) => one(`[data-note="${r.id}"]`));
   const parts = {
     roll: one('[data-roll]'),
-    pinAt: one('[data-roll-pin]'),
+    room: one('[data-roll-room]'),
     detail: one('[data-roll-detail]'),
     scroller: one('[data-roll-scroller]'),
     track: one('[data-roll-track]'),
@@ -76,7 +76,7 @@ function run(section: HTMLElement, parts: Parts): void {
   const rows = roles.map((r) => r.roll.row);
   section.dataset['live'] = '';
   const select = new Selection(section, roles);
-  const pin = new Pin(parts.pinAt, roll, parts.detail, section);
+  const pin = new Pin(parts.room, roll, parts.detail, section);
 
   let geo: Layout | null = null;
   let relabel = (): void => {};
@@ -93,7 +93,7 @@ function run(section: HTMLElement, parts: Parts): void {
   let lastMonth = Number.NaN;
   /** The playhead's month at the last frame, kept through a new layout (the old one may be clamped by then). */
   let shownAt = Number.NaN;
-  /** The first frame shows the current role without plucking. */
+  /** The first frame shows the current role without striking it or sounding a beat. */
   let opened = false;
   let stop: (() => void) | null = null;
 
@@ -224,7 +224,7 @@ function run(section: HTMLElement, parts: Parts): void {
   }
 
   // ── Input: record, then let the frame act. ──
-  // Only its width lays the roll out again: its height follows the page's scroll (pin.ts).
+  // Only its width lays the roll out again: its height never changes (it closes by being cut off, pin.ts).
   let width = 0;
   new ResizeObserver(([entry]) => {
     const w = entry?.contentRect.width ?? width;

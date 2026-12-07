@@ -36,7 +36,7 @@ const { locale } = Astro.props;
           </div>
         </div>
       </div>
-      <div class="room" data-roll-pin></div>
+      <div class="room" data-roll-room></div>
       <RoleBar locale={locale} />
       <div class="roles" data-roll-detail>
         <div class="lift">
@@ -85,8 +85,7 @@ const { locale } = Astro.props;
   /* How the roll is pinned and closed. The page's own scrolling does it, so its edge, the bar and the role keep
      together exactly; no script sizes anything here.
        .room     keeps the open roll's place in the page, so the bar and the role start below it. It is also what
-                 features/roll/pin.ts measures from ([data-roll-pin]): how far the page has gone past the roll's own
-                 place, not past a mark beside it that a margin could part from it.
+                 features/roll/pin.ts measures the page's scrolling from ([data-roll-room]).
        .rail     lies over the zone, short of its foot by the bar's room: what the roll is pinned within, so roll and
                  bar leave together when the role's end comes up to them.
        .shutter  as tall as the open roll, and it only cuts off what is outside it. It goes up with the page until
@@ -152,10 +151,19 @@ const { locale } = Astro.props;
   /* Roll and bar have no ground: once they are pinned, what of the role has gone up past the bar's foot is cut off
      there. The roles' box is moved down by that much (--cut, features/roll/pin.ts) and what is in it moved back up
      by the same, so the text stays where it is and the box's top edge, which cuts it off, stays at the bar's foot.
-     Two moves of two layers: nothing is painted again as the page scrolls. */
+     Two moves of two layers: nothing is painted again as the page scrolls. The box, moved down, comes to lie over
+     whatever follows the roles, so the pointer goes through it; only what is in it takes the pointer. */
   :global([data-live]) .roles,
   :global([data-live]) .lift {
     will-change: transform;
+  }
+
+  :global([data-live]) .roles {
+    pointer-events: none;
+  }
+
+  :global([data-live]) .lift {
+    pointer-events: auto;
   }
 
   :global([data-live]) .roles:global(.under) {

@@ -8,8 +8,6 @@ import { monthName, type YearMonth } from '@/content/i18n';
 import { lang } from '@/platform/i18n';
 
 export interface Layout extends Geometry {
-  /** Visible width of the roll, px. */
-  readonly width: number;
   /** Furthest the roll scrolls: the playhead at "now". */
   readonly max: number;
   /** Track x of month `t`. */
@@ -85,5 +83,5 @@ export function layout(
     el.style.setProperty('--row', String(rows[i] ?? 0));
   });
 
-  return { layout: { ...geo, width, max, x }, relabel: () => relabel(labels) };
+  return { layout: { ...geo, max, x }, relabel: () => relabel(labels) };
 }

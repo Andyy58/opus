@@ -23,3 +23,7 @@ One line each: what the shortcut is, and what would retire it. Remove the line w
 - Umami's tracker is proxied unpinned (whatever `cloud.umami.is/script.js` serves) → acceptable for a first-party
   analytics script from the chosen provider; pin or self-host it if it ever misbehaves.
 - The Experience roll's last stretch of closing (`--c`: the band of months thinning, the row, notes and logos growing smaller) changes sizes inside the roll each scroll frame rather than moving layers. It is short (24 px of scroll) and measured under 1 ms a frame; turn it into moves if it ever shows.
+- Where the role's card is cut off under the pinned bar (`--cut`, `features/roll/pin.ts`) is written by script each
+  scroll frame, against ARCHITECTURE.md § Performance: in a fast scroll the edge can trail the bar by a frame, a few
+  pixels of text inside the bar's foot → cut it off by the page's own scrolling (a clipping box pinned under the
+  bar), or give roll and bar a ground, if it ever shows.
