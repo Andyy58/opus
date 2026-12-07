@@ -33,22 +33,35 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
     background: var(--paper);
   }
 
-  /* The keys go up with the rows. What covers them stops short of the band's foot by half a black key, so the black
-     key of the row that is left stands whole, between the band and its row. */
-  .gut::before {
+  /* The keys go up with the rows, under two covers. Over the black keys' side the cover stops short of the band's
+     foot by half a black key, so the black key of the row that is left stands whole, between the band and its row;
+     beside them it reaches the foot, so no white key shows above it (a lit one would). */
+  .gut::before,
+  .gut::after {
     content: '';
     position: absolute;
-    inset: 0 0 auto;
+    top: 0;
     z-index: 2;
-    height: calc(var(--axis) - var(--rowh) * 0.22 - 1px);
     background: var(--paper);
+  }
+
+  .gut::before {
+    left: 0;
+    width: 62%;
+    height: calc(var(--band) - var(--rowh) * 0.22);
+  }
+
+  .gut::after {
+    left: 62%;
+    right: 0;
+    height: var(--band);
   }
 
   .keys {
     display: flex;
     flex-direction: column;
     height: calc(var(--rows) * var(--rowh));
-    margin-top: var(--axis);
+    margin-top: var(--band);
     transform: translateY(calc(-1 * var(--up)));
   }
 

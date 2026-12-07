@@ -439,4 +439,10 @@ place on the timeline in sight.
 - **Choosing moves the page too.** A role chosen by hand glides the roll and brings the card's start right under
   the roll. The chips of the role before and after, at the sides of the card, are gone (the owner agreed): the
   roll is always in sight now.
+- **Closed further, and the chips pinned.** The owner liked it but found the closed roll still tall, and wanted the
+  role chips under the timeline and always in reach. After the rows are gone the band of months thins from 30 px to
+  14 (22 to 12 on phones), keeping the years and dropping the months' names and the playhead's date, which the
+  card states anyway; the row keeps its height, because the keys are not to be squashed. The chips and the step
+  buttons moved from above the roll into the pinned slot under it, on one line, smaller (28 px; 26 on phones,
+  logos only). Closed, roll and bar take about 100 px under the header on desktop, 90 on phones.
 - **Phones** have the same design, smaller; the owner is open to a different one there.

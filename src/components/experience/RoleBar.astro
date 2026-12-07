@@ -1,0 +1,173 @@
+---
+// The roles' bar (docs/design.md § Sections, "Experience"): a chip for each role and, once features/roll has taken
+// the section over ([data-live]), the ← "Play through" → buttons. It stands right under the piano roll and is pinned
+// with it (sections/Experience.astro), so a role can be chosen from anywhere in the section. It is one line, never
+// wrapped: its height is part of the pinned slot's. Without scripts the chips are links to the roles in the list.
+import { translate, type Locale } from '@/content/i18n';
+import { roles } from '@/content/experience';
+import RoleLogo from './RoleLogo.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<div class="xbar" data-reveal>
+  <nav class="chips" aria-label={translate(locale, 'roll.roles')} data-i18n-attr="aria-label:roll.roles">
+    {roles.map((role) => (
+      <a href={`#role-${role.id}`} data-chip={role.id}>
+        <RoleLogo role={role} size={20} />
+        <span class="mono" lang="en">
+          {role.org}
+        </span>
+      </a>
+    ))}
+  </nav>
+  <div class="xctl mono">
+    <button
+      class="round"
+      type="button"
+      aria-label={translate(locale, 'roll.prev')}
+      data-i18n-attr="aria-label:roll.prev"
+      data-roll-prev
+      data-no-ripple
+    >
+      ←
+    </button>
+    <button class="round" type="button" data-roll-play data-no-ripple>
+      <span aria-hidden="true" data-roll-icon>
+        ▶
+      </span>
+      <span class="lb" data-i18n="roll.playThrough">
+        {translate(locale, 'roll.playThrough')}
+      </span>
+    </button>
+    <button
+      class="round"
+      type="button"
+      aria-label={translate(locale, 'roll.next')}
+      data-i18n-attr="aria-label:roll.next"
+      data-roll-next
+      data-no-ripple
+    >
+      →
+    </button>
+  </div>
+</div>
+
+<style>
+  .xbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: var(--chiph);
+    margin: var(--bargap) 0 0;
+    pointer-events: auto;
+  }
+
+  .chips {
+    display: flex;
+    gap: 5px;
+  }
+
+  .chips > :global(*) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    box-sizing: border-box;
+    height: var(--chiph);
+    padding: 0 11px 0 3px;
+    border: 1px solid var(--rule);
+    border-radius: 99px;
+    background: none;
+    color: var(--mute);
+    text-decoration: none;
+    transition:
+      color 0.25s,
+      border-color 0.25s,
+      background 0.25s,
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .chips .mono {
+    font-size: 10px;
+  }
+
+  .chips > :global(*:hover) {
+    color: var(--ink);
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .chips > :global([aria-pressed='true']) {
+    color: var(--paper);
+    background: var(--hi);
+    border-color: var(--hi);
+  }
+
+  .chips :global(.logo) {
+    border-width: 1px;
+  }
+
+  .xctl {
+    display: none;
+  }
+
+  :global([data-live]) .xctl {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .xctl .round {
+    height: var(--chiph);
+    min-width: var(--chiph);
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  /* Play through: the sign and its words, evenly set in. */
+  .xctl [data-roll-play] {
+    padding: 0 14px 0 12px;
+  }
+
+  .xctl [data-roll-icon] {
+    font-size: 0.8em;
+    line-height: 1;
+  }
+
+  /* Where the line is short, the play button is its sign alone (its words stay for assistive tech). */
+  @media (max-width: 1000px) {
+    .xctl .lb {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .xctl [data-roll-play] {
+      padding: 0 8px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .chips > :global(*) {
+      padding: 0 3px;
+    }
+
+    /* The name stays readable for assistive tech; the logo is what shows. */
+    .chips .mono {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+</style>

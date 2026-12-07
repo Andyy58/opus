@@ -1,9 +1,10 @@
 // The roll pinned under the header (docs/design.md § Sections, "Experience"). It stands in a sticky slot whose
 // height never changes; as the page scrolls past the point where it pins, the roll's rows go up under its band of
-// months until one is left with every role on it (--k, 0 → 1, over exactly the distance the rows give up), so the
-// role below stays against its bottom edge the whole way, and the single row stays pinned until the section has
-// gone. The stylesheet moves the rows (components/experience/Roll.astro); this only writes --k, and --cut on the
-// roles: the roll has no ground of its own, so what has passed its bottom edge is cut off there. Choosing a role
+// months until one is left with every role on it (--k, 0 → 1, over exactly the distance the rows give up), and
+// then the band thins to a strip (--c, 0 → 1, over what the band gives up), so the role below stays against the
+// slot's bottom edge the whole way, and the closed roll stays pinned until the section has gone. The stylesheet moves
+// the rows and the band (components/experience/Roll.astro); this only writes --k and --c, and --cut on the roles:
+// the roll has no ground of its own, so what has passed the slot's bottom edge is cut off there. Choosing a role
 // also brings its card up to the roll. The scroll listener only records; the frame reads and writes.
 import { onFrame } from '@/platform/frame';
 import { reducedMotion } from '@/stage';
@@ -13,11 +14,13 @@ import { reducedMotion } from '@/stage';
 export type Bring = 'into' | 'up';
 
 export class Pin {
-  /** Header height (where the roll pins) and the distance it takes to close the rows up, px. */
+  /** Header height (where the roll pins), the distance the rows take to leave and the band to thin, px. */
   private pin = 0;
-  private span = 0;
-  /** The --k last written; -1 before the first. */
+  private rows = 0;
+  private band = 0;
+  /** The --k and --c last written; -1 before the first. */
   private k = -1;
+  private c = -1;
   /** The --cut last written, px. */
   private cut = -1;
   private want: Bring | null = null;
@@ -39,8 +42,9 @@ export class Pin {
     const css = getComputedStyle(this.roll);
     const px = (name: string): number => Number.parseFloat(css.getPropertyValue(name)) || 0;
     this.pin = px('--pin');
-    this.span = (px('--rows') - 1) * px('--rowh');
-    this.k = -1;
+    this.rows = (px('--rows') - 1) * px('--rowh');
+    this.band = px('--axis') - px('--axis2');
+    this.k = this.c = -1;
     this.cut = -1;
     this.wake();
   }
@@ -58,15 +62,23 @@ export class Pin {
   private frame(): void {
     this.stop?.();
     this.stop = null;
-    // How far the page is past the point where the roll pins: 0 as it pins, `span` once it is one row.
+    // How far the page is past the point where the roll pins: 0 as it pins, `rows` once it is one row, `span`
+    // once the band is thin too.
     const d = this.pin - this.at.getBoundingClientRect().top;
-    const k = this.span > 0 ? Math.max(0, Math.min(1, d / this.span)) : 0;
+    const span = this.rows + this.band;
+    const part = (from: number, len: number): number => (len > 0 ? Math.max(0, Math.min(1, (d - from) / len)) : 0);
+    const k = part(0, this.rows);
+    const c = part(this.rows, this.band);
     if (Math.abs(k - this.k) > 1e-4) {
       this.k = k;
       this.roll.style.setProperty('--k', k.toFixed(4));
     }
-    // Past the single row, the roles go on up behind the roll: that much of them is cut off.
-    const cut = Math.max(0, Math.round(d - this.span));
+    if (Math.abs(c - this.c) > 1e-4) {
+      this.c = c;
+      this.roll.style.setProperty('--c', c.toFixed(4));
+    }
+    // Past the closed roll, the roles go on up behind it: that much of them is cut off.
+    const cut = Math.max(0, Math.round(d - span));
     if (cut !== this.cut) {
       this.cut = cut;
       if (cut > 0) this.detail.style.setProperty('--cut', `${cut}px`);
@@ -76,7 +88,7 @@ export class Pin {
     const want = this.want;
     this.want = null;
     if (!want) return;
-    const to = want === 'into' ? Math.max(0, Math.min(this.span, d)) : Math.min(this.span, d);
+    const to = want === 'into' ? Math.max(0, Math.min(span, d)) : Math.min(span, d);
     if (Math.abs(to - d) < 1) return;
     scrollTo({ top: scrollY + to - d, behavior: reducedMotion.get() ? 'instant' : 'smooth' });
   }

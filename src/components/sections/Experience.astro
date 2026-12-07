@@ -1,15 +1,15 @@
 ---
 // II. Experience (docs/design.md § Sections): the movement head, the role chips, and every role in full. That list is
-// the whole section without scripts. features/roll enhances it in place ([data-live] on the section): the chips
-// become buttons, the controls, the hint and the piano roll (experience/Roll.astro, pinned under the header while the
-// section is read) appear, and the roles stack so one shows at a time right below the roll, with a plucked string
-// along its top edge.
+// the whole section without scripts. features/roll enhances it in place ([data-live] on the section): the hint and
+// the piano roll (experience/Roll.astro) appear, the chips under it (experience/RoleBar.astro) become buttons and
+// gain the step buttons, roll and bar are pinned under the header while the section is read, and the roles stack so
+// one shows at a time right below them, with a plucked string along its top edge.
 import type { Locale } from '@/content/i18n';
 import { roles, rollSpan } from '@/content/experience';
 import { translate } from '@/content/i18n';
 import MovementHead from '../MovementHead.astro';
 import Role from '../experience/Role.astro';
-import RoleLogo from '../experience/RoleLogo.astro';
+import RoleBar from '../experience/RoleBar.astro';
 import Roll from '../experience/Roll.astro';
 
 interface Props {
@@ -29,52 +29,14 @@ const { locale } = Astro.props;
 >
   <div class="wrap xwrap" style={`--rows: ${rollSpan.rows}`}>
     <MovementHead locale={locale} id="experience" />
-    <div class="xbar" data-reveal>
-      <nav class="chips" aria-label={translate(locale, 'roll.roles')} data-i18n-attr="aria-label:roll.roles">
-        {roles.map((role) => (
-          <a href={`#role-${role.id}`} data-chip={role.id}>
-            <RoleLogo role={role} size={26} />
-            <span class="mono" lang="en">
-              {role.org}
-            </span>
-          </a>
-        ))}
-      </nav>
-      <div class="xctl mono">
-        <button
-          class="round"
-          type="button"
-          aria-label={translate(locale, 'roll.prev')}
-          data-i18n-attr="aria-label:roll.prev"
-          data-roll-prev
-          data-no-ripple
-        >
-          ←
-        </button>
-        <button class="round" type="button" data-roll-play data-no-ripple>
-          <span aria-hidden="true" data-roll-icon>
-            ▶
-          </span>
-          <span class="lb" data-i18n="roll.playThrough">
-            {translate(locale, 'roll.playThrough')}
-          </span>
-        </button>
-        <button
-          class="round"
-          type="button"
-          aria-label={translate(locale, 'roll.next')}
-          data-i18n-attr="aria-label:roll.next"
-          data-roll-next
-          data-no-ripple
-        >
-          →
-        </button>
-      </div>
-    </div>
     <p class="mono cap" data-i18n="roll.hint">
       {translate(locale, 'roll.hint')}
     </p>
-    <Roll locale={locale} />
+    <div class="pinat" data-roll-pin></div>
+    <div class="slot">
+      <Roll locale={locale} />
+      <RoleBar locale={locale} />
+    </div>
     <div class="roles" data-roll-detail>
       <canvas aria-hidden="true" data-roll-string></canvas>
       {roles.map((role, i) => (
@@ -95,88 +57,46 @@ const { locale } = Astro.props;
     padding: clamp(70px, 11vh, 140px) 0;
   }
 
-  /* The pinned roll's measures (experience/Roll.astro): the header it pins under, its band of months, a row, a note. */
+  /* The pinned roll's measures (experience/Roll.astro): the header it pins under, its band of months open and
+     thinned (--axis, --axis2), a row, a note; and the roles' bar under it (experience/RoleBar.astro): the room
+     above it, its height, the room below. */
   .xwrap {
     --pin: 74px;
     --axis: 30px;
+    --axis2: 14px;
     --rowh: 36px;
     --noteh: 32px;
+    --bargap: 8px;
+    --chiph: 28px;
+    --barfoot: 14px;
+    /* How far the roll closes: the rows that leave, then the band thinning. */
+    --shut: calc((var(--rows) - 1) * var(--rowh) + var(--axis) - var(--axis2));
   }
 
-  .xbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px 20px;
-    margin-top: 26px;
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .chips > :global(*) {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 5px 14px 5px 5px;
-    border: 1px solid var(--rule);
-    border-radius: 99px;
-    background: none;
-    color: var(--mute);
-    text-decoration: none;
-    transition:
-      color 0.25s,
-      border-color 0.25s,
-      background 0.25s,
-      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .chips > :global(*:hover) {
-    color: var(--ink);
-    border-color: var(--ink);
-    transform: translateY(-2px);
-  }
-
-  .chips > :global([aria-pressed='true']) {
-    color: var(--paper);
-    background: var(--hi);
-    border-color: var(--hi);
-  }
-
-  .chips :global(.logo) {
-    border-width: 1px;
-  }
-
-  .xctl,
   .cap,
   canvas {
     display: none;
   }
 
-  :global([data-live]) .xctl {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  /* Play through: the sign and its words, evenly set in. */
-  .xctl [data-roll-play] {
-    padding: 0 18px 0 16px;
-  }
-
-  .xctl [data-roll-icon] {
-    font-size: 0.8em;
-    line-height: 1;
-  }
-
   :global([data-live]) .cap {
     display: block;
-    margin: 14px 0 16px;
+    margin: 22px 0 14px;
     color: var(--mute);
+  }
+
+  /* Where the roll pins: under the header, the roles' bar right below it. With the roll at work the slot keeps the
+     height of the open roll, so nothing below moves while the roll closes; without scripts it is only the chips. */
+  .slot {
+    margin-top: 22px;
+  }
+
+  :global([data-live]) .slot {
+    position: sticky;
+    top: var(--pin);
+    z-index: 6;
+    height: calc(var(--axis) + var(--rowh) * var(--rows) + 2px + var(--bargap) + var(--chiph) + var(--barfoot));
+    margin-top: 0;
+    pointer-events: none;
   }
 
   .roles {
@@ -196,17 +116,17 @@ const { locale } = Astro.props;
     clip-path: inset(var(--cut) -100vmax -100vmax);
   }
 
-  /* The pinned roll's slot keeps the height of the open roll, so the single row would leave while the last
-     (rows - 1) × rowh of the card were still showing. This tail lets it stay pinned until the card's end reaches it,
+  /* The slot keeps the height of the open roll, so the closed roll would leave while the last of the card (as much
+     as the roll closes, --shut) were still showing. This tail lets it stay pinned until the card's end reaches it,
      and the negative margin gives the room back, so the section is no taller. */
   :global([data-live]).pad .xwrap {
-    margin-bottom: calc((1 - var(--rows)) * var(--rowh));
+    margin-bottom: calc(-1 * var(--shut));
   }
 
   :global([data-live]).pad .xwrap::after {
     content: '';
     display: block;
-    height: calc((var(--rows) - 1) * var(--rowh));
+    height: var(--shut);
   }
 
   :global([data-live]) canvas {
@@ -223,30 +143,11 @@ const { locale } = Astro.props;
     .xwrap {
       --pin: 72px;
       --axis: 22px;
+      --axis2: 12px;
       --rowh: 28px;
       --noteh: 26px;
-    }
-
-    .chips > :global(*) {
-      padding: 4px;
-    }
-
-    /* The name stays readable for assistive tech; the logo is what shows. */
-    .chips .mono,
-    .xctl .lb {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-
-    .chips :global(.logo) {
-      --size: 30px !important;
-    }
-
-    .xctl [data-roll-play] {
-      padding: 0 12px;
+      --chiph: 26px;
+      --barfoot: 12px;
     }
   }
 </style>

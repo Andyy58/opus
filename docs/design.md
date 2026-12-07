@@ -113,12 +113,14 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   there is empty roll. The playhead stands near the roll's right edge, so the roll shows what came before it; it
   opens at today, showing the newest role. Company logos are the noteheads. Each role's pill fills to show progress
   through it. The keyboard gutter is wide enough to read as a keyboard, and a key chooses the role on its row.
-  - *Pinned.* While the section is read the roll stays under the header, the role showing right below it. As the
-    page scrolls on, the roll's rows and keys go up under its band of months at the page's own speed, cut off there,
+  - *Pinned.* While the section is read the roll stays under the header, with the roles' bar right under it (a
+    small chip for each role, and the ← "Play through" → buttons) and the role showing below that. As the page
+    scrolls on, the roll's rows and keys go up under its band of months at the page's own speed, cut off there,
     never squashed; each role rides its row and is caught on the top one. What is left is one row with every role on
-    it, and one white key with its black key standing whole between the band and the row. That row stays until the
-    section has gone. The roll has no ground of its own: the page's colour shows through it, and the role beneath
-    is cut off at its bottom edge.
+    it, and one white key with its black key standing whole between the band and the row. Then the band of months
+    thins to a strip: the months' names and the playhead's date go, the years stay, small. The closed roll and the
+    bar stay until the section has gone. Neither has a ground of its own: the page's colour shows through, and the
+    role beneath is cut off at the bar's foot.
   - *Choosing.* A role is chosen by its chip, its note, its key, or the ← → buttons: the roll glides until the role's
     end is at the playhead, and the page moves so the role's card starts right under the roll. Past the first role
     ← goes to the start of the roll; past the last, → goes to today.
