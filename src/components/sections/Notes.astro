@@ -109,14 +109,22 @@ const ensemble = [
     line-height: 1.45;
   }
 
-  /* The greeting the bio opens with is set large, the paragraph running round it. */
+  /* The greeting the bio opens with is set large and in italics (Chinese stays upright), the paragraph running
+     round it. */
   .drop {
     float: left;
-    padding: 0.06em 0.04em 0 0;
+    padding: 0.06em 0.12em 0 0;
     color: var(--accent-live);
     font-size: 4.1em;
+    font-style: italic;
     font-weight: 500;
     line-height: 0.8;
+  }
+
+  /* Two Chinese characters are far wider than "Hi": smaller, so they do not take half a phone's width. */
+  .drop:lang(zh) {
+    font-size: 3em;
+    line-height: 1;
   }
 
   .bio a {

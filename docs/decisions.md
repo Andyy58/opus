@@ -598,3 +598,9 @@ From the owner, who is setting the page's spacing by the type itself:
   dictionary entry (`notes.bioOpen`), and the first paragraph carries on from the comma.
 - **A role's job title is a bit smaller** (the owner): about 15%, 24.5 px on a desktop where it was 29, 19 px at
   its smallest where it was 21. It still stands above the points under it (20 px).
+- **A role's company name is a bit smaller too** (what the owner meant by "job titles"; the job title's new size
+  stays): about 14%, 86 px on a desktop where it was 101, 40 px at its smallest where it was 46.
+- **The bio's "Hi" is in italics**, with more room between it and the text. Upright, the two large letters looked
+  wrong to the owner, who asked for another font; the italic of the page's own face was tried first, since a new
+  face would be a new download and a third voice on the page. In Chinese 你好 stays upright (Chinese is never
+  slanted) and is set smaller, three times the text's size, because two characters are far wider than "Hi".
