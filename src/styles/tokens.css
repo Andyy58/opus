@@ -18,9 +18,9 @@
   /* The seal's vermilion. */
   --accent: #b92d1a;
 
-  /* The accent the page earns as it blooms: the owner's orchid pink at full colour (the prototype's was a rose,
-     #d03e68). --bloom-hi below is the same colour. */
-  --bloom-accent: #dd87d9;
+  /* The accent the page earns as it blooms: a flamingo pink, warm and with no blue in it, as deep as it can be
+     and still be that pink (the prototype's was a darker raspberry, #d03e68). --bloom-hi below is the same. */
+  --bloom-accent: #ee6a77;
 
   /* Grounds that must stay pure white: logo discs (logos are drawn for white), and SVG masks (white keeps, black cuts). */
   --logo-ground: #fff;
@@ -65,6 +65,40 @@
   --text-small: 11px;
   --leading: 1.45;
 
+  /* The two faces' measures as shares of the font size, read from the fonts: ascent and descent (what a line box
+   * is built from), a capital's height, and a lowercase o. Where text is set against rules by its capitals (a works
+   * row, the room between sections), the room a line adds above a capital or below the baseline comes from these. */
+  --serif-ascent: 0.924;
+  --serif-descent: 0.287;
+  --serif-cap: 0.625;
+  --serif-o: 0.412;
+  /* How far a descender (a g) goes below the baseline. */
+  --serif-drop: 0.281;
+  --mono-ascent: 1.025;
+  --mono-descent: 0.275;
+  --mono-cap: 0.698;
+
+  /* A line of small mono text (--text-small, --leading): from its top to the top of a capital, and from its
+   * baseline to its foot. */
+  --mono-over: calc(
+    var(--text-small) *
+      ((var(--leading) - var(--mono-ascent) - var(--mono-descent)) / 2 + var(--mono-ascent) - var(--mono-cap))
+  );
+  --mono-under: calc(
+    var(--text-small) * ((var(--leading) - var(--mono-ascent) - var(--mono-descent)) / 2 + var(--mono-descent))
+  );
+
+  /* A movement's heading (line-height 1), and the room between sections: two of the heading's capitals from the
+   * end of one section to the top of the next one's first capitals. --heading-over is from the heading's line top
+   * to its capitals' top. */
+  --heading: clamp(34px, 4.6vw, 62px);
+  --heading-over: calc(
+    var(--heading) * ((1 - var(--serif-ascent) - var(--serif-descent)) / 2 + var(--serif-ascent) - var(--serif-cap))
+  );
+  --section-room: calc(var(--heading) * var(--serif-cap) * 2);
+  /* The fixed header's height: a shortcut to a section lands with the section's top at the header's foot. */
+  --header: 72px;
+
   /* Space. */
   --space-1: 4px;
   --space-2: 8px;
@@ -103,7 +137,7 @@
   --wash-lilac: rgb(224 192 226 / 34%);
   --petal-grey: #9e968c;
   --water: #467cb0;
-  --bloom-hi: #dd87d9;
+  --bloom-hi: #ee6a77;
 }
 
 [data-theme='dark'] {
@@ -114,7 +148,7 @@
   --wash-lilac: rgb(224 192 226 / 34%);
   --petal-grey: #9e968c;
   --water: #467cb0;
-  --bloom-hi: #dd87d9;
+  --bloom-hi: #ee6a77;
 }
 
 /* ── Bottom bar (plan 001 M5): the programme's drop shadow (the prototype's ink at half strength). */

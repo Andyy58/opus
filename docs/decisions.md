@@ -532,16 +532,20 @@ The owner found scrolling laggy in general, most of all on a fresh page.
   both languages. The meter is its bar and "n% in colour". With the staff's hint gone as well, nothing on the page
   now says in words how colour is earned; the page shows it.
 
-## 2026-12-07 — The accent is the owner's orchid pink
+## 2026-12-07 — The accent is a flamingo pink
 
 The rose the page's highlights turn to at full colour (`--bloom-accent`, and `--bloom-hi`, the same colour for the
-stage) was the prototype's `#d03e68`. The owner asked for a warmer pink; a first try (`#d43f56`, the same rose
-turned towards red) did not match the theme for them, and they picked `#dd87d9` themselves, an orchid pink close
-to the wash's lilac and rose, to try. It is much lighter than the rose: about 2.4 to 1 against the paper, where
-the rose was 4.4. Large titles and filled shapes (the selected chip, the playhead, the meter's bar) carry it; small
-labels in it (section numerals, "Now playing", the selected chip's name in paper on pink) are faint. If it stays, a
-darker shade of the same hue for small text is the way to keep both. The seal's vermilion, the wash and the petals
-are not changed.
+stage) was the prototype's `#d03e68`. The owner asked for a warmer pink that fits the background wash, and four
+were tried on the page before one stayed:
+
+- `#d43f56`, the same rose turned towards red: did not match the theme.
+- `#dd87d9`, an orchid the owner picked: "looks weird" on the page, and too light to read small.
+- `#e0607c`, the wash's own rose deepened: "too blue".
+- **`#ee6a77`, a flamingo pink** (the owner's word), with almost no blue in it: the one in use.
+
+It is lighter than the prototype's rose, about 2.9 to 1 against the paper where that was 4.4, so small labels in it
+(section numerals, "Now playing", the selected chip's name) are fainter than they were; a deeper shade would no
+longer be flamingo. The seal's vermilion, the wash and the petals are not changed.
 
 ## 2026-12-07 — No rule above a movement's heading; a smaller name in the hero
 
@@ -571,3 +575,24 @@ From the owner:
   not meet. Phones are unchanged. The lines used to be held fast from the left edge to the time signature; now
   they are held only from the clef to the time signature (`Str.heldFrom`), so the empty lines on the left swing
   when strummed, like those on the right.
+
+## 2026-12-07 — Spacing is measured in capitals; the Coda's third line; "Hi" set large
+
+From the owner, who is setting the page's spacing by the type itself:
+
+- **A works row is measured in the title's capitals.** One capital from the rule above to the top of the title's
+  capitals; one from the tags' baseline to the rule below; a lowercase o of the title between the title's baseline
+  and the tags' capitals. A browser places lines by their boxes, not by their letters, so the two faces' measures
+  (ascent, descent, capital height, lowercase o, descender) are written down in `tokens.css`, read from the fonts,
+  and the paddings are worked out from them. An open row keeps the same top; its description follows the tags.
+- **Between sections: two capitals of a movement's heading**, from the end of one section to the top of the next
+  one's first capitals, everywhere (it was 280 px between Experience and Works, 160 between Works and Notes, and
+  more before the Coda). Sections no longer add room at their own end. I took "two capital letters" to mean the
+  heading's own capitals (78 px on a desktop), not the works titles' (65 px). A shortcut to a section now lands with
+  the section's top at the header's foot, since the heading would otherwise land under the header.
+- **The Coda's invitation.** More room between its lines (line height 1.1, was 1); no full stop, in Chinese too; the
+  last line was tried upright and went back to italics; it stands a little closer to the line above (the lines are
+  blocks with their own heights now, not one paragraph with breaks). The links stand a lowercase o of the
+  invitation below the foot of the g in "together". The footer came 22 px closer, to give back some of the height.
+- **The bio's greeting is set large**, the whole "Hi" (你好 in Chinese) rather than the first letter. It is its own
+  dictionary entry (`notes.bioOpen`), and the first paragraph carries on from the comma.

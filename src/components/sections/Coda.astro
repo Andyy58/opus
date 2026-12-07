@@ -36,9 +36,7 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
     </p>
     <h2 id="coda-title" data-reveal>
       <span data-i18n="coda.lines.0">{t('coda.lines.0')}</span>
-      <br />
       <span data-i18n="coda.lines.1">{t('coda.lines.1')}</span>
-      <br />
       <em data-i18n="coda.lines.2">{t('coda.lines.2')}</em>
     </h2>
     <div class="links" data-reveal data-links>
@@ -75,7 +73,17 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
     /* The shortcuts to the Coda land at the end of the page, where the copyright line shows, even on a screen a
        little shorter than the section: a negative margin asks for a landing point further down. */
     scroll-margin-top: -40vh;
-    padding: clamp(80px, 14vh, 170px) 0 clamp(70px, 10vh, 120px);
+    /* Its label's capitals stand two heading capitals below the end of the section before, as every section's
+       first line does (tokens.css). */
+    padding: calc(var(--section-room) - var(--mono-over)) 0 clamp(70px, 10vh, 120px);
+
+    /* The invitation's size and its lines' heights (the last line stands a little closer to the one above it),
+       and the links' size: the links are placed from the invitation's last descender (see .links). */
+    --say: clamp(54px, 10vw, 150px);
+    --say-lh: 1.1;
+    --say-last: 0.94;
+    --link: clamp(22px, 2.2vw, 30px);
+
     overflow: hidden;
     text-align: center;
   }
@@ -91,20 +99,28 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
 
   h2 {
     margin-top: 14px;
-    font-size: clamp(54px, 10vw, 150px);
+    font-size: var(--say);
     font-weight: 500;
-    /* Tight, but loose enough that a descender never touches the ascender under it ("play" over "something"). */
-    line-height: 1;
     letter-spacing: -0.02em;
+  }
+
+  /* Each line is a block with its own height: tight, but with clear room between a descender and the ascender
+     under it ("play" over "something"). */
+  h2 span,
+  h2 em {
+    display: block;
+    line-height: var(--say-lh);
   }
 
   h2 em {
     color: var(--accent-live);
+    line-height: var(--say-last);
   }
 
-  /* Chinese glyphs fill the em box; the display leading would make the lines collide. */
-  h2:lang(zh) {
-    line-height: 1.12;
+  /* Chinese glyphs fill the em box: closer lines would collide, so all three keep one height. */
+  section:lang(zh) {
+    --say-lh: 1.12;
+    --say-last: 1.12;
   }
 
   .links {
@@ -112,7 +128,18 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
     flex-wrap: wrap;
     justify-content: center;
     gap: clamp(18px, 4vw, 54px);
-    margin-top: 44px;
+    /* From the foot of the invitation's last descender (the g of "together") to the top of the links' capitals is
+       a lowercase o of the invitation: that, less what the last line's box and a link's own box already put
+       between them (a link has 4px above its line). */
+    margin-top: calc(
+      var(--say) *
+        (
+          var(--serif-o) + var(--serif-drop) - (var(--say-last) - var(--serif-ascent) - var(--serif-descent)) / 2 -
+            var(--serif-descent)
+        ) -
+        4px - var(--link) *
+        ((var(--leading) - var(--serif-ascent) - var(--serif-descent)) / 2 + var(--serif-ascent) - var(--serif-cap))
+    );
   }
 
   /* A sign, the word, and under them a rule that is a string. On hover or focus the colour fades in, the sign and
@@ -123,7 +150,7 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
     align-items: center;
     gap: 0.42em;
     padding: 4px 2px 9px;
-    font-size: clamp(22px, 2.2vw, 30px);
+    font-size: var(--link);
     text-decoration: none;
     transition: color 0.45s;
   }

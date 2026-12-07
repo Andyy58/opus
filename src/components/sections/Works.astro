@@ -14,7 +14,7 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<section id="works" class="pad" data-movement="works" aria-labelledby="works-title">
+<section id="works" class="movement" data-movement="works" aria-labelledby="works-title">
   <div class="wrap">
     <MovementHead locale={locale} id="works" />
     <div class="works" data-works>
@@ -32,10 +32,6 @@ const { locale } = Astro.props;
 </script>
 
 <style>
-  .pad {
-    padding: clamp(70px, 11vh, 140px) 0;
-  }
-
   .works {
     margin-top: 38px;
   }

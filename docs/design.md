@@ -108,7 +108,9 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 ## Sections
 
 - Each movement after the first opens with its numeral, its title and its marking, with nothing ruled above them:
-  the space between sections is what parts them.
+  the space between sections is what parts them. That space is the same everywhere: from the end of one section to
+  the top of the capitals the next one opens with is two capitals of a movement's heading. A shortcut to a section
+  lands with the section's top at the header's foot.
 - **Overture (hero).** The name, one line of description, and a staff that is both the nav (four noteheads, the
   current piece's first four notes, labelled with the sections) and an instrument. On a wide screen the clef and
   the noteheads are gathered towards the middle, so the staff runs on empty at both ends; the empty lines can be
@@ -147,13 +149,19 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   rows
   open to a description and link, one at a time, the first open to begin with. Beside the title, everything in a
   row stands on the title's baseline: the number, the year, and the incipit, whose bottom line is on it and whose
-  staff is exactly as tall as the title's capitals (on a phone the incipit goes under the title instead). Row rules are strings that can be
+  staff is exactly as tall as the title's capitals (on a phone the incipit goes under the title instead). A row is
+  measured in those capitals: one capital from the rule above to the top of the title's capitals, one from the
+  tags' baseline to the rule below, and a lowercase o of the title between its baseline and the tags' capitals. Row rules are strings that can be
   plucked; a mouse crossing a row plucks its rule and plays a beat, and resting on the catalogue plays.
-- **Notes.** A short bio in the owner's voice, set a little smaller than display text and ending by pointing to the
+- **Notes.** A short bio in the owner's voice, opening with its greeting ("Hi") set large with the text running
+  round it, set a little smaller than display text and ending by pointing to the
   Coda for contact (no outside links in the prose), a Studies card (the university seal, degree, dates), and Ensemble
   (six short lists, each under its label: languages, libraries and frameworks, databases and search, tools and
   infrastructure, software and systems, AI and ML). No instrument lists, key changes or tune pickers here.
-- **Coda.** The invitation and links, and the opus number small near the bottom ("Op. 01"). Each link has its sign
+- **Coda.** The invitation in three lines with no full stop, the last in italics and the accent colour, standing a
+  little closer to the line above it than the first two stand to each other; then the links, the top of their
+  capitals a lowercase o of the invitation below the foot of its last descender; and the opus number small near the
+  bottom ("Op. 01"). Each link has its sign
   (GitHub, LinkedIn, a sheet for the résumé) and a rule that is a string: a cursor coming onto it plucks the rule,
   lifts the sign with the word and plays a beat. Under the links, one short line, chosen afresh at each visit from a few. Behind the text, a
   faint pixel-art duet: a violinist at the left, a pianist at the right. It comes when the page is in the Coda

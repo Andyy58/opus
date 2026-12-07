@@ -20,7 +20,7 @@ const { locale } = Astro.props;
 
 <section
   id="experience"
-  class="pad"
+  class="movement"
   data-movement="experience"
   data-mark-lang="it"
   aria-labelledby="experience-title"
@@ -56,10 +56,6 @@ const { locale } = Astro.props;
 </script>
 
 <style>
-  .pad {
-    padding: clamp(70px, 11vh, 140px) 0;
-  }
-
   /* The pinned roll's measures (experience/Roll.astro): the header it pins under; its band of months, a row, a note
      and a note's logo, each open and closed (--axis and --axis2, and so on); and the roles' bar under it
      (experience/RoleBar.astro): the room above it, its height, the room below. */

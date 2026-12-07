@@ -199,8 +199,10 @@ export const en = {
     },
   },
   notes: {
+    /** The greeting the bio opens with, set large; the first paragraph carries on from it. */
+    bioOpen: 'Hi',
     bio: [
-      "Hi, and welcome to my little corner of the internet! I'm Andy, a fourth-year Computer Science student at the University of Waterloo. Over six internship terms I've worked on everything from large-scale distributed systems and search infrastructure to full-stack applications and autonomous AI agents.",
+      ", and welcome to my little corner of the internet! I'm Andy, a fourth-year Computer Science student at the University of Waterloo. Over six internship terms I've worked on everything from large-scale distributed systems and search infrastructure to full-stack applications and autonomous AI agents.",
       'What I enjoy most is the engineering behind complex systems: how the parts play together, where the abstractions break down, and the trade-offs that keep the whole thing reliable and fast. Lately that has taken me to where traditional software engineering meets AI, building agentic systems and learning how the models underneath them work. Give me an unfamiliar area and something interesting to build in it, and I am happy.',
       "Away from the keyboard (the computer one) I'm usually at the other one: I play the piano, with some violin and guitar on the side, which is how this page ended up as a score. Otherwise it's music, games, badminton, and late-night walks :D",
     ],
@@ -232,7 +234,7 @@ export const en = {
       'Agentic AI, Multi-Agent Systems, Agent Orchestration, AI Infrastructure, LLM Evaluation, Context Engineering, Prompt Caching, Machine Learning, RAG, Information Retrieval',
   },
   coda: {
-    lines: ["Let's play", 'something', 'together.'],
+    lines: ["Let's play", 'something', 'together'],
     links: {
       github: 'GitHub',
       linkedin: 'LinkedIn',

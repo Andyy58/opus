@@ -25,13 +25,19 @@ const ensemble = [
 ] as const;
 ---
 
-<section id="notes" class="pad" data-movement="notes" data-mark-lang="it" aria-labelledby="notes-title">
+<section id="notes" class="movement" data-movement="notes" data-mark-lang="it" aria-labelledby="notes-title">
   <div class="wrap">
     <MovementHead locale={locale} id="notes" />
     <div class="notes">
       <div class="bio" data-reveal>
-        {bio.map((text, i) => (
-          <p data-i18n={`notes.bio.${i}`}>{text}</p>
+        <p>
+          <span class="drop" data-i18n="notes.bioOpen">
+            {t('notes.bioOpen')}
+          </span>
+          <span data-i18n="notes.bio.0">{bio[0]}</span>
+        </p>
+        {bio.slice(1).map((text, i) => (
+          <p data-i18n={`notes.bio.${i + 1}`}>{text}</p>
         ))}
         <p>
           <span data-i18n="notes.bioLast">{t('notes.bioLast')}</span>{' '}
@@ -90,10 +96,6 @@ const ensemble = [
 </section>
 
 <style>
-  .pad {
-    padding: 20px 0 clamp(70px, 11vh, 140px);
-  }
-
   .notes {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -107,9 +109,10 @@ const ensemble = [
     line-height: 1.45;
   }
 
-  .bio p:first-child::first-letter {
+  /* The greeting the bio opens with is set large, the paragraph running round it. */
+  .drop {
     float: left;
-    padding: 0.06em 0.1em 0 0;
+    padding: 0.06em 0.04em 0 0;
     color: var(--accent-live);
     font-size: 4.1em;
     font-weight: 500;

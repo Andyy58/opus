@@ -94,6 +94,13 @@ button {
   outline-offset: 3px;
 }
 
+/* A movement with a heading (Experience, Works, Notes): its heading's capitals stand two capitals below the end of
+   the section before (tokens.css), and nothing is added at its own end. */
+.movement {
+  padding: calc(var(--section-room) - var(--heading-over)) 0 0;
+  scroll-margin-top: var(--header);
+}
+
 /* The page's column. */
 .wrap {
   max-width: var(--measure);

@@ -69,16 +69,25 @@ const more = `work-${work.id}-more`;
 
 <style>
   .work {
-    /* The title's size: the incipit (works/Incipit.astro) takes its height from this face's capitals. */
+    /* The row is measured in the title's capitals (--cap): one from the rule above to the top of the title's
+       capitals, one from the tags' baseline to the rule below, and the incipit's staff is one tall
+       (works/Incipit.astro). Between the title's baseline and the tags' capitals is a lowercase o of the title.
+       --title-over and --title-under are what the title's line box adds above its capitals and below its baseline
+       (tokens.css has the faces' measures and the same for the small mono line). */
     --title: clamp(28px, 3.6vw, 52px);
+    --title-lh: 1.04;
+    --cap: calc(var(--title) * var(--serif-cap));
+    --title-lead: calc((var(--title-lh) - var(--serif-ascent) - var(--serif-descent)) / 2);
+    --title-over: calc(var(--title) * (var(--title-lead) + var(--serif-ascent) - var(--serif-cap)));
+    --title-under: calc(var(--title) * (var(--title-lead) + var(--serif-descent)));
     --sh: clamp(14px, 1.7vw, 24px);
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     position: relative;
     display: grid;
     grid-template-columns: 76px minmax(0, 1.35fr) minmax(170px, 0.7fr) 92px;
-    gap: 6px clamp(16px, 2.6vw, 36px);
-    padding: 26px 0 30px;
+    gap: 0 clamp(16px, 2.6vw, 36px);
+    padding: calc(var(--cap) - var(--title-over)) 0 calc(var(--cap) - var(--mono-under));
     border-bottom: 1px solid var(--rule);
   }
 
@@ -96,9 +105,11 @@ const more = `work-${work.id}-more`;
   }
 
   .no {
+    --no: 19px;
+
     color: var(--mute);
     white-space: nowrap;
-    font-size: 19px;
+    font-size: var(--no);
     font-style: italic;
   }
 
@@ -109,7 +120,7 @@ const more = `work-${work.id}-more`;
   h3 {
     font-size: var(--title);
     font-weight: 500;
-    line-height: 1.04;
+    line-height: var(--title-lh);
     letter-spacing: -0.015em;
   }
 
@@ -160,7 +171,7 @@ const more = `work-${work.id}-more`;
   }
 
   .tags {
-    margin-top: 10px;
+    margin-top: calc(var(--title) * var(--serif-o) - var(--title-under) - var(--mono-over));
     color: var(--mute);
     transition: transform 0.7s var(--ease) 0.05s;
   }
@@ -217,7 +228,7 @@ const more = `work-${work.id}-more`;
 
   .more p {
     max-width: 38em;
-    margin: 14px 0 12px;
+    margin: 20px 0 12px;
     font-size: clamp(18px, 1.5vw, 21px);
   }
 
@@ -252,12 +263,17 @@ const more = `work-${work.id}-more`;
       grid-template-columns: minmax(44px, auto) minmax(0, 1fr);
     }
 
+    /* A title may take two lines here, and the row's baseline would be its last: the number is set from the top
+       instead, lowered so its baseline is the first line's. */
     .head {
       align-items: start;
     }
 
     .no {
-      padding-top: 7px;
+      padding-top: calc(
+        var(--title) * (var(--title-lead) + var(--serif-ascent)) - var(--no) *
+          ((var(--leading) - var(--serif-ascent) - var(--serif-descent)) / 2 + var(--serif-ascent))
+      );
     }
 
     .yr {
