@@ -33,7 +33,7 @@ export class Selection {
     });
     this.panels = roles.map((r) => find(`[data-role="${r.id}"]`));
     this.notes = roles.map((r) => find(`[data-note="${r.id}"]`));
-    this.keys = [...section.querySelectorAll<HTMLElement>('[data-roll-gut] > b')];
+    this.keys = [...section.querySelectorAll<HTMLElement>('[data-roll-gut] b')];
     const detail = find('[data-roll-detail]');
     detail?.setAttribute('aria-live', 'polite');
     const canvas = section.querySelector<HTMLCanvasElement>('[data-roll-string]');

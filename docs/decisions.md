@@ -395,9 +395,10 @@ From the owner, after trying the live site on a phone:
   `wheelDelta` in steps of 120); a trackpad's vertical scrolling is left to the page, as before.
 - **Experience redesign: not decided.** The owner finds the section does not work on phones and feels detached from
   the timeline on desktop, but likes the desktop concept and doubts that it can do without sideways scrolling. A
-  first idea is built on the branch `experiment/experience-roll` only (the whole timeline fitted to the width, a
-  moving playhead, the roll pinned under the header; no role chips), for the owner to look at. Nothing of it is on
-  `main` until the owner approves it; desktop and phone may end up with different designs.
+  first idea was built on the branch `experiment/experience-roll` (the whole timeline fitted to the width, a
+  moving playhead, the roll pinned under the header; no role chips); the owner kept the pinning and dropped the
+  rest (see the next entry but one). Nothing is on `main` until the owner approves it; desktop and phone may end up
+  with different designs.
 
 ## 2026-12-07 — Petals and water belong to the Coda; "in the Coda" is the copyright line
 
@@ -416,3 +417,26 @@ From the owner:
   follows the new one: the piece playing itself, the duet, the lid opening, and now petals and water.
 - The Coda's shortcuts would otherwise stop a little short of that line on a screen shorter than the section, and
   nothing would happen; a negative `scroll-margin-top` on the section makes them land at the end of the page.
+
+## 2026-12-07 — Experiment: the roll pins under the header and closes to one row
+
+On the branch `experiment/experience-sticky` only, until the owner approves it. It replaces the fit-to-width idea:
+the owner wanted the roll as it is (sideways scrolling, a fixed playhead), but pinned, so a role is read with its
+place on the timeline in sight.
+
+- **Pinned, then one row.** The roll stays under the header while the section is read. Scrolling on takes its rows
+  away until one is left, which stays until the section has gone. A career is linear, so every role fits on one row.
+- **Clipped, not squashed.** A first build closed the rows up by shrinking them, keys and grid included; the owner
+  asked for clipping instead. The rows and keys go up under the band of months whole, at the page's speed; each role
+  rides its row and is caught on the top one. The last row is the one left: its key is the one white key showing,
+  and its black key is not cut by the band but stands between the band and the row.
+- **No ground.** The first build gave the pinned roll a nearly solid paper ground out to the page's edges so the
+  card would not show through; the owner saw it as a block of white in the colour. The roll is clear now, and the
+  card is cut off at the roll's bottom edge instead.
+- **Today at the right.** The playhead stands near the roll's right edge (168 px in, 64 px on phones) so the roll
+  shows the past and wastes no room on the future. Choosing a role brings its end, not its start, to the playhead,
+  so the whole bar is in sight and filled (the owner agreed).
+- **Choosing moves the page too.** A role chosen by hand glides the roll and brings the card's start right under
+  the roll. The chips of the role before and after, at the sides of the card, are gone (the owner agreed): the
+  roll is always in sight now.
+- **Phones** have the same design, smaller; the owner is open to a different one there.

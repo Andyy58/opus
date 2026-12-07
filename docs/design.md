@@ -110,13 +110,23 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   current piece's first four notes, labelled with the sections) and an instrument.
 - **Experience.** Work only, as a piano roll scrolled sideways on its own; the page never waits for it and it never
   scrolls itself. The roll ends at today's date: a role still going runs up to it, and after a role that has ended
-  there is empty roll. It opens there, showing the newest role. Company logos are the noteheads. Each role's pill
-  fills to show progress through it. The keyboard gutter is wide enough to read as a keyboard, and a key chooses the
-  role on its row. The role showing has, at either side, the chip of the role before and of the one after, for when
-  the roll has scrolled out of sight. Holding an arrow key turns the roll steadily; a single press steps to the next role. A mouse
-  wheel over the roll turns it, two months a notch, and at either end goes back to scrolling the page; a trackpad's
-  up-and-down scrolling is always the page's. "Play
-  through" winds back to the start, silently, then runs briskly.
+  there is empty roll. The playhead stands near the roll's right edge, so the roll shows what came before it; it
+  opens at today, showing the newest role. Company logos are the noteheads. Each role's pill fills to show progress
+  through it. The keyboard gutter is wide enough to read as a keyboard, and a key chooses the role on its row.
+  - *Pinned.* While the section is read the roll stays under the header, the role showing right below it. As the
+    page scrolls on, the roll's rows and keys go up under its band of months at the page's own speed, cut off there,
+    never squashed; each role rides its row and is caught on the top one. What is left is one row with every role on
+    it, and one white key with its black key standing whole between the band and the row. That row stays until the
+    section has gone. The roll has no ground of its own: the page's colour shows through it, and the role beneath
+    is cut off at its bottom edge.
+  - *Choosing.* A role is chosen by its chip, its note, its key, or the ← → buttons: the roll glides until the role's
+    end is at the playhead, and the page moves so the role's card starts right under the roll. Past the first role
+    ← goes to the start of the roll; past the last, → goes to today.
+  - *Turning.* Holding an arrow key turns the roll steadily; a single press steps to the next role. A mouse wheel
+    over the roll turns it, two months a notch, and at either end goes back to scrolling the page; a trackpad's
+    up-and-down scrolling is always the page's. "Play through" winds back to the start, silently, then runs briskly.
+    A reader deep in a card when the role changes under them is brought back up to its start.
+  - Phones have the same design, smaller.
 - **Works.** A thematic catalogue: number, title and tags, an incipit (one bar of the current piece's right
   hand, its notes spaced as they fall in the bar and written with their values: beams, flags, dots, triplets), year;
   rows
