@@ -112,7 +112,9 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   there is empty roll. It opens there, showing the newest role. Company logos are the noteheads. Each role's pill
   fills to show progress through it. The keyboard gutter is wide enough to read as a keyboard, and a key chooses the
   role on its row. The role showing has, at either side, the chip of the role before and of the one after, for when
-  the roll has scrolled out of sight. Holding an arrow key turns the roll steadily; a single press steps to the next role. "Play
+  the roll has scrolled out of sight. Holding an arrow key turns the roll steadily; a single press steps to the next role. A mouse
+  wheel over the roll turns it, two months a notch, and at either end goes back to scrolling the page; a trackpad's
+  up-and-down scrolling is always the page's. "Play
   through" winds back to the start, silently, then runs briskly.
 - **Works.** A thematic catalogue: number, title and tags, an incipit (one bar of the current piece's right
   hand, its notes spaced as they fall in the bar and written with their values: beams, flags, dots, triplets), year;

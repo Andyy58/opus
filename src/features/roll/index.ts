@@ -15,6 +15,7 @@ import { addRipple, reducedMotion, spawn } from '@/stage';
 import { Driver } from './driver';
 import { layout, type Layout } from './ruler';
 import { Selection } from './selection';
+import { turnWithWheel } from './wheel';
 
 /** Playhead speed in play-through: milliseconds per month of roll (the prototype's brisk 290). */
 const MS_PER_MONTH = 290;
@@ -217,6 +218,7 @@ function run(section: HTMLElement, parts: Parts): void {
     build();
   }).observe(roll);
   scroller.addEventListener('scroll', wake, { passive: true });
+  turnWithWheel(scroller, () => geo?.ppm ?? 0, halt);
   scroller.addEventListener('keydown', (e) => {
     const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!dir) return;

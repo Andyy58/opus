@@ -386,3 +386,15 @@ From the owner, after trying the live site on a phone:
   The stored preference means only "left open by hand": anything else starts shut.
 - **`inCoda` moved to `platform/place.ts`**, a shared signal, because two features now act on it (the Coda and the
   bar) and features do not import each other.
+
+## 2026-12-07 — A mouse wheel turns the roll; the Experience redesign is an experiment
+
+- **Mouse wheel.** The owner's point: without a trackpad the roll could only be dragged. A notched wheel over the
+  roll now turns it (two months a notch) and hands the wheel back to the page at either end, so the page is never
+  held. Browsers do not say what sent a wheel event, so "notched" is inferred (whole lines, or the legacy
+  `wheelDelta` in steps of 120); a trackpad's vertical scrolling is left to the page, as before.
+- **Experience redesign: not decided.** The owner finds the section does not work on phones and feels detached from
+  the timeline on desktop, but likes the desktop concept and doubts that it can do without sideways scrolling. A
+  first idea is built on the branch `experiment/experience-roll` only (the whole timeline fitted to the width, a
+  moving playhead, the roll pinned under the header; no role chips), for the owner to look at. Nothing of it is on
+  `main` until the owner approves it; desktop and phone may end up with different designs.
