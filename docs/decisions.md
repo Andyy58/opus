@@ -540,3 +540,13 @@ leans to magenta, to `#d43f56`: the same strength and darkness, turned about eig
 contrast on paper is as before (about 4.3 to 1; it was 4.4), which mattered because small labels use it. A lighter,
 pinker warm rose (`#dc4a63`) was tried beside it and looks softer, but drops to 3.9 to 1. The seal's vermilion, the
 wash and the petals are not changed.
+
+## 2026-12-07 — No rule above a movement's heading; a smaller name in the hero
+
+From the owner:
+
+- **The rule above each movement's heading is gone** (Experience, Works, Notes share one heading, so all three),
+  with the 16 px of room that stood under it. The space between sections parts them.
+- **The hero's name is a bit smaller**, to try: about 15% (11.5% of the window's width instead of 13.5%, between
+  60 and 180 px instead of 68 and 210; 166 px on a 1440 px window, where it was 194). The description under it and
+  the seal beside it keep their sizes and places.

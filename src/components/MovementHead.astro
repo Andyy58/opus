@@ -1,5 +1,6 @@
 ---
-// A movement's heading: its numeral, its title (the section's <h2>), and its tempo marking to the right.
+// A movement's heading: its numeral, its title (the section's <h2>), and its tempo marking to the right. Nothing
+// is ruled above it: the space between sections parts them.
 // The section labels itself with the heading's id (`<id>-title`).
 import { translate, type Locale } from '@/content/i18n';
 import { movements } from '@/content/site';
@@ -31,8 +32,6 @@ const markKey = `marks.${id}` as const;
     align-items: baseline;
     flex-wrap: wrap;
     gap: 18px;
-    padding-top: 16px;
-    border-top: 1px solid var(--ink);
   }
 
   .num {

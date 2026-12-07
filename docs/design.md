@@ -19,8 +19,9 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   not also add note colour.
 - Position sets a floor: 70% at the bottom of the page, however the visitor got there.
 - Colour is paid out at no more than 15% per second, so a jump to the bottom does not flash the page into colour.
-- A small meter shows the value and says nothing else (no hint on how to earn colour beside it). At 100% petals sprout around its border from the top middle, clockwise, sparse
-  and uneven in size, until the ring closes; then it pops and throws them, and the meter is gone.
+- A small meter shows the value and says nothing else (no hint on how to earn colour beside it). At 100% petals
+  sprout around its border from the top middle, clockwise, sparse and uneven in size, until the ring closes; then
+  it pops and throws them, and the meter is gone.
 - The background wash is warm, painted-looking gradients that pulse slightly and drift between two placements.
   Colours swap in pairs with overlapping fades; the page never passes through white on the way.
 - Paper is a true warm white, never grey.
@@ -106,6 +107,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 
 ## Sections
 
+- Each movement after the first opens with its numeral, its title and its marking, with nothing ruled above them:
+  the space between sections is what parts them.
 - **Overture (hero).** The name, one line of description, and a staff that is both the nav (four noteheads, the
   current piece's first four notes, labelled with the sections) and an instrument.
 - **Experience.** Work only, as a piano roll scrolled sideways on its own; the page never waits for it and it never
