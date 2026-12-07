@@ -5,9 +5,9 @@
 // The choice is remembered. A browser lets no page make sound before the visitor has clicked or pressed a key, so
 // a returning visitor who left sound on gets it back at their first click or key press anywhere, without a taste.
 //
-// Someone playing a silent page is nudged once: after a few notes the hint line ([data-hint]) points at the switch
-// for a moment and the switch shakes. The hint's own text belongs to the staff; this only borrows the line and puts
-// back whatever key it found, unless the staff has written something new meanwhile.
+// Someone playing a silent page is nudged once: after a few notes the line under the hero's call to action
+// ([data-hint], empty otherwise) points at the switch for a moment and the switch shakes. It puts back whatever it
+// found there, unless something else has written to the line meanwhile.
 import { music } from '@/audio';
 import type { Key, Vars } from '@/content/i18n';
 import { t } from '@/platform/i18n';
@@ -63,7 +63,7 @@ function nudger(buttons: readonly HTMLElement[]): { cancel(): void } {
       switches.forEach((b) => b.classList.remove('nudge'));
       restore = null;
       for (const { el, key, vars, text } of saved) {
-        if (el.dataset['i18n'] !== OFF_HINT) continue; // the staff has written its own line since
+        if (el.dataset['i18n'] !== OFF_HINT) continue; // something else has written here since
         if (!key) {
           delete el.dataset['i18n'];
           el.textContent = text;

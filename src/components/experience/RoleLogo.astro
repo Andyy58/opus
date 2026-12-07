@@ -54,7 +54,7 @@ const width = source ? Math.min(source.width, Math.round(size * 2 * Math.max(1, 
     width: 74%;
     height: 74%;
     object-fit: contain;
+    /* Colour arrives in steps too small to see (src/stage/bloom.ts), so nothing eases between them. */
     filter: grayscale(calc(1 - var(--bloom) * 1.6));
-    transition: filter 0.6s;
   }
 </style>

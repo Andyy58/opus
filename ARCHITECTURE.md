@@ -111,6 +111,11 @@ Do these always; do not go further without a measurement.
   fixed-position thing that must move with another (the meter with the lid) may follow a custom property, as long
   as nothing in the page's flow is sized by it.
 - Scroll and pointer listeners are passive and do no work themselves.
+- The page's colour is published in whole percents (`src/stage/bloom.ts`). `--bloom` is a custom property on the
+  root, so each change restyles the whole document (3.3 ms measured, about a thousand elements) and wakes every
+  layer that follows the colour; published every frame, that was the cost of scrolling a fresh page.
+- Whatever runs without end (the sound switch's ring, the "now playing" bars, the wash) only moves and fades, so it
+  is never painted again while it runs.
 - What must keep exactly with the scrolling page (a pinned thing that closes as the page moves, and whatever stands
   against its edge) is placed by the page's own scrolling: sticky positioning and clipping, never a size or position
   written by script each frame, which trails the page. Script may move layers inside it (`will-change: transform`

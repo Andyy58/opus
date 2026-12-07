@@ -5,7 +5,7 @@
 //   .staff-nav         the real links to the four sections: a plain nav without scripts; while the staff is drawn
 //                      (.live) each link lies transparent over its drawn label, still focusable, its ring visible
 //   [data-sound]       the call to action that turns the sound on
-//   [data-hint]        the hint line; features/staff sets it to hint.hover / hint.tap with the current piece
+//   [data-hint]        an empty line under it; features/sound writes there for a moment when a silent page is played
 import { translate, type Key, type Locale } from '@/content/i18n';
 import { movements } from '@/content/site';
 import Seal from '../Seal.astro';
@@ -53,9 +53,7 @@ const sections = movements.filter((m) => m.id !== 'overture');
       <SoundIcon />
       <span data-i18n="sound.cta">{t('sound.cta')}</span>
     </button>
-    <em data-hint data-i18n="hint.idle">
-      {t('hint.idle')}
-    </em>
+    <em data-hint></em>
   </div>
 </section>
 
@@ -189,7 +187,7 @@ const sections = movements.filter((m) => m.id !== 'overture');
     pointer-events: none;
   }
 
-  /* The piece's name may be Chinese (彩云追月): only a real italic face may slant, so Chinese stays upright. */
+  /* The line features/sound borrows: only a real italic face may slant, so Chinese stays upright. */
   .hint em {
     font-synthesis: none;
     font-family: var(--serif);
@@ -199,6 +197,8 @@ const sections = movements.filter((m) => m.id !== 'overture');
   }
 
   .cta {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -210,8 +210,19 @@ const sections = movements.filter((m) => m.id !== 'overture');
     font-size: 12px;
     letter-spacing: 0.08em;
     pointer-events: auto;
-    animation: ping 2.4s ease-out infinite;
     transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* The ring that spreads from it: a copy of its shape behind it, grown and faded, so it costs no painting. */
+  .cta::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--ink) 42%, transparent);
+    pointer-events: none;
+    animation: ping 2.4s ease-out infinite;
   }
 
   .cta:hover {
@@ -222,14 +233,17 @@ const sections = movements.filter((m) => m.id !== 'overture');
     display: none;
   }
 
+  /* About 14 px out on every side of a button this size. */
   @keyframes ping {
     0% {
-      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 42%, transparent);
+      transform: none;
+      opacity: 1;
     }
 
     75%,
     100% {
-      box-shadow: 0 0 0 14px color-mix(in srgb, var(--ink) 0%, transparent);
+      transform: scale(1.12, 1.68);
+      opacity: 0;
     }
   }
 
@@ -266,8 +280,8 @@ const sections = movements.filter((m) => m.id !== 'overture');
       transform: none;
     }
 
-    .cta {
-      animation: none;
+    .cta::after {
+      display: none;
     }
   }
 </style>

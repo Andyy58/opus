@@ -481,3 +481,28 @@ cut-off was a clip path rewritten each frame, repainting the card.
   still trails on some browser, the next step is CSS scroll-driven animations for the moves inside the roll, with
   this as the fallback.
 
+## 2026-12-07 — A pass over performance; two hint lines removed
+
+On `experiment/experience-sticky` with the Experience redesign. The owner found scrolling laggy in general, most of
+all on a fresh page.
+
+- **Why a fresh page was the worst.** Colour is earned by scrolling, and while it rose it was published every frame.
+  `--bloom` is a custom property on the root: each change restyled the whole document (3.3 ms measured for style and
+  layout alone, before any painting), repainted everything coloured by `--hi`, restarted a 0.6 s filter transition
+  on every logo, rewrote the meter's and the header tag's text, and redrew the bottom bar's string and any open
+  works rule. Once the page was in full colour all of that stopped, which is why it felt better later.
+- **Colour is published in whole percents.** In a four-second scroll down a fresh page that is 48 changes where
+  there were 250. A step that size cannot be seen, and the meter counts whole percents anyway. The logos' filter
+  no longer eases between steps.
+- **Two animations ran forever and painted every frame:** the ring around the sound switch (a box shadow; in the
+  header for as long as the sound is off, which is most visits) and the "now playing" bars (their height, so layout
+  too). Both are now only moved and faded: the ring is a copy of the button's shape behind it, grown and faded; the
+  bars are scaled from the foot. The ring now spreads about 14 px rather than exactly 14 px, since it is scaled.
+- **Left alone, for want of a measurement:** the three backdrop blurs (header, bottom bar, meter), which the
+  graphics card redoes whenever what is behind them changes, and the two full-window canvases at twice the pixel
+  density. Dropping the blur under the bar and the meter, or drawing petals at 1.5 times, would change the look
+  slightly; the owner's call.
+- **Hints removed** (the owner): the line under the staff about resting the cursor on it (and its "tap" and
+  "monochrome" forms), and the line over the roll about dragging, swiping or two-finger scrolling it. The empty line
+  under the hero's call to action stays, because the nudge to turn the sound on is written there for a moment.
+

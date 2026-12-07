@@ -124,10 +124,13 @@ const ofVars = { n, total };
     height: 11px;
   }
 
+  /* Grown and shrunk from the foot, not resized: nothing is laid out again while they run. */
   .bars b {
     width: 2px;
-    height: 3px;
+    height: 11px;
     background: currentcolor;
+    transform: scaleY(0.27);
+    transform-origin: bottom;
     animation: eq 0.9s ease-in-out infinite alternate;
   }
 
@@ -140,12 +143,8 @@ const ofVars = { n, total };
   }
 
   @keyframes eq {
-    from {
-      height: 3px;
-    }
-
     to {
-      height: 11px;
+      transform: none;
     }
   }
 

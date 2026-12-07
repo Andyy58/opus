@@ -41,6 +41,7 @@ const t = (key: Key) => translate(locale, key);
 <style>
   /* Impossible to miss while it is off, quiet once it is on. */
   .snd {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -50,16 +51,33 @@ const t = (key: Key) => translate(locale, key);
     background: var(--ink);
     color: var(--paper);
     white-space: nowrap;
-    animation: ping 2.4s ease-out infinite;
     transition:
       background-color 0.25s,
       color 0.25s;
     view-transition-name: snd;
   }
 
+  /* The ring that spreads from it while it is off: a copy of its shape behind it, grown and faded. Only moved and
+     faded, so it costs no painting however long it runs. */
+  .snd::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--ink) 42%, transparent);
+    pointer-events: none;
+    animation: ping 2.4s ease-out infinite;
+  }
+
   .snd:hover {
     background: var(--paper);
     color: var(--ink);
+  }
+
+  .snd:hover::after,
+  .snd.on::after {
+    display: none;
   }
 
   .bars {
@@ -71,8 +89,10 @@ const t = (key: Key) => translate(locale, key);
 
   .bars b {
     width: 2px;
-    height: 3px;
+    height: 11px;
     background: currentcolor;
+    transform: scaleY(0.27);
+    transform-origin: bottom;
   }
 
   .label i {
@@ -134,24 +154,23 @@ const t = (key: Key) => translate(locale, key);
     animation-delay: -0.6s;
   }
 
+  /* About 14 px out on every side of a button this size. */
   @keyframes ping {
     0% {
-      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 42%, transparent);
+      transform: none;
+      opacity: 1;
     }
 
     75%,
     100% {
-      box-shadow: 0 0 0 14px color-mix(in srgb, var(--ink) 0%, transparent);
+      transform: scale(1.14, 1.7);
+      opacity: 0;
     }
   }
 
   @keyframes eq {
-    from {
-      height: 3px;
-    }
-
     to {
-      height: 11px;
+      transform: none;
     }
   }
 
@@ -176,6 +195,10 @@ const t = (key: Key) => translate(locale, key);
     .snd,
     .snd:global(.nudge) {
       animation: none;
+    }
+
+    .snd::after {
+      display: none;
     }
   }
 </style>

@@ -76,11 +76,6 @@ export const en = {
       nearShort: 'nearly there',
     },
   },
-  hint: {
-    hover: 'Rest the cursor on the staff and it plays {piece}.',
-    tap: 'Tap the staff and it plays {piece}.',
-    idle: 'This page begins in monochrome. Play something — strum the staff, press a key.',
-  },
   dates: {
     range: '{from} — {to}',
     /** Both ends in the same year: the year is written once. */
@@ -98,7 +93,6 @@ export const en = {
   roll: {
     playThrough: 'Play through',
     stop: 'Stop',
-    hint: 'Drag, swipe or two-finger scroll the roll sideways · ← → · it turns like a music box',
     now: 'Now · {date}',
     internship: 'Internship',
     nowPlaying: 'Now playing',

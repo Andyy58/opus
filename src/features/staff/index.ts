@@ -13,7 +13,6 @@ import { lang } from '@/platform/i18n';
 import { resolvedTheme } from '@/platform/theme';
 import { bloom, reducedMotion, spawn, surface } from '@/stage';
 import { drawStaff, easeGlow, forgetInks } from './draw';
-import { startHint } from './hint';
 import { startNav, type StaffNav } from './nav';
 
 /** Below this a line is at rest and the staff is not redrawn. */
@@ -30,8 +29,6 @@ const RESUME_MS = 350;
 
 export function startStaff(section: HTMLElement | null): void {
   if (!section) return;
-  const hint = section.querySelector<HTMLElement>('[data-hint]');
-  if (hint) startHint(hint);
   const canvas = section.querySelector<HTMLCanvasElement>('canvas[data-staff]');
   if (!canvas) return;
   const navEl = section.querySelector<HTMLElement>('.staff-nav');

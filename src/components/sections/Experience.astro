@@ -1,12 +1,11 @@
 ---
 // II. Experience (docs/design.md § Sections): the movement head, the role chips, and every role in full. That list is
-// the whole section without scripts. features/roll enhances it in place ([data-live] on the section): the hint and
-// the piano roll (experience/Roll.astro) appear, the chips under it (experience/RoleBar.astro) become buttons and
+// the whole section without scripts. features/roll enhances it in place ([data-live] on the section): the piano
+// roll (experience/Roll.astro) appears, the chips under it (experience/RoleBar.astro) become buttons and
 // gain the step buttons, roll and bar are pinned under the header while the section is read (see .zone below), and
 // the roles stack so one shows at a time right below them.
 import type { Locale } from '@/content/i18n';
 import { roles, rollSpan } from '@/content/experience';
-import { translate } from '@/content/i18n';
 import MovementHead from '../MovementHead.astro';
 import Role from '../experience/Role.astro';
 import RoleBar from '../experience/RoleBar.astro';
@@ -29,9 +28,6 @@ const { locale } = Astro.props;
 >
   <div class="wrap xwrap" style={`--rows: ${rollSpan.rows}`}>
     <MovementHead locale={locale} id="experience" />
-    <p class="mono cap" data-i18n="roll.hint">
-      {translate(locale, 'roll.hint')}
-    </p>
     <div class="pinat" data-roll-pin></div>
     <div class="zone">
       <div class="rail">
@@ -87,16 +83,6 @@ const { locale } = Astro.props;
     --shut: calc((var(--rows) - 1) * var(--rowh) + var(--axis) - var(--axis2) + var(--rowh) - var(--rowh2));
   }
 
-  .cap {
-    display: none;
-  }
-
-  :global([data-live]) .cap {
-    display: block;
-    margin: 22px 0 14px;
-    color: var(--mute);
-  }
-
   /* How the roll is pinned and closed. The page's own scrolling does it, so its edge, the bar and the role keep
      together exactly; no script sizes anything here.
        .room     keeps the open roll's place in the page, so the bar and the role start below it.
@@ -118,7 +104,7 @@ const { locale } = Astro.props;
 
   :global([data-live]) .zone {
     position: relative;
-    margin-top: 0;
+    margin-top: 26px;
   }
 
   :global([data-live]) .room {

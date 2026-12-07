@@ -67,11 +67,6 @@ export const zh = {
       nearShort: '就差一点',
     },
   },
-  hint: {
-    hover: '把鼠标停在五线谱上，就会奏响{piece}。',
-    tap: '点一下五线谱，就会奏响{piece}。',
-    idle: '这个页面一开始是黑白的。弹点什么吧：拨一拨五线谱，或者随便按个键。',
-  },
   dates: {
     range: '{from} — {to}',
     rangeSameYear: '{from} — {toMonth}',
@@ -88,7 +83,6 @@ export const zh = {
   roll: {
     playThrough: '从头播放',
     stop: '停止',
-    hint: '左右拖动、滑动或双指横滑纸卷 · ← → · 像八音盒一样转起来',
     now: '今天 · {date}',
     internship: '实习',
     nowPlaying: '正在演奏',
