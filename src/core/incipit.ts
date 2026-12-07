@@ -45,8 +45,8 @@ export interface IncipitChord {
 
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.02;
 
-/** The chords of one bar of `beats` quarter notes: where each stands and how it is written. */
-export function incipit(bar: OpeningBar, beats: number): readonly IncipitChord[] {
+/** The chords of one bar of `beats` quarter notes, `pulse` to a beat: where each stands and how it is written. */
+export function incipit(bar: OpeningBar, beats: number, pulse = 1): readonly IncipitChord[] {
   const chords = bar.chords.map(([at = 0, value = 1, ...pitches]) => {
     const short = value < 0.9 && !near(value, 2 / 3);
     return {
@@ -59,7 +59,7 @@ export function incipit(bar: OpeningBar, beats: number): readonly IncipitChord[]
       tails: !short ? 0 : value < 0.3 ? 2 : 1,
       triplet: near(value, 1 / 3) || near(value, 2 / 3),
       beam: -1,
-      beat: Math.floor(at * beats + 0.06),
+      beat: Math.floor((at * beats) / pulse + 0.06),
     };
   });
   // The short notes of one beat go under one beam.
@@ -122,7 +122,7 @@ export function incipitOf(opening: Opening, stretch: number, row: number): { not
   const count = opening.bars.length;
   const bar = opening.bars[((row % count) + count) % count];
   if (!bar) return { notes: '', ms: 0 };
-  const chords = incipit(bar, opening.beats);
+  const chords = incipit(bar, opening.beats, opening.pulse);
   const notes = chords.map((c, i) => {
     // Chords under one beam share a stem direction and a beam height; the rest decide for themselves.
     const mates = c.beam < 0 ? [c] : chords.filter((o) => o.beam === c.beam);

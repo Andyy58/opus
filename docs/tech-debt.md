@@ -3,8 +3,10 @@
 One line each: what the shortcut is, and what would retire it. Remove the line when it is paid.
 
 - Dark theme tokens are stubs that repeat the light values → design the night palette once the light site is complete.
-- The three MIDI files come from BitMidi (bitmidi.com), which states no licence for them, and the source of the
-  pixel-art duet in the Coda is not known; the owner accepts both → replace either if a question of rights comes up.
+- Three of the MIDI files come from BitMidi (bitmidi.com), which states no licence for them; the fourth (Clair de
+  lune) was supplied by the owner, its source not recorded, and carries a copyright notice with no holder named;
+  the source of the pixel-art duet in the Coda is not known. The owner accepts these → replace any of them if a
+  question of rights comes up.
 - pnpm is pinned to the major installed on the owner's machine (10.x), not the newest → bump when convenient.
 - Two hard rules are only partly mechanical: "canvases read colours through `@/platform/theme`" (the colour check
   catches literals, not the route) and "no user-facing literals" (misses literal attributes in `.astro` and strings

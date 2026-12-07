@@ -78,18 +78,22 @@ function read(bytes: Uint8Array): Events {
   return { ppq, tempos, notes, pedals, meter: meter ?? [4, 4] };
 }
 
+/** Quarter notes in a beat: a dotted crotchet in compound time (6/8, 9/8, 12/8), a crotchet otherwise. */
+const pulseOf = ([count, unit]: Events['meter']): number => (unit === 8 && count > 3 && count % 3 === 0 ? 1.5 : 1);
+
 /**
  * Where each beat begins: the indices (into the notes convertMidi returns, in the same order) of the first note of
- * every beat that has one. A beat is a quarter note on the file's own grid; a note up to a sixty-fourth early (a
- * grace note, the first note of a rolled chord) belongs to the beat it leads into. For a file played in freely
- * rather than written out, the "beats" are simply even slices of about that length.
+ * every beat that has one. A beat is a quarter note on the file's own grid (a dotted one in compound time); a note
+ * up to a sixty-fourth early (a grace note, the first note of a rolled chord) belongs to the beat it leads into.
+ * For a file played in freely rather than written out, the "beats" are simply even slices of about that length.
  */
 export function beatStarts(bytes: Uint8Array): number[] {
-  const { ppq, notes } = read(bytes);
+  const { ppq, notes, meter } = read(bytes);
   const starts: number[] = [];
+  const per = ppq * pulseOf(meter);
   let last = Number.NaN;
   notes.forEach(([tick], i) => {
-    const beat = Math.floor((tick + ppq / 16) / ppq);
+    const beat = Math.floor((tick + ppq / 16) / per);
     if (beat !== last) starts.push(i);
     last = beat;
   });
@@ -148,6 +152,7 @@ export function convertMidi(bytes: Uint8Array): CompactNotes {
 export interface OpeningData {
   line: number[];
   beats: number;
+  pulse: number;
   bars: { ms: number; chords: number[][] }[];
 }
 
@@ -161,6 +166,11 @@ export interface OpeningOptions {
    * notes a minute. Bars are then counted in time from the first note instead of on the grid.
    */
   bpm?: number | undefined;
+  /**
+   * For a piece that opens on a rest: how long after its bar line the first note comes, in quarter notes. Bars are
+   * counted from that bar line instead of from the first note.
+   */
+  rest?: number | undefined;
 }
 
 /** Notes that begin within this fraction of a quarter note of the one before are one chord (a rolled one, too). */
@@ -195,21 +205,24 @@ function value(quarters: number): number {
  * The right hand's first bars, from where the page starts the piece: for each bar its length as recorded (ms) and
  * its chords as [when (0–1 through the bar), value (in quarter notes: how long until the next chord or the bar
  * line, as the nearest written note value), ...pitches], leaving out bars that repeat an earlier one; `beats`, the
- * quarter notes in a bar; and `line`, the top note of the first four chords. The hero staff writes the line; the
- * works catalogue writes a bar in each row and sings it in time.
+ * quarter notes in a bar; `pulse`, the quarter notes in a beat; and `line`, the top note of the first four chords.
+ * The hero staff writes the line; the works catalogue writes a bar in each row and sings it in time.
  *
  * The right hand is its own track where the file has one (the track that lies highest); otherwise it is every note
- * from `split` up. Bars lie on the file's grid, counted from the first note, unless `bpm` says to count them in time.
+ * from `split` up. Bars lie on the file's grid, counted from the first note (or from the bar line `rest` before
+ * it), unless `bpm` says to count them in time.
  */
-export function opening(bytes: Uint8Array, { from = 0, split = 60, bpm }: OpeningOptions = {}): OpeningData {
+export function opening(bytes: Uint8Array, { from = 0, split = 60, bpm, rest = 0 }: OpeningOptions = {}): OpeningData {
   const { ppq, tempos, notes, meter } = read(bytes);
   const first = notes[from];
-  if (!first) return { line: [], beats: (4 * meter[0]) / meter[1], bars: [] };
+  const pulse = pulseOf(meter);
+  if (!first) return { line: [], beats: (4 * meter[0]) / meter[1], pulse, bars: [] };
   const seconds = clock(tempos, ppq);
   const perBar = (4 * meter[0]) / meter[1]; // quarter notes in a bar
-  // A note's place in quarter notes from the first note, on the grid or in time.
+  // A note's place in quarter notes from the first bar line, on the grid or in time.
   const t0 = seconds(first[0]);
-  const at = (tick: number): number => (bpm ? ((seconds(tick) - t0) * bpm) / 60 : (tick - first[0]) / ppq);
+  const line0 = first[0] - rest * ppq;
+  const at = (tick: number): number => (bpm ? ((seconds(tick) - t0) * bpm) / 60 + rest : (tick - line0) / ppq);
 
   const tracks = [...new Set(notes.map((n) => n[4]))];
   const median = (track: number): number => {
@@ -249,8 +262,8 @@ export function opening(bytes: Uint8Array, { from = 0, split = 60, bpm }: Openin
     seen.add(same);
     const ms = bpm
       ? (perBar * 60000) / bpm
-      : (seconds(first[0] + (k + 1) * perBar * ppq) - seconds(first[0] + k * perBar * ppq)) * 1000;
+      : (seconds(line0 + (k + 1) * perBar * ppq) - seconds(line0 + k * perBar * ppq)) * 1000;
     out.push({ ms: Math.round(ms), chords });
   }
-  return { line, beats: perBar, bars: out };
+  return { line, beats: perBar, pulse, bars: out };
 }

@@ -611,3 +611,20 @@ From the owner, who is setting the page's spacing by the type itself:
   the other two; a face is drawn, not coded, so there is nothing to write by hand). It is for this greeting and
   nothing else: if a second use appears, ask first. In Chinese 你好 is in the system's brush-written face (Kaiti)
   instead, upright, three times the text's size because two characters are far wider than "Hi".
+
+## 2026-12-07 — A fourth piece: Clair de lune; compound time
+
+The owner added Debussy's Clair de lune (a MIDI of the full score with its rubato written in as tempo changes;
+3:55 as recorded, played as it is). It is the programme's fourth piece: `clair.mid` and `clair.ts`, nothing else.
+Two things the converter did not know, which the piece needed:
+
+- **Compound time.** The piece is in 9/8. A beat was always a quarter note of the file's grid, which would have
+  cut each group of three quavers in two for a touch, and beamed them in twos in the works' incipits. In 6/8, 9/8
+  and 12/8 a beat is now a dotted crotchet (204 beats in the piece rather than 263), and the incipit beams by it.
+  The file changes between 9/8 and 6/8 later on; both are counted in the same dotted crotchets, and only the first
+  signature is written on the staff.
+- **An opening rest.** Bars were counted from the piece's first note, which here comes a quaver after its bar
+  line. `rest=<quarter notes>` on the opening's import says how far, and bars are counted from the bar line.
+- The staff's four notes are the melody's (A♭ F E♭ F): both hands begin in the treble, so the right hand is taken
+  from B♭4 up (`split=70`). Its marking is "Andante ♩. = 54": Debussy wrote "Andante très expressif" and no
+  metronome mark; the full marking runs into the notes on a phone, and 54 is the file's own average.

@@ -35,9 +35,8 @@ const numeral = movements.find((m) => m.id === 'coda')?.numeral;
       <span data-i18n="movements.coda">{t('movements.coda')}</span>
     </p>
     <h2 id="coda-title" data-reveal>
-      <span data-i18n="coda.lines.0">{t('coda.lines.0')}</span>
-      <span data-i18n="coda.lines.1">{t('coda.lines.1')}</span>
-      <em data-i18n="coda.lines.2">{t('coda.lines.2')}</em>
+      <span data-i18n="coda.lines.0">{t('coda.lines.0')}</span>{' '}
+      <span data-i18n="coda.lines.1">{t('coda.lines.1')}</span> <em data-i18n="coda.lines.2">{t('coda.lines.2')}</em>
     </h2>
     <div class="links" data-reveal data-links>
       {site.links.map((link) => (

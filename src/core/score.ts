@@ -22,6 +22,8 @@ export interface Opening {
   readonly line: readonly number[];
   /** Quarter notes in a bar. */
   readonly beats: number;
+  /** Quarter notes in a beat: 1.5 in compound time (9/8), 1 otherwise and when not given. */
+  readonly pulse?: number;
   readonly bars: readonly OpeningBar[];
 }
 

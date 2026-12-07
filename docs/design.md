@@ -38,6 +38,7 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   taste played.
 - There is one current piece and one position in it. Everything that plays — a touch, the staff, scrolling, the
   roll, play-through, the taste when sound is turned on — moves that same position.
+- A beat is a crotchet, or a dotted crotchet in compound time (the three quavers of a beat of 9/8 go together).
 - **A touch plays a beat.** A strum, a click, a cursor crossing a works row, a notch of scrolling, a month passing
   on the roll: each plays the next beat of the piece in its written rhythm, however many notes the beat holds. A
   beat with no notes in it is passed over.
@@ -60,8 +61,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   stays paused until they come back.
 - A key of the bottom bar's keyboard sounds its own pitch, outside the piece.
 - The pieces: Chopin Étude Op. 25 No. 5, middle section (Più lento ♩ = 128), which the page opens with; 彩云追月
-  (Andante ♩ = 92); Ravel's Pavane (Assez doux ♩ = 70). The piece is chosen from the programme in the bottom bar,
-  nowhere else.
+  (Andante ♩ = 92); Ravel's Pavane (Assez doux ♩ = 70); Debussy's Clair de lune (Andante ♩. = 54, in 9/8). The
+  piece is chosen from the programme in the bottom bar, nowhere else.
 - The page is written in the piece it plays, from its right hand: the staff's four noteheads are its first four
   notes (a chord by its top note), and each work's incipit is one of its first bars. Both change with the programme.
 - The piano should sound like a piano: sampled, with the instant synth only as a stand-in while samples load.
