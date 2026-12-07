@@ -106,6 +106,8 @@ export const en = {
     roles: 'Roles',
     prev: 'Previous role',
     next: 'Next role',
+    before: 'Previous',
+    after: 'Next',
     timeline: 'Work timeline. Scroll sideways, drag, or use the left and right arrow keys.',
   },
   experience: {

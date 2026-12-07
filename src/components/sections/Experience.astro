@@ -3,7 +3,7 @@
 // the whole section without scripts. features/roll enhances it in place ([data-live] on the section): the hint and
 // the piano roll (experience/Roll.astro) appear, the chips under it (experience/RoleBar.astro) become buttons and
 // gain the step buttons, roll and bar are pinned under the header while the section is read, and the roles stack so
-// one shows at a time right below them, with a plucked string along its top edge.
+// one shows at a time right below them.
 import type { Locale } from '@/content/i18n';
 import { roles, rollSpan } from '@/content/experience';
 import { translate } from '@/content/i18n';
@@ -38,7 +38,6 @@ const { locale } = Astro.props;
       <RoleBar locale={locale} />
     </div>
     <div class="roles" data-roll-detail>
-      <canvas aria-hidden="true" data-roll-string></canvas>
       {roles.map((role, i) => (
         <Role locale={locale} role={role} n={i + 1} total={roles.length} />
       ))}
@@ -68,13 +67,12 @@ const { locale } = Astro.props;
     --noteh: 32px;
     --bargap: 8px;
     --chiph: 28px;
-    --barfoot: 14px;
+    --barfoot: 10px;
     /* How far the roll closes: the rows that leave, then the band thinning. */
     --shut: calc((var(--rows) - 1) * var(--rowh) + var(--axis) - var(--axis2));
   }
 
-  .cap,
-  canvas {
+  .cap {
     display: none;
   }
 
@@ -129,16 +127,6 @@ const { locale } = Astro.props;
     height: var(--shut);
   }
 
-  :global([data-live]) canvas {
-    position: absolute;
-    left: 0;
-    top: -22px;
-    display: block;
-    width: 100%;
-    height: 44px;
-    pointer-events: none;
-  }
-
   @media (max-width: 760px) {
     .xwrap {
       --pin: 72px;
@@ -147,7 +135,7 @@ const { locale } = Astro.props;
       --rowh: 28px;
       --noteh: 26px;
       --chiph: 26px;
-      --barfoot: 12px;
+      --barfoot: 8px;
     }
   }
 </style>

@@ -1,0 +1,117 @@
+---
+// The way on from a role (docs/design.md § Sections, "Experience"): at the end of what is written about it, a button
+// to the role before and one to the role after, each with a caption, the neighbour's logo and its name. A role at
+// either end of the list has the one. Shown only once features/roll has taken over the section ([data-live]), which
+// wires them (selection.ts): pressing one chooses that role, as its chip would. Without scripts the roles are a list
+// and need none.
+import { translate, type Locale } from '@/content/i18n';
+import { roles, type Role } from '@/content/experience';
+import RoleLogo from './RoleLogo.astro';
+
+interface Props {
+  locale: Locale;
+  role: Role;
+}
+
+const { locale, role } = Astro.props;
+const at = roles.findIndex((r) => r.id === role.id);
+const ways = [
+  { way: 'prev', caption: 'roll.before', to: roles[at - 1] },
+  { way: 'next', caption: 'roll.after', to: roles[at + 1] },
+] as const;
+---
+
+<div class="step">
+  {ways.map(
+    ({ way, caption, to }) =>
+      to && (
+        <button type="button" class={way} data-role-go={to.id} data-way={way} data-no-ripple>
+          <span class="arrow mono" aria-hidden="true">
+            {way === 'prev' ? '←' : '→'}
+          </span>
+          <span class="cap mono" data-i18n={caption}>
+            {translate(locale, caption)}
+          </span>
+          <RoleLogo role={to} size={22} />
+          <span class="name mono" lang="en">
+            {to.org}
+          </span>
+        </button>
+      ),
+  )}
+</div>
+
+<style>
+  .step {
+    display: none;
+  }
+
+  :global([data-live]) .step {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 30px;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 14px 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: 99px;
+    background: none;
+    color: var(--ink);
+    transition:
+      border-color 0.25s,
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* The one to the role after stands at the right, its arrow last. */
+  .next {
+    margin-left: auto;
+    padding: 0 12px 0 14px;
+  }
+
+  .next .arrow {
+    order: 1;
+  }
+
+  button:hover {
+    border-color: var(--ink);
+  }
+
+  .prev:hover {
+    transform: translateX(-3px);
+  }
+
+  .next:hover {
+    transform: translateX(3px);
+  }
+
+  .cap {
+    color: var(--mute);
+  }
+
+  .cap,
+  .name {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  button :global(.logo) {
+    border-width: 1px;
+  }
+
+  /* Where the line is short, the logo stands for the name (which stays for assistive tech). */
+  @media (max-width: 760px) {
+    .name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+</style>

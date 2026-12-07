@@ -122,8 +122,11 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
     bar stay until the section has gone. Neither has a ground of its own: the page's colour shows through, and the
     role beneath is cut off at the bar's foot.
   - *Choosing.* A role is chosen by its chip, its note, its key, or the ← → buttons: the roll glides until the role's
-    end is at the playhead, and the page moves so the role's card starts right under the roll. Past the first role
-    ← goes to the start of the roll; past the last, → goes to today.
+    end is at the playhead, and the page moves so the role's card starts right under the bar. Past the first role
+    ← goes to the start of the roll; past the last, → goes to today. Where what is written about a role ends stand
+    a button to the role before and one to the role after (a caption, the neighbour's logo, its name), on phones
+    too, so a reader at the foot of one role goes on without going back up. Nothing is ruled between the bar and
+    the role.
   - *Turning.* Holding an arrow key turns the roll steadily; a single press steps to the next role. A mouse wheel
     over the roll turns it, two months a notch, and at either end goes back to scrolling the page; a trackpad's
     up-and-down scrolling is always the page's. "Play through" winds back to the start, silently, then runs briskly.

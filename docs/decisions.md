@@ -445,4 +445,9 @@ place on the timeline in sight.
   card states anyway; the row keeps its height, because the keys are not to be squashed. The chips and the step
   buttons moved from above the roll into the pinned slot under it, on one line, smaller (28 px; 26 on phones,
   logos only). Closed, roll and bar take about 100 px under the header on desktop, 90 on phones.
+- **No line under the chips; previous and next at the end of a role.** The plucked string along the top of the
+  role's card is gone: under the pinned chips the owner saw no point in it. The owner then wanted a way between
+  roles near the text again, weighed chevrons at the sides of the card against buttons under the end of the
+  description, and chose the buttons, since they work on phones as well. Each role ends with one to the role
+  before and one to the role after; pressing one is choosing that role.
 - **Phones** have the same design, smaller; the owner is open to a different one there.

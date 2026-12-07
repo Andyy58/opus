@@ -5,6 +5,7 @@ import { formatDate, list, translate, type DateSpec, type Key, type Locale } fro
 import type { Role } from '@/content/experience';
 import RoleLogo from './RoleLogo.astro';
 import RoleStat from './RoleStat.astro';
+import RoleStep from './RoleStep.astro';
 
 interface Props {
   locale: Locale;
@@ -78,6 +79,7 @@ const ofVars = { n, total };
         </>
       ))}
     </p>
+    <RoleStep locale={locale} role={role} />
   </div>
   <RoleStat locale={locale} role={role} />
 </article>
@@ -204,7 +206,7 @@ const ofVars = { n, total };
   }
 
   /* Under the piano roll (features/roll sets [data-live] on the section and .on on the role showing): the roles share
-   * one grid cell and only the selected one is visible; the string along the top replaces the rule. */
+   * one grid cell and only the selected one is visible, with no rule over it. */
   :global([data-live]) .xp {
     grid-area: 1 / 1;
     padding: 36px 0 10px;

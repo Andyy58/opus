@@ -134,7 +134,7 @@ function run(section: HTMLElement, parts: Parts): void {
     if (!note) return;
     halt();
     locked = i;
-    select.show(i, true);
+    select.show(i);
     pin.bring(byHand ? 'into' : 'up');
     music.next();
     const to = posOf(target(note));
@@ -196,7 +196,7 @@ function run(section: HTMLElement, parts: Parts): void {
     if (locked < 0 && best !== select.current) {
       // Moved there some other way than by choosing: a reader deep in the card that changed is brought back up.
       if (opened) pin.bring('up');
-      select.show(best, opened);
+      select.show(best);
     }
     opened = true;
     const label = atNow(at, line)
