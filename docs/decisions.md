@@ -596,3 +596,5 @@ From the owner, who is setting the page's spacing by the type itself:
   invitation below the foot of the g in "together". The footer came 22 px closer, to give back some of the height.
 - **The bio's greeting is set large**, the whole "Hi" (你好 in Chinese) rather than the first letter. It is its own
   dictionary entry (`notes.bioOpen`), and the first paragraph carries on from the comma.
+- **A role's job title is a bit smaller** (the owner): about 15%, 24.5 px on a desktop where it was 29, 19 px at
+  its smallest where it was 21. It still stands above the points under it (20 px).
