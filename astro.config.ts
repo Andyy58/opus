@@ -35,16 +35,16 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['ui-monospace', 'Menlo', 'monospace'],
     },
-    // An engraver's script, as on the title page of old sheet music: only for the greeting the bio opens with
+    // A display italic with more show than the text face: only for the greeting the bio opens with
     // (components/sections/Notes.astro; docs/decisions.md).
     {
-      name: 'Pinyon Script',
-      cssVariable: '--font-script',
+      name: 'Playfair Display',
+      cssVariable: '--font-initial',
       provider: fontProviders.fontsource(),
       weights: [400],
-      styles: ['normal'],
+      styles: ['italic'],
       subsets: ['latin'],
-      fallbacks: ['Snell Roundhand', 'cursive'],
+      fallbacks: ['Didot', 'Georgia', 'serif'],
     },
   ],
   // Content-security policy, written into each page as a <meta> with hashes of our own scripts and styles

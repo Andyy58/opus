@@ -600,11 +600,13 @@ From the owner, who is setting the page's spacing by the type itself:
   its smallest where it was 21. It still stands above the points under it (20 px).
 - **A role's company name is a bit smaller too** (what the owner meant by "job titles"; the job title's new size
   stays): about 14%, 86 px on a desktop where it was 101, 40 px at its smallest where it was 46.
-- **The bio's "Hi" is in an engraver's script** (Pinyon Script, the hand on the title pages of old sheet music),
-  three lines of the text tall, with room at both sides. The owner found the two large letters wrong upright, and
-  still wrong in the italic of the page's own face, and pointed out that a large initial is usually in a very
-  stylised face. It is a third face on the page and a new download (39 kB, latin only, fetched at build time and
-  served from our own origin like the other two; nothing to write by hand, a face is drawn, not coded). It is used
-  for this greeting and nothing else: if a second use appears, ask first. In Chinese 你好 is in the system's
-  brush-written face (Kaiti) instead, set smaller, three times the text's size, because two characters are far
-  wider than "Hi".
+- **The bio's "Hi" is in an ornamental italic** (Playfair Display italic, for now), with room at its right. The
+  owner found the two large letters wrong upright, still wrong in the italic of the page's own face, and pointed
+  out that a large initial is usually in a very stylised face. An engraver's script (Pinyon Script) was tried and
+  thrown out: too wide and "messy". Six tidier faces were then set side by side on the page (Playfair Display
+  italic, Cinzel Decorative, a blackletter, Fraunces italic, Bodoni Moda italic, Italiana) for the owner to choose
+  from; Playfair is in meanwhile. Whichever stays is a third face on the page and a new download (latin only,
+  fetched at build time and served from our own origin like the other two; a face is drawn, not coded, so there
+  is nothing to write by hand). It is for this greeting and nothing else: if a second use appears, ask first. In
+  Chinese 你好 is in the system's brush-written face (Kaiti) instead, upright, three times the text's size because
+  two characters are far wider than "Hi".

@@ -59,10 +59,10 @@
     var(--font-mono), 'IBM Plex Mono', ui-monospace, Menlo, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei',
     monospace;
   --cjk-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', serif;
-  /* The one ornamental face (--font-script, astro.config.ts): the greeting the bio opens with. Chinese has its
+  /* The one ornamental face (--font-initial, astro.config.ts): the greeting the bio opens with. Chinese has its
    * brush-written system face in its place. */
-  --script: var(--font-script), 'Pinyon Script', 'Snell Roundhand', cursive;
-  --cjk-script: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', 'STSong', serif;
+  --initial: var(--font-initial), 'Playfair Display', Didot, Georgia, serif;
+  --cjk-initial: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', 'STSong', serif;
   --weight-body: 480;
   --weight-mono: 500;
   --text-base: 20px;

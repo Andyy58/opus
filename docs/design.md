@@ -153,7 +153,7 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
   measured in those capitals: one capital from the rule above to the top of the title's capitals, one from the
   tags' baseline to the rule below, and a lowercase o of the title between its baseline and the tags' capitals. Row rules are strings that can be
   plucked; a mouse crossing a row plucks its rule and plays a beat, and resting on the catalogue plays.
-- **Notes.** A short bio in the owner's voice, opening with its greeting ("Hi") set large in the ornamental script
+- **Notes.** A short bio in the owner's voice, opening with its greeting ("Hi") set large in the ornamental italic
   with the text running round it, set a little smaller than display text and ending by pointing to the
   Coda for contact (no outside links in the prose), a Studies card (the university seal, degree, dates), and Ensemble
   (six short lists, each under its label: languages, libraries and frameworks, databases and search, tools and
@@ -185,9 +185,8 @@ The page opens in ink on paper, silent. Touching it makes music; playing it brin
 
 ## Type
 
-- Cormorant Garamond for text and display, IBM Plex Mono for labels. One ornamental face, Pinyon Script (an
-  engraver's script), for the greeting the bio opens with and nothing else; in Chinese, the system's brush-written
-  face. Nothing lighter than body weight 480 / mono 500;
+- Cormorant Garamond for text and display, IBM Plex Mono for labels. One ornamental face, a display italic (Playfair
+  Display), for the greeting the bio opens with and nothing else; in Chinese, the system's brush-written face. Nothing lighter than body weight 480 / mono 500;
   thin strokes at small sizes are hard to read.
 - Chinese uses the system serif. Small labels are upper-case mono in English only.
 
