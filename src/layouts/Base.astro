@@ -4,6 +4,7 @@
 import { Font } from 'astro:assets';
 import { htmlLang, localeRoot, locales, translate, type Key, type Locale } from '@/content/i18n';
 import { analytics, site } from '@/content/site';
+import { analyticsBootScript, BEFORE_SEND } from '@/platform/telemetry';
 import { themeBootScript } from '@/platform/theme';
 import { scriptHash } from './csp';
 import '@/styles/tokens.css';
@@ -22,6 +23,8 @@ const t = (key: Key) => translate(locale, key);
 const canonical = new URL(localeRoot[locale], site.url).href;
 const themeBoot = themeBootScript();
 Astro.csp?.insertScriptHash(scriptHash(themeBoot));
+const analyticsBoot = analyticsBootScript();
+if (import.meta.env.PROD) Astro.csp?.insertScriptHash(scriptHash(analyticsBoot));
 ---
 
 <!doctype html>
@@ -58,19 +61,23 @@ Astro.csp?.insertScriptHash(scriptHash(themeBoot));
     <Font cssVariable="--font-initial" />
     {
       /* Analytics, production builds only (ARCHITECTURE.md § Telemetry): cookieless, first-party, Do Not Track
-         honoured, no query strings or fragments, and counted only on the production domain. */
+         honoured, counted only on the production domain. The boot script before the tracker keeps only the
+         campaign tags (utm_*) of a query string, and referrers without theirs; fragments are never sent. */
       import.meta.env.PROD && (
-        <script
-          is:inline
-          defer
-          src={analytics.script}
-          data-website-id={analytics.websiteId}
-          data-host-url={analytics.host}
-          data-domains={analytics.domains}
-          data-do-not-track="true"
-          data-exclude-search="true"
-          data-exclude-hash="true"
-        />
+        <>
+          <script is:inline set:html={analyticsBoot} />
+          <script
+            is:inline
+            defer
+            src={analytics.script}
+            data-website-id={analytics.websiteId}
+            data-host-url={analytics.host}
+            data-domains={analytics.domains}
+            data-do-not-track="true"
+            data-exclude-hash="true"
+            data-before-send={BEFORE_SEND}
+          />
+        </>
       )
     }
   </head>

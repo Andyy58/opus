@@ -132,7 +132,8 @@ Do these always; do not go further without a measurement.
 ## Testing
 
 Vitest, Node environment, no DOM. Tests cover behaviour that would be costly to get wrong and is pure enough to test
-cheaply: the transport's beats and shared position, MIDI conversion, colour accounting, dictionary-driven formatting.
+cheaply: the transport's beats and shared position, MIDI conversion, colour accounting, dictionary-driven formatting,
+what an analytics report keeps of an address.
 One test per behaviour. No tests of markup, styling, or call sequences; no browser or end-to-end tests. Visual and
 audible behaviour is checked by running the site.
 
@@ -153,10 +154,15 @@ Anonymous, cookieless counts of how the page is used, through Umami Cloud (decid
   `music.state`, `lang`, `bloom`) and the DOM (intersection of `[data-movement]`, `aria-expanded` inside
   `[data-work]`, clicks on outbound links, uncaught errors). Other features never call `track()`; they stay unaware.
 - **Loading.** `layouts/Base.astro` adds the tracker in production builds only, `defer`, from `/stats/script.js`;
-  `netlify.toml` proxies that path and the collector (`/stats/api/send`) to Umami, so the browser talks only to our
+  `netlify.toml` proxies that path to Umami, and the collector (`/stats/api/send`) is the edge function
+  `netlify/edge-functions/stats-send.ts`, which passes each report on to Umami with the visitor's address in
+  `x-umami-client-ip` (a rewrite would hand Umami Netlify's address instead). The browser talks only to our
   domain. The script counts only on the production hostname (previews and localhost send nothing) and honours Do
-  Not Track; query strings and fragments are not collected. Settings live in `content/site.ts` (`analytics`).
-- **Privacy.** No cookies, no storage, no identifiers, no personal data. Event properties are ids and enumerations
+  Not Track. A boot script before the tracker (`analyticsBootScript`, the tracker's `data-before-send`) trims what
+  is sent: of the page address's query only the campaign tags (`utm_*`) stay, the referrer keeps its site and path
+  without its query, and fragments are never sent. Settings live in `content/site.ts` (`analytics`).
+- **Privacy.** No cookies, no storage, no identifiers of our own, no personal data in events. Umami receives the
+  visitor's address, which it uses for location and to tell visitors apart, as it would without a proxy. Event properties are ids and enumerations
   (a movement id, a link category such as `github`) — never a URL, never text a visitor typed. The one exception is an
   error's message, cut to about 80 characters with addresses removed, each message once, at most three a page view.
 - **Netlify's Real User Monitoring** is the one thing outside this: a feature of the host, switched on in the Netlify

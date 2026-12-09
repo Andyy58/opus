@@ -19,9 +19,6 @@ One line each: what the shortcut is, and what would retire it. Remove the line w
   reduce-motion setting on; fix what it turns up.
 - A touch now sounds several notes and each adds 1% of colour, so colour arrives two to three times faster per touch
   than when a touch was one chord → retune `NOTE` in `core/bloom.ts` if the owner finds it too quick.
-- The Netlify analytics proxy forwards the visitor's address only as Netlify passes it on (`X-Forwarded-For`) →
-  after the first production deploy, check that Umami's countries look plausible; if every visit comes from one
-  place, move the collector proxy into a small edge function that sets the header.
 - Umami's tracker is proxied unpinned (whatever `cloud.umami.is/script.js` serves) → acceptable for a first-party
   analytics script from the chosen provider; pin or self-host it if it ever misbehaves.
 - The Experience roll's last stretch of closing (`--c`: the band of months thinning, the row, notes and logos growing smaller) changes sizes inside the roll each scroll frame rather than moving layers. It is short (24 px of scroll) and measured under 1 ms a frame; turn it into moves if it ever shows.

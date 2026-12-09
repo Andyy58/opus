@@ -1,4 +1,4 @@
-# Netlify: build settings, caching, security headers, the language redirect and per-language 404s.
+# Netlify: build settings, caching, security headers, the analytics proxy, the language redirect and per-language 404s.
 # See ARCHITECTURE.md § Build and deploy.
 
 [build]
@@ -25,19 +25,14 @@
     X-Frame-Options = "DENY"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=()"
 
-# Analytics, served from our own domain (ARCHITECTURE.md § Telemetry): Netlify proxies (status 200) the Umami Cloud
-# tracker and its collector, so for these the visitor's browser connects to no third-party host and the
-# content-security policy needs only 'self'. The script tag in src/layouts/Base.astro sets data-host-url to /stats, so the tracker posts
-# to /stats/api/send. Umami's docs name gateway.umami.is as the Cloud collector.
+# Analytics, served from our own domain (ARCHITECTURE.md § Telemetry), so the visitor's browser connects to no
+# third-party host and the content-security policy needs only 'self'. Netlify proxies (status 200) the Umami Cloud
+# tracker. The script tag in src/layouts/Base.astro sets data-host-url to /stats, so the tracker posts to
+# /stats/api/send, which is not a rewrite but the edge function netlify/edge-functions/stats-send.ts: it passes the
+# visitor's address on to Umami's collector (gateway.umami.is), which a rewrite cannot.
 [[redirects]]
   from = "/stats/script.js"
   to = "https://cloud.umami.is/script.js"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/stats/api/send"
-  to = "https://gateway.umami.is/api/send"
   status = 200
   force = true
 

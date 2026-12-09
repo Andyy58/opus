@@ -100,11 +100,13 @@ Approved by the owner after first deciding against any telemetry in code. Rules 
 AGENTS.md hard rule 9.
 
 - **Provider and loading.** Umami Cloud, free tier, cookieless. The tracker loads only in production builds, from
-  `/stats/script.js`, and posts to `/stats/api/send`; both are Netlify proxy rewrites (status 200) to
-  `cloud.umami.is` and `gateway.umami.is`, so the visitor's browser talks only to our domain.
-- **Privacy posture.** No cookies or storage, no identifiers, Do Not Track honoured, query strings and fragments not
-  collected, counted only on `azyyang.dev`, so previews and local builds send nothing. Event properties are ids and
-  enumerations only; the one free-form value is an error message, cut to ~80 characters with addresses removed,
+  `/stats/script.js`, a Netlify proxy rewrite (status 200) to `cloud.umami.is`, and posts to `/stats/api/send`, an
+  edge function that passes reports on to `gateway.umami.is` (see the second entry of 2026-12-08), so the visitor's
+  browser talks only to our domain.
+- **Privacy posture.** No cookies or storage, no identifiers of our own, Do Not Track honoured, fragments not
+  collected, and of a query string only its campaign tags (`utm_*`; see the entries of 2026-12-08), counted only on
+  `azyyang.dev`, so previews and local builds send nothing. Umami receives the visitor's address, as it would without
+  a proxy. Event properties are ids and enumerations only; the one free-form value is an error message, cut to ~80 characters with addresses removed,
   deduplicated, at most three per page view.
 - **Events, and why each earns its place** (page views come from the tracker itself):
   - `sound {on}` — whether visitors take up the site's central invitation (the initial value is not reported, nor
@@ -660,3 +662,27 @@ ever heard: 96 recordings, about 136 MB. This is not yet confirmed on an iPhone.
 - **Not mono.** The recordings are wide, spaced-microphone stereo: left and right are barely alike (correlation
   about 0 in the middle of the keyboard, negative at the top), so adding them together would hollow the sound out.
   If phones need yet less memory, keeping one channel on phones would halve it again at the cost of width.
+
+## 2026-12-08 — Analytics keeps campaign tags and referrers
+
+The owner wants to see which shared links bring visitors, so Umami now receives a page address's `utm_*` query
+parameters. A boot script ahead of the tracker (`analyticsBootScript` in `platform/telemetry.ts`, named by the
+tracker's `data-before-send`) trims every report: the page address keeps its path and `utm_*` parameters and loses
+every other parameter and the fragment; the referrer keeps its site and path and loses its query and fragment, as
+it did before. Umami reads the campaign from the page address, so stripping the whole query string
+(`data-exclude-search`, the setting until now) had hidden every campaign.
+
+## 2026-12-08 — Umami receives the visitor's address, through an edge function
+
+Every visit, the owner's own included, was placed in Ashburn, Virginia. The collector was a plain Netlify rewrite,
+so Umami saw Netlify's server connect, not the visitor; and since Umami's collector is behind Cloudflare, which names
+whoever connects as the client, the address headers Netlify adds were outranked. The owner wants real visitor
+addresses, so locations are right and visitors on the same browser are not merged into one.
+
+`/stats/api/send` is now the edge function `netlify/edge-functions/stats-send.ts`. It passes the tracker's request
+on to `gateway.umami.is/api/send` with the address the visitor connected from (Netlify's `context.ip`) in
+`x-umami-client-ip`, the header Umami Cloud reads before any other (Umami's `src/lib/ip.ts`), and in
+`X-Forwarded-For`. It forwards only the tracker's `x-umami-*` headers, `Content-Type` and `User-Agent`, and sets
+the address header last, so a visitor cannot choose their own. The tracker script itself is still a plain rewrite.
+Umami uses the address for the visit's country, region and city and, with the browser, to tell visitors apart; it
+says it does not store the address. Visits recorded before this keep Ashburn.
