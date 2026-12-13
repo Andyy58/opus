@@ -166,6 +166,11 @@ export const en = {
     view: 'View on GitHub ↗',
     no: 'No. {n}',
     items: {
+      compass: {
+        title: 'Compass',
+        desc: "A code intelligence engine that gives coding agents a type-resolved map of a Go codebase over MCP, kept fresh by incremental re-indexing. Search fuses BM25 and vector embeddings, then ranks by personalized PageRank over a call and interface graph that text search can't see, evaluated on SWE-bench Go tasks.",
+        topics: ['Code intelligence', 'Agent tooling'],
+      },
       asl: {
         title: 'Real-Time ASL Translator',
         desc: 'A real-time, continuous sign language translation system: MediaPipe skeletal extraction feeding stacked PyTorch LSTMs for fast offline inference, with a local T5 transformer correcting ASL gloss into natural English.',
@@ -180,11 +185,6 @@ export const en = {
         title: 'Rolefill',
         desc: 'A local-first Chrome extension that fills job applications from form semantics — labels, accessibility metadata, autocomplete tokens — and lets you review every field before you submit. An application copilot, not a mass-apply bot.',
         topics: ['Chrome extension'],
-      },
-      portfolio: {
-        title: 'Portfolio website (prev)',
-        desc: 'The site before this one, built with React and Tailwind as a place to try things out. Opus is its next movement.',
-        topics: [],
       },
       signl: {
         title: 'SiGnL',

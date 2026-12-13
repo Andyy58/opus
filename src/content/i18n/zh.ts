@@ -156,6 +156,11 @@ export const zh = {
     view: '在 GitHub 查看 ↗',
     no: 'No. {n}',
     items: {
+      compass: {
+        title: 'Compass',
+        desc: '面向编程 Agent 的代码智能引擎：通过 MCP 为 Agent 提供一张经过类型解析的 Go 代码库地图，并通过增量重建索引保持最新。搜索融合 BM25 与向量嵌入，再在调用与接口关系图上用个性化 PageRank 排序，这些结构是文本搜索看不到的；在 SWE-bench 的 Go 任务上评估。',
+        topics: ['代码智能', 'Agent 工具'],
+      },
       asl: {
         title: '实时 ASL 手语翻译',
         desc: '实时、连续的美国手语（ASL）翻译系统：用 MediaPipe 提取骨骼关键点，输入多层 PyTorch LSTM 做快速离线推理，再由本地 T5 模型把手语词序（gloss）转写成通顺的英文。',
@@ -170,11 +175,6 @@ export const zh = {
         title: 'Rolefill',
         desc: '本地优先的 Chrome 插件，根据表单语义（标签、无障碍元数据、autocomplete 属性）自动填写网申，提交前每个字段都能逐一确认。定位是网申助手，不是海投机器人。',
         topics: ['Chrome 插件'],
-      },
-      portfolio: {
-        title: '个人网站（旧版）',
-        desc: '本站的上一版，用 React 和 Tailwind 搭建，是我拿来试东西的地方。Opus 是它的下一乐章。',
-        topics: [],
       },
       signl: {
         title: 'SiGnL',

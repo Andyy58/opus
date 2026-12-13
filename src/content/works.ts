@@ -16,6 +16,13 @@ export interface Work {
 
 export const works: readonly Work[] = [
   {
+    id: 'compass',
+    year: 2026,
+    ongoing: true,
+    url: 'https://github.com/Andyy58/compass',
+    tags: ['Go', 'SQLite', 'MCP', 'go/types'],
+  },
+  {
     id: 'asl',
     year: 2026,
     ongoing: true,
@@ -30,12 +37,6 @@ export const works: readonly Work[] = [
     tags: ['Astro', 'TypeScript', 'Web Audio', 'Canvas'],
   },
   { id: 'rolefill', year: 2026, url: 'https://github.com/Andyy58/rolefill', tags: ['TypeScript'] },
-  {
-    id: 'portfolio',
-    year: 2026,
-    url: 'https://github.com/Andyy58/portfolio-website',
-    tags: ['React', 'TypeScript', 'Tailwind CSS'],
-  },
   { id: 'signl', year: 2022, url: 'https://github.com/Andyy58/SiGnL', tags: ['Python', 'TensorFlow', 'OpenCV'] },
   { id: 'snakeai', year: 2023, url: 'https://github.com/Andyy58/snakeAI', tags: ['Python', 'PyTorch', 'Pygame'] },
 ];
