@@ -8,7 +8,7 @@ import { monthName, type YearMonth } from '@/content/i18n';
 import { lang } from '@/platform/i18n';
 
 export interface Layout extends Geometry {
-  /** Furthest the roll scrolls: the playhead at "now". */
+  /** Furthest the roll scrolls: the playhead at the newest role's end. */
   readonly max: number;
   /** Track x of month `t`. */
   x(t: number): number;
@@ -25,7 +25,7 @@ const div = (cls: string): HTMLElement => {
   return el;
 };
 
-/** Writes the month names (January is written as its year, which needs no translating). */
+/** Writes the month names (the first month shown each year is written as its year, which needs no translating). */
 export function relabel(labels: readonly Label[]): void {
   for (const { el, spec } of labels) el.textContent = monthName(lang.get(), spec);
 }
@@ -35,13 +35,20 @@ export function relabel(labels: readonly Label[]): void {
  * `rows[i]` for note i) and the playhead. Returns the geometry and a function that re-labels the months.
  */
 export function layout(
-  parts: { roll: HTMLElement; track: HTMLElement; ticks: HTMLElement; playhead: HTMLElement; notes: HTMLElement[] },
+  parts: {
+    roll: HTMLElement;
+    gutter: HTMLElement;
+    track: HTMLElement;
+    ticks: HTMLElement;
+    playhead: HTMLElement;
+    notes: HTMLElement[];
+  },
   line: Timeline,
   rows: readonly number[],
   rowCount: number,
 ): { layout: Layout; relabel: () => void } {
   const width = parts.roll.clientWidth;
-  const geo = geometry(width);
+  const geo = geometry(width, parts.gutter.offsetWidth);
   const x = (t: number): number => geo.head + (t - line.start) * geo.ppm;
   const max = (line.end - line.start) * geo.ppm;
 
@@ -57,8 +64,9 @@ export function layout(
   rules.append(sheet);
   frag.append(div('ruler'), rules);
   const labels: Label[] = [];
-  for (const tick of ticks(line.start - geo.head / geo.ppm, line.end + (width - geo.head) / geo.ppm)) {
+  for (const tick of ticks(line, geo.head / geo.ppm, (width - geo.head) / geo.ppm)) {
     const el = div(tick.year ? 'yr' : 'mo');
+    if (tick.jump) el.classList.add('jump');
     el.style.transform = `translateX(${x(tick.t)}px)`;
     const label = document.createElement('span');
     if (tick.year) {

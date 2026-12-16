@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 96" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+  <!-- The torn edge meets itself where the pattern repeats. -->
+  <path opacity=".62" stroke-width="1.35" d="M7 -1 7 4 3 9 10 14 5 22 8 25 4 34 10 39 6 44 8 49 3 56 9 61 5 67 10 72 6 80 9 84 4 90 7 94 7 97"/>
+  <!-- Short stitches cross the tear in pairs. -->
+  <path stroke-width="1.6" d="M2 19 12 16 M1.5 24 11 22 M2 64 11.5 61 M2 69 12 67"/>
+</svg>

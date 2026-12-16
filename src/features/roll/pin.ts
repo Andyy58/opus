@@ -39,6 +39,7 @@ export class Pin {
     /** The roles below the roll. */
     private readonly detail: HTMLElement,
     private readonly section: HTMLElement,
+    private readonly onFold: (k: number) => void,
   ) {
     addEventListener('scroll', () => this.wake(), { passive: true });
   }
@@ -84,6 +85,7 @@ export class Pin {
     const c = part(this.rows, this.close);
     if (Math.abs(k - this.k) > 1e-4) {
       this.k = k;
+      this.onFold(k);
       this.roll.style.setProperty('--k', k.toFixed(4));
     }
     if (Math.abs(c - this.c) > 1e-4) {

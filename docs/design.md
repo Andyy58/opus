@@ -119,9 +119,9 @@ The page opens in ink on paper, silent. Touching it makes music. Colour comes wi
   the noteheads are gathered towards the middle, so the staff runs on empty at both ends; the empty lines can be
   strummed like the rest. A phone has no room for that and fills its width.
 - **Experience.** Work only, as a piano roll scrolled sideways on its own; the page never waits for it and it never
-  scrolls itself. The roll ends at today's date: a role still going runs up to it, and after a role that has ended
-  there is empty roll. The playhead stands near the roll's right edge, so the roll shows what came before it; it
-  opens at today, showing the newest role. Company logos are the noteheads. Each role's pill fills to show progress
+  scrolls itself. The roll skips idle months between roles. A jagged seam with short stitches marks each calendar jump.
+  The first month shown each year carries the year. The playhead stands near the right edge and opens at the end of
+  the newest role, which is today for a role still going. Company logos are the noteheads. Each pill fills to show progress
   through it. The keyboard gutter is wide enough to read as a keyboard, and a key chooses the role on its row.
   - *Pinned.* While the section is read the roll stays under the header, with the roles' bar right under it (a
     small chip for each role, and the ← "Play through" → buttons) and the role showing below that. As the page
@@ -135,9 +135,12 @@ The page opens in ink on paper, silent. Touching it makes music. Colour comes wi
     of their pills while the roll is open, come to fit inside them. The closed roll and the
     bar stay until the section has gone. Neither has a ground of its own: the page's colour shows through, and the
     role beneath is cut off at the bar's foot.
-  - *Choosing.* A role is chosen by its chip, its note, its key, or the ← → buttons: the roll glides until the role's
+  - *Earlier roles.* Once a note is entirely behind the keys on the left, a small left pointer and its logo
+    appear beside the keys on that row. When rows fold together their pointers move to the chips underneath.
+    A note still partly visible or off the right edge gets no pointer.
+  - *Choosing.* A role is chosen by its chip, badge, note, key or the ← → buttons. The roll glides until the role's
     end is at the playhead, and the page moves so the role's card starts right under the bar. Past the first role
-    ← goes to the start of the roll; past the last, → goes to today. Where what is written about a role ends stand
+    ← goes to the start of the roll; past the last, → goes to the end. Where what is written about a role ends stand
     a button to the role before and one to the role after (a caption, the neighbour's logo, its name), on phones
     too, so a reader at the foot of one role goes on without going back up. Nothing is ruled between the bar and
     the role.

@@ -94,6 +94,7 @@ export const en = {
     next: 'Next role',
     before: 'Previous',
     after: 'Next',
+    jumpBack: 'Jump back to {org}',
     timeline: 'Work timeline. Scroll sideways, drag, or use the left and right arrow keys.',
   },
   experience: {

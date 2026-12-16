@@ -3,11 +3,15 @@
 // previous/next buttons at the end of each role (experience/RoleStep.astro), and makes the panels a polite live
 // region.
 import type { Role } from '@/content/experience';
+import { activeRole } from '@/platform/roll';
 
 export class Selection {
   /** Index of the role showing; -1 before the first. */
   current = -1;
   private readonly chips: HTMLButtonElement[];
+  private readonly badges: (HTMLButtonElement | null)[];
+  private readonly behind = new Set<number>();
+  private folded = 0;
   private readonly panels: (HTMLElement | null)[];
   private readonly notes: (HTMLElement | null)[];
   private readonly keys: HTMLElement[];
@@ -31,6 +35,7 @@ export class Selection {
       }
       return button;
     });
+    this.badges = roles.map((r) => section.querySelector<HTMLButtonElement>(`[data-roll-badge="${r.id}"]`));
     this.panels = roles.map((r) => find(`[data-role="${r.id}"]`));
     this.notes = roles.map((r) => find(`[data-note="${r.id}"]`));
     this.keys = [...section.querySelectorAll<HTMLElement>('[data-roll-gut] b')];
@@ -45,7 +50,12 @@ export class Selection {
   }
 
   /** Run `choose(i)` when the chip for role i, or a previous/next button that goes to it, is pressed. */
-  onChoose(choose: (i: number) => void): void {
+  onChoose(choose: (i: number, source?: 'badge') => void, dragged: () => boolean): void {
+    this.badges.forEach((badge, i) =>
+      badge?.addEventListener('click', (event) => {
+        if (!event.detail || !dragged()) choose(i, 'badge');
+      }),
+    );
     this.chips.forEach((chip, i) => chip.addEventListener('click', () => choose(i)));
     for (const { button, to } of this.steps) {
       button.addEventListener('click', () => {
@@ -61,6 +71,32 @@ export class Selection {
     }
   }
 
+  /** A role earns a pointer only once its trailing edge has passed behind the keys. */
+  markEarlier(i: number, earlier: boolean): void {
+    if (this.behind.has(i) === earlier) return;
+    if (earlier) this.behind.add(i);
+    else this.behind.delete(i);
+    this.placeBadge(i);
+  }
+
+  /** Rows meeting the top row can no longer carry separate pointers. */
+  fold(count: number): void {
+    if (this.folded === count) return;
+    this.folded = count;
+    for (const i of this.behind) this.placeBadge(i);
+  }
+
+  private placeBadge(i: number): void {
+    const badge = this.badges[i];
+    const role = this.roles[i];
+    if (!badge || !role) return;
+    const earlier = this.behind.has(i);
+    const folded = role.roll.row < this.folded;
+    if ((!earlier || folded) && badge === document.activeElement) this.chips[i]?.focus({ preventScroll: true });
+    badge.hidden = !earlier || folded;
+    this.chips[i]?.classList.toggle('earlier', earlier && folded);
+  }
+
   /** Show role `i`. */
   show(i: number): void {
     if (i === this.current) return;
@@ -73,6 +109,7 @@ export class Selection {
       else this.notes[k]?.removeAttribute('aria-current');
       this.panels[k]?.classList.toggle('on', on);
     });
+    activeRole.set(this.roles[i]?.id ?? null);
     const row = this.roles[i]?.roll.row;
     this.keys.forEach((key, r) => key.classList.toggle('on', r === row));
   }

@@ -3,17 +3,41 @@
 // line above each sharp row. It stays at the roll's left edge, and a key chooses the role on its row (features/roll).
 // As the roll's rows go up under the band of months (--up, experience/Roll.astro) the keys go with them, whole, until
 // the last key is the one left, its black key standing between the band and the row.
-import { rollSpan } from '@/content/experience';
+import { roles, rollSpan } from '@/content/experience';
+import { translate, type Locale } from '@/content/i18n';
+import RoleLogo from './RoleLogo.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
 
 const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as readonly number[]).includes(i));
 ---
 
-<div class="gut" aria-hidden="true" data-roll-gut>
-  <div class="keys">
-    {keys.map((sharp) => (
-      <b class:list={{ sharp }} />
-    ))}
+<div class="gut" data-roll-gut>
+  <div class="keyboard" aria-hidden="true">
+    <div class="keys">
+      {keys.map((sharp) => (
+        <b class:list={{ sharp }} />
+      ))}
+    </div>
   </div>
+  {roles.map((role) => (
+    <button
+      type="button"
+      class="badge"
+      data-roll-badge={role.id}
+      style={`--row: ${role.roll.row}`}
+      title={role.org}
+      hidden
+    >
+      <RoleLogo role={role} size={26} />
+      <span class="label" data-i18n="roll.jumpBack" data-i18n-vars={JSON.stringify({ org: role.org })}>
+        {translate(locale, 'roll.jumpBack', { org: role.org })}
+      </span>
+    </button>
+  ))}
 </div>
 
 <style>
@@ -28,6 +52,11 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
     width: 68px;
     height: 100%;
     margin-right: -68px;
+  }
+
+  .keyboard {
+    position: relative;
+    height: 100%;
     overflow: hidden;
     border-right: 1px solid var(--ink);
     background: var(--paper);
@@ -36,8 +65,8 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
   /* The keys go up with the rows, under two covers. Over the black keys' side the cover stops short of the band's
      foot by half a black key, so the black key of the row that is left stands whole, between the band and its row;
      beside them it reaches the foot, so no white key shows above it (a lit one would). */
-  .gut::before,
-  .gut::after {
+  .keyboard::before,
+  .keyboard::after {
     content: '';
     position: absolute;
     top: 0;
@@ -45,13 +74,13 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
     background: var(--paper);
   }
 
-  .gut::before {
+  .keyboard::before {
     left: 0;
     width: 62%;
     height: calc(var(--band) - var(--rh) * 0.22);
   }
 
-  .gut::after {
+  .keyboard::after {
     left: 62%;
     right: 0;
     height: var(--band);
@@ -99,7 +128,58 @@ const keys = Array.from({ length: rollSpan.rows }, (_, i) => (rollSpan.sharps as
     background: var(--hi);
   }
 
+  /* A note entirely behind the keys leaves a pointer on its row. Once the row folds into
+     another, the corresponding chip takes the pointer (RoleBar.astro). */
+  .badge {
+    position: absolute;
+    top: var(--band);
+    left: calc(100% + 5px);
+    height: var(--rh);
+    padding: 0 4px 0 9px;
+    transform: translateY(calc(var(--row) * var(--rh) - var(--up)));
+    color: var(--ink);
+    border-radius: 99px;
+    transition:
+      color 0.2s,
+      translate 0.2s;
+  }
+
+  .badge::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(50% - 5px);
+    border-block: 5px solid transparent;
+    border-right: 6px solid currentColor;
+  }
+
+  .badge :global(.logo) {
+    border-color: currentColor;
+    color: inherit;
+  }
+
+  .badge:is(:hover, :focus-visible) {
+    color: var(--hi);
+    translate: -3px 0;
+  }
+
+  .badge:focus-visible {
+    outline-offset: -1px;
+  }
+
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   @media (max-width: 760px) {
+    .badge :global(.logo) {
+      --size: 22px !important;
+    }
+
     .gut {
       width: 42px;
       margin-right: -42px;

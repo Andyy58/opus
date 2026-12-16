@@ -89,8 +89,8 @@ export const roles: readonly Role[] = [
 ];
 
 /**
- * The roll starts `lead` months before the first role and runs to "now", which is read from the visitor's clock at
- * run time (core/roll.ts). `rows` is the height of the roll in rows; the gutter's black keys sit on `sharps`.
+ * The roll starts `lead` months before the first role and ends with the newest role (core/roll.ts).
+ * `rows` is the height of the roll in rows; the gutter's black keys sit on `sharps`.
  */
 export const rollSpan = {
   lead: 0.45,

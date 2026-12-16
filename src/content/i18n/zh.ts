@@ -84,6 +84,7 @@ export const zh = {
     next: '下一段经历',
     before: '上一段',
     after: '下一段',
+    jumpBack: '回到 {org} 的经历',
     timeline: '工作经历时间线。可横向滚动、拖动，或用左右方向键切换。',
   },
   experience: {

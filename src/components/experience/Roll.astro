@@ -30,7 +30,7 @@ const { locale } = Astro.props;
     data-roll-scroller
     data-no-ripple
   >
-    <RollKeys />
+    <RollKeys locale={locale} />
     <div class="track" data-roll-track>
       <div class="ticks" aria-hidden="true" data-roll-ticks></div>
       {roles.map((role) => (
@@ -183,6 +183,25 @@ const { locale } = Astro.props;
     line-height: 1;
   }
 
+  /* The gap just before a skipped month looks like two torn edges sewn back together.
+     Repeat at the same scale as the roll closes so the stitches stay legible. */
+  .ticks :global(.jump) {
+    background: none;
+  }
+
+  .ticks :global(.jump)::before {
+    content: '';
+    position: absolute;
+    inset: 0 1px 0 auto;
+    width: 14px;
+    background: var(--mute);
+    mask: url('../../assets/time-skip.svg') center top / 100% auto repeat-y;
+  }
+
+  .ticks :global(.mo.jump)::before {
+    top: calc(8px - var(--band));
+  }
+
   .head {
     position: absolute;
     left: 0;
@@ -232,6 +251,10 @@ const { locale } = Astro.props;
   }
 
   @media (max-width: 760px) {
+    .ticks :global(.jump)::before {
+      width: 10px;
+    }
+
     .ticks :global(.yr span) {
       left: 6px;
       font-size: calc(16px - var(--c) * 5px);

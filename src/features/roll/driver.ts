@@ -36,9 +36,14 @@ export class Driver {
     private readonly onTakeover: () => void,
   ) {}
 
+  /** Programmatic motion. A mouse drag, like a swipe or a wheel turn, is direct scrolling. */
+  get driving(): boolean {
+    return this.glide !== null || this.cruise !== 0 || this.coast !== 0;
+  }
+
   /** Anything to do on the next frame. */
   get busy(): boolean {
-    return this.glide !== null || this.coast !== 0 || this.cruise !== 0 || this.press !== null;
+    return this.driving || this.press !== null;
   }
 
   /** Glide to `to` over `ms` (0: jump on the next frame); `done` runs when it arrives, not if it is cut short. */
@@ -56,6 +61,18 @@ export class Driver {
       this.put = this.el.scrollLeft;
     }
     this.cruise = v;
+  }
+
+  /** Keep a glide or a held key on the same months across a change in pixels per month. */
+  rescale(ratio: number): void {
+    if (this.glide) {
+      this.glide.from *= ratio;
+      this.glide.to = Math.ceil(this.glide.to * ratio);
+    }
+    this.cruise *= ratio;
+    this.coast *= ratio;
+    if (this.driving) this.put = this.el.scrollLeft;
+    if (this.press) this.press.s0 = this.el.scrollLeft + (this.press.x - this.press.x0);
   }
 
   /** Stop any glide, turn or coast where it is. */

@@ -100,6 +100,20 @@ const { locale } = Astro.props;
       transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
+  /* Keep the left pointer when its row has folded into another one. */
+  .chips > :global(.earlier) {
+    position: relative;
+  }
+
+  .chips > :global(.earlier)::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: calc(50% - 4px);
+    border-block: 4px solid transparent;
+    border-right: 5px solid var(--ink);
+  }
+
   .chips .mono {
     font-size: 10px;
   }

@@ -1,6 +1,5 @@
-// The piano roll's arithmetic (docs/design.md § Sections, "Experience"): time on the roll is counted in months since
-// year 0 (fractions allowed), roles become notes with a start and an end, the roll runs from just before the first
-// role to "now", and the playhead's month decides which role is showing. Pure; the roll feature does the drawing.
+// The piano roll (docs/design.md § Experience) measures distance in months worked. Each break records how much
+// calendar time to add back from that point on, so the ruler and playhead still show real dates.
 
 /** A month as written in the data, e.g. '2024-05'. */
 export type MonthSpec = `${number}-${number}`;
@@ -21,11 +20,16 @@ export interface Note {
   readonly open: boolean;
 }
 
+interface Break {
+  readonly at: number;
+  readonly skipped: number;
+}
+
 export interface Timeline {
   readonly start: number;
-  /** "Now": the roll ends here. */
   readonly end: number;
   readonly notes: readonly Note[];
+  readonly breaks: readonly Break[];
 }
 
 /** '2024-05' → months since year 0 (the start of that month). */
@@ -48,20 +52,33 @@ export function monthAt(date: Date): number {
   return date.getFullYear() * 12 + date.getMonth() + into;
 }
 
-/**
- * The roll for `roles` (oldest first) at the moment `now` (from monthAt). It starts `lead` months before the first
- * role and ends at now; a current role runs to now. Now is never earlier than a little into the newest role.
- */
+/** Leave just enough space between pills to tell them apart when the roll folds down to one row. */
+const SEPARATION = 0.2;
+
+/** Roles arrive oldest first. A current role reaches today, or just past its start if the clock is early. */
 export function timeline(roles: readonly RollRole[], now: number, lead = 0.45): Timeline {
-  const latest = roles.reduce((t, r) => Math.max(t, month(r.start) + (r.startNudge ?? 0)), -Infinity);
-  const end = Math.max(now, latest + 0.15);
-  const notes = roles.map((r) => ({
-    a: month(r.start) + (r.startNudge ?? 0),
-    b: r.end ? month(r.end) + (r.endNudge ?? 0) : end,
-    open: !r.end,
-  }));
-  const first = notes.reduce((t, n) => Math.min(t, n.a), Infinity);
-  return { start: first - lead, end, notes };
+  const breaks: Break[] = [];
+  let skipped = 0;
+  let last: number | undefined;
+  const notes = roles.map((r) => {
+    const first = month(r.start);
+    const start = first + (r.startNudge ?? 0);
+    const finish = r.end ? month(r.end) + (r.endNudge ?? 0) : Math.max(now, start + 0.15);
+    // Keep adjacent and shared months intact, including the small nudges that part their notes.
+    if (last !== undefined && first > last + 1) {
+      const at = last - skipped + SEPARATION;
+      skipped = first - at;
+      breaks.push({ at, skipped });
+    }
+    last = Math.max(last ?? finish, finish);
+    return { a: start - skipped, b: finish - skipped, open: !r.end };
+  });
+  return { start: (notes[0]?.a ?? now) - lead, end: (last ?? now) - skipped, notes, breaks };
+}
+
+/** The real month at a position on the shortened roll. */
+export function calendarMonth(line: Timeline, t: number): number {
+  return t + (line.breaks.findLast((jump) => jump.at <= t)?.skipped ?? 0);
 }
 
 /** How far the playhead at `t` is through `note`, 0–1. */
@@ -84,21 +101,32 @@ export function under(notes: readonly Note[], t: number): number {
  */
 export const target = (note: Note): number => note.b;
 
-/** True when the playhead at `t` is at the end of the roll (shown as "now"). */
-export const atNow = (t: number, line: Timeline): boolean => t >= line.end - 0.08;
+/** Allow for pixel rounding at the end of the roll. */
+export const atEnd = (t: number, line: Timeline): boolean => t >= line.end - 0.08;
 
 export interface Tick {
   readonly t: number;
   readonly spec: MonthSpec;
-  /** January: drawn as the year. */
+  /** The first visible month of a year carries its year. */
   readonly year: boolean;
+  readonly jump: boolean;
 }
 
-/** One tick per month from `from` to `to` (rounded outwards). */
-export function ticks(from: number, to: number): Tick[] {
+/** Rule the roll plus its margins, leaving room for the seam where the calendar jumps. */
+export function ticks(line: Timeline, before = 0, after = 0): Tick[] {
   const out: Tick[] = [];
-  for (let t = Math.floor(from); t <= Math.ceil(to); t++) {
-    out.push({ t, spec: monthSpec(t), year: ((t % 12) + 12) % 12 === 0 });
+  let next = 0;
+  for (let t = Math.floor(line.start - before); t <= line.end + after; t++) {
+    const cut = line.breaks[next];
+    // A month label needs about 70% of a column. Omit it if it would run into the next year.
+    const jump = cut !== undefined && cut.at - t < 0.7;
+    if (jump) {
+      t = cut.at;
+      next++;
+    }
+    const spec = monthSpec(calendarMonth(line, t));
+    const year = spec.endsWith('-01') || (jump && spec.slice(0, 4) !== out.at(-1)?.spec.slice(0, 4));
+    out.push({ t, spec, year, jump });
   }
   return out;
 }
@@ -117,9 +145,8 @@ export interface Geometry {
   readonly head: number;
 }
 
-export function geometry(width: number): Geometry {
+export function geometry(width: number, gutter: number): Geometry {
   const phone = width < 760;
-  const gutter = phone ? 42 : 68;
   const ppm = phone ? 46 : Math.max(56, Math.min(78, width / 16));
   return { phone, gutter, ppm, head: Math.max(gutter + 40, width - (phone ? 64 : 168)) };
 }
