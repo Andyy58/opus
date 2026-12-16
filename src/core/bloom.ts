@@ -1,24 +1,27 @@
-// Colour accounting ("bloom", docs/design.md § Colour). Pure: time, scroll and notes are passed in by the stage.
-//
-// Two values from 0 to 1: `goal`, what has been earned, and `shown`, what the page displays. Earning moves the goal;
-// `step` pays the difference out at no more than RATE per second, so a jump to the foot of the page or a burst of fast
-// notes never flashes the page into colour.
-//
-// Earning:
-// · a played note adds NOTE; a "free" note (one the scroll played) adds nothing, because the scroll already paid;
-// · scrolling, up or down, adds for time spent moving and for distance covered (prototype numbers below);
-// · position sets a floor: having reached a fraction f of the way down, scrolling has given at least FLOOR × f.
-
-/** The most colour paid out per second. */
-export const RATE = 0.15;
-/** What one played note earns. */
-export const NOTE = 0.01;
-/** What reaching the bottom of the page is worth, however one got there. */
-export const FLOOR = 0.7;
+// Colour accounting ("bloom", docs/design.md § Colour). Keep earned and paid amounts on the same
+// linear scale so a single jump and many small steps have the same curve at every frame rate.
+// The first 32 points earn a fading bonus of another 32. After that, one point earns one point.
+const BONUS = 0.32;
+const FULL = 1 - BONUS;
+const RATE = 0.15;
+const NOTE = 0.01;
+const READING = 0.01;
 /** Pages shorter than this (px of scrollable distance) earn nothing by scrolling. */
 const MIN_SPAN = 200;
 
 const clamp01 = (n: number): number => Math.max(0, Math.min(1, n));
+
+/** The slope falls from 3 to 1 by 64% colour, then stays at 1 through the end. */
+function colour(n: number): number {
+  if (n >= FULL) return 1;
+  return n < BONUS ? n * (3 - n / BONUS) : n + BONUS;
+}
+
+/** Inverse of colour for a direct set, where the caller gives the displayed value. */
+function amount(value: number): number {
+  if (value >= 2 * BONUS) return value - BONUS;
+  return (BONUS / 2) * (3 - Math.sqrt(9 - (4 * value) / BONUS));
+}
 
 /** One reading of the scroll, taken in a frame in which the page moved. */
 export interface ScrollInput {
@@ -38,7 +41,7 @@ export interface Bloom {
   /** A note sounded; free notes (played by scrolling) earn nothing. */
   note(free: boolean): void;
   scroll(input: ScrollInput): void;
-  /** Advance the payout by `dt` seconds. Returns the shown value. */
+  /** Count `dt` visible seconds and advance the payout. Returns the shown value. */
   step(dt: number): number;
   /** Jump straight to `n`, earned and shown at once, and start the scroll accounting over from there. */
   set(n: number): void;
@@ -47,20 +50,19 @@ export interface Bloom {
 export function createBloom(): Bloom {
   let goal = 0;
   let shown = 0;
-  // How far down the page has been (0–1), and how much scrolling has given so far: together they make the floor.
-  let far = 0;
+  // Only scrolling counts towards the position floor.
   let given = 0;
 
   const earn = (d: number): void => {
-    if (goal < 1) goal = clamp01(goal + d);
+    goal = Math.min(FULL, goal + d);
   };
 
   return {
     get goal() {
-      return goal;
+      return colour(goal);
     },
     get shown() {
-      return shown;
+      return colour(shown);
     },
     note(free) {
       if (!free) earn(NOTE);
@@ -69,21 +71,23 @@ export function createBloom(): Bloom {
       if (span < MIN_SPAN || !(distance > 0)) return;
       // After a pause the first movement counts as a single frame, and no reading counts for more than 0.12 s.
       const dt = gap > 0.4 ? 0.016 : Math.min(Math.max(gap, 0), 0.12);
-      // 2% per second in motion, plus 36% per page length covered (counted up to 0.3 lengths per second).
-      let add = dt * 0.02 + Math.min(distance / span, dt * 0.3) * 0.36;
-      far = Math.max(far, clamp01(position / span));
-      if (given + add < far * FLOOR) add = far * FLOOR - given;
+      // 2% per second in motion, plus 36% per page length (up to 0.3 lengths per second).
+      const motion = dt * 0.02 + Math.min(distance / span, dt * 0.3) * 0.36;
+      // Scroll offsets can be fractional even though the document height is rounded.
+      const floor = position >= span - 1 ? FULL : FULL * clamp01(position / span);
+      const add = Math.max(motion, floor - given);
       given += add;
       earn(add);
     },
     step(dt) {
-      shown = goal <= shown ? goal : Math.min(goal, shown + RATE * Math.max(0, dt));
-      return shown;
+      const seconds = Math.max(0, dt);
+      earn(READING * seconds);
+      shown = Math.min(goal, shown + RATE * seconds);
+      return colour(shown);
     },
     set(n) {
       // Start the accounting over from here: the floor is measured again from the next scroll.
-      goal = shown = given = clamp01(n);
-      far = 0;
+      goal = shown = given = amount(clamp01(n));
     },
   };
 }

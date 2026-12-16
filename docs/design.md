@@ -9,16 +9,18 @@ The site is a score. Sections are movements (I Overture, II Experience, III Work
 tempo marking; projects are catalogue entries ("No. 1"); the site's version is an opus number. Copy keeps that
 vocabulary without forcing it. Italian markings (Allegro, Cantabile, Fine) are never translated.
 
-The page opens in ink on paper, silent. Touching it makes music; playing it brings colour.
+The page opens in ink on paper, silent. Touching it makes music. Colour comes with time, faster as the visitor plays or scrolls.
 
 ## Colour ("bloom")
 
 - The page starts monochrome. Colour is a single value from 0 to 100%.
-- Colour is earned by playing and by scrolling: each note a visitor's playing sounds adds 1% (a chord counts
-  once); scrolling adds by time spent moving and by distance, in either direction. Notes sounded *by* scrolling do
-  not also add note colour.
-- Position sets a floor: 70% at the bottom of the page, however the visitor got there.
-- Colour is paid out at no more than 15% per second, so a jump to the bottom does not flash the page into colour.
+- Colour comes quickly at first, so even a brief visit shows it. The rate starts at three times the rates below,
+  eases down to them by 64% colour and stays there. A short scroll to Works shows about 60–70% colour.
+- Each visible second earns one point, as does a played note (a chord counts once). Notes sounded by scrolling
+  count only as scrolling. Scrolling in either direction earns two points per second plus 36 per page length,
+  counting up to 0.3 page lengths per second.
+- Scroll position also sets a minimum on the same curve, reaching full colour at the bottom. The meter catches
+  up smoothly after a jump, starting at up to 45 percentage points a second and tapering to 15.
 - A small meter shows the value and says nothing else (no hint on how to earn colour beside it). At 100% petals
   sprout around its border from the top middle, clockwise, sparse and uneven in size, until the ring closes; then
   it pops and throws them, and the meter is gone.

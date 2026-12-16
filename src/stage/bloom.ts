@@ -1,4 +1,4 @@
-// The page's one colour value (docs/design.md § Colour): accounting from core/bloom, driven by notes and scrolling,
+// The page's one colour value (docs/design.md § Colour): accounting from core/bloom, driven by reading, notes and scrolling,
 // paid out in the shared frame loop and written to the CSS variable --bloom on <html> for styles to mix from.
 // The scroll listener is passive and only records that the page moved; the reading happens in the frame.
 import { createBloom } from '@/core/bloom';
@@ -13,7 +13,7 @@ export const bloom = signal(0);
 /**
  * What is published of the colour paid out so far: whole percents. The page's colour is a custom property on the
  * root, and every change of it restyles the whole document and wakes everything that follows the colour; a finer
- * step cannot be seen, and at the fastest payout this is some fifteen changes a second instead of one a frame.
+ * step cannot be seen, and publication slows from at most 45 changes a second to 15 as the colour fills.
  * Full colour is only ever published once it is all there.
  */
 const shown = (v: number): number => (v >= 1 ? 1 : Math.floor(v * 100) / 100);
@@ -37,8 +37,7 @@ function frame(dt: number, now: number): void {
     }
   }
   bloom.set(shown(model.step(dt)));
-  // Nothing owed and nothing moving: let the loop sleep until the next note or scroll.
-  if (!moved && model.shown >= model.goal) sleep();
+  if (model.shown >= 1) sleep();
 }
 
 function wake(): void {
@@ -52,15 +51,14 @@ function sleep(): void {
 
 /** A note sounded. `free` notes (the ones scrolling plays) earn nothing: the scroll has already paid for them. */
 export function addNote(free: boolean): void {
-  if (free) return;
-  model.note(false);
-  wake();
+  model.note(free);
 }
 
 /** Set the colour at once, earned and shown (e.g. 1 for an easter egg, 0 to start over). */
 export function setBloom(n: number): void {
   model.set(n);
   bloom.set(shown(model.shown));
+  if (started && model.shown < 1) wake();
 }
 
 /** Start following the scroll and writing --bloom. Idempotent; call from the stage's client script. */
@@ -70,12 +68,13 @@ export function startBloom(): void {
   const root = document.documentElement;
   bloom.subscribe((v) => root.style.setProperty('--bloom', v.toFixed(2)));
   root.style.setProperty('--bloom', bloom.get().toFixed(2));
-  lastY = scrollY;
+  // The shared loop pauses while hidden. Include an initial deep link or restored scroll position.
+  moved = true;
+  wake();
   addEventListener(
     'scroll',
     () => {
       moved = true;
-      wake();
     },
     { passive: true },
   );
