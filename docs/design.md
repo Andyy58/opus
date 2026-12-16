@@ -119,7 +119,8 @@ The page opens in ink on paper, silent. Touching it makes music. Colour comes wi
   the noteheads are gathered towards the middle, so the staff runs on empty at both ends; the empty lines can be
   strummed like the rest. A phone has no room for that and fills its width.
 - **Experience.** Work only, as a piano roll scrolled sideways on its own; the page never waits for it and it never
-  scrolls itself. The roll skips idle months between roles. A jagged seam with short stitches marks each calendar jump.
+  scrolls itself. The roll skips idle months between roles. A jagged seam with short stitches marks each calendar jump,
+  as faint as the ruler's lines, the stitches a touch darker.
   The first month shown each year carries the year. The playhead stands near the right edge and opens at the end of
   the newest role, which is today for a role still going. Company logos are the noteheads. Each pill fills to show progress
   through it. The keyboard gutter is wide enough to read as a keyboard, and a key chooses the role on its row.
@@ -148,6 +149,12 @@ The page opens in ink on paper, silent. Touching it makes music. Colour comes wi
     over the roll turns it, two months a notch, and at either end goes back to scrolling the page; a trackpad's
     up-and-down scrolling is always the page's. "Play through" winds back to the start, silently, then runs briskly.
     A reader deep in a card when the role changes under them is brought back up to its start.
+  - *Points.* What a role's card says is folded to one line a point, its lead-in, with a plus at the right end; the
+    first is open to begin with, the rest closed. Pressing a line unfolds its text beneath it and
+    colours the lead-in. Any number can be open, so a line never moves from under the hand that pressed it. Each role
+    keeps its points as they were left.
+  - *Height.* The section is as tall as the role showing, with the points it has open. Changing roles glides from one
+    height to the other: a taller role gets its room at once, a shorter one gives it back when the page has stopped.
   - Phones have the same design, smaller, without a role's headline figure: the card is one column there and the
     figure has no place beside the text.
 - **Works.** A thematic catalogue: number, title and tags, an incipit (one bar of the current piece's right

@@ -87,6 +87,8 @@ export class Pin {
       this.k = k;
       this.onFold(k);
       this.roll.style.setProperty('--k', k.toFixed(4));
+      // A page opened this far down (a reload while reading) shows too little of the roll for features/reveal.
+      if (k > 0) this.roll.classList.add('in');
     }
     if (Math.abs(c - this.c) > 1e-4) {
       this.c = c;

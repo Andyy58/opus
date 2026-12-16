@@ -39,7 +39,7 @@ const { locale } = Astro.props;
       <div class="room" data-roll-room></div>
       <RoleBar locale={locale} />
       <div class="roles" data-roll-detail>
-        <div class="lift">
+        <div class="lift" data-roll-box>
           {roles.map((role, i) => (
             <Role locale={locale} role={role} n={i + 1} total={roles.length} />
           ))}
@@ -134,14 +134,20 @@ const { locale } = Astro.props;
     margin-top: clamp(26px, 4.5vh, 50px);
   }
 
-  /* One role at a time: the panels share one grid cell, so the section keeps the height of the tallest. It starts
-     right under the bar, and goes up the page with it while the roll closes. */
+  /* One role at a time: only the one showing has a place in the layout (experience/Role.astro), so the section is as
+     tall as it is; features/roll/fit.ts glides from one height to the next. It starts right under the bar, and
+     goes up the page with it while the roll closes. */
   :global([data-live]) .roles {
     margin-top: 0;
   }
 
   :global([data-live]) .lift {
-    display: grid;
+    position: relative;
+  }
+
+  /* While its height glides, what does not fit yet stays off the section below. */
+  .lift:global(.gliding) {
+    overflow-y: clip;
   }
 
   /* Roll and bar have no ground: once they are pinned, what of the role has gone up past the bar's foot is cut off

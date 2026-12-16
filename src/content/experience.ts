@@ -61,7 +61,7 @@ export const roles: readonly Role[] = [
     months: 8,
     place: 'beijing',
     internship: true,
-    tags: ['C++'],
+    tags: ['C++', 'Protobuf', 'ClickHouse'],
     roll: { row: 2, startNudge: 0.45, endNudge: 0.6 },
   },
   {
@@ -73,7 +73,7 @@ export const roles: readonly Role[] = [
     months: 4,
     place: 'toronto',
     internship: true,
-    tags: ['Figma Code Connect', 'MCP', 'Playwright', 'Vitest', 'Docker'],
+    tags: ['TypeScript', 'React', 'Figma Code Connect', 'MCP', 'Playwright', 'Vitest', 'Docker'],
     roll: { row: 1, endNudge: 0.8 },
   },
   {
@@ -83,7 +83,7 @@ export const roles: readonly Role[] = [
     place: 'sanMateo',
     logo: 'rundoo',
     internship: true,
-    tags: ['Go'],
+    tags: ['Go', 'PostgreSQL', 'MCP'],
     roll: { row: 0 },
   },
 ];

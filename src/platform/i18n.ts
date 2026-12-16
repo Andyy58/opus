@@ -42,7 +42,7 @@ export function t(key: Key, vars?: Vars): string {
   return lookup(dictionaries[lang.get()], key, vars);
 }
 
-/** A list (e.g. role bullets) in the current language. */
+/** A list (e.g. a role's topics) in the current language. */
 export function list(key: ListKey): readonly string[] {
   return lookupList(dictionaries[lang.get()], key);
 }

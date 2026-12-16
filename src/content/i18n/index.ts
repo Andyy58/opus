@@ -10,27 +10,41 @@ import type { Locale } from './locales';
 export * from './locales';
 export { monthCount, monthName, monthYear, parseYearMonth, type YearMonth } from './dates';
 
+/** A role's bullet: a lead-in ("Managing concurrent state") and the text it opens to. */
+export interface Point {
+  readonly lead: string;
+  readonly text: string;
+}
+
 /** en's shape with every leaf widened (strings to string, lists to string[]): what each dictionary must provide. */
 type Shape<T> = {
   readonly [K in keyof T]: T[K] extends string
     ? string
     : T[K] extends readonly string[]
       ? readonly string[]
-      : Shape<T[K]>;
+      : T[K] extends readonly Point[]
+        ? readonly Point[]
+        : Shape<T[K]>;
 };
 export type Dict = Shape<typeof en>;
 
-/** Every dotted path to a string, e.g. "site.title" | "experience.roles.sgcc.bullets.0" | … */
+/** Every dotted path to a string, e.g. "site.title" | "experience.roles.sgcc.bullets.0.lead" | … */
 type Paths<T> = {
   [K in keyof T & string]: T[K] extends string
     ? K
     : T[K] extends readonly string[]
       ? `${K}.${number}`
-      : `${K}.${Paths<T[K]>}`;
+      : T[K] extends readonly Point[]
+        ? `${K}.${number}.${keyof Point}`
+        : `${K}.${Paths<T[K]>}`;
 }[keyof T & string];
-/** Every dotted path to a list, e.g. "experience.roles.sgcc.bullets". */
+/** Every dotted path to a list, e.g. "experience.roles.sgcc.topics". */
 type ListPaths<T> = {
-  [K in keyof T & string]: T[K] extends string ? never : T[K] extends readonly string[] ? K : `${K}.${ListPaths<T[K]>}`;
+  [K in keyof T & string]: T[K] extends string | readonly Point[]
+    ? never
+    : T[K] extends readonly string[]
+      ? K
+      : `${K}.${ListPaths<T[K]>}`;
 }[keyof T & string];
 export type Key = Paths<Dict>;
 export type ListKey = ListPaths<Dict>;
@@ -58,7 +72,7 @@ export function lookup(dict: Dict, key: Key, vars?: Vars): string {
   return typeof node === 'string' ? interpolate(node, vars) : key;
 }
 
-/** A list from a dictionary (role bullets, topics). */
+/** A list from a dictionary (the bio's paragraphs, topics). */
 export function lookupList(dict: Dict, key: ListKey): readonly string[] {
   const node = walk(dict, key);
   return Array.isArray(node) ? (node as readonly string[]) : [];

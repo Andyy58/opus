@@ -1,9 +1,11 @@
 ---
-// One role in full: when, where, "Internship" / "Now playing", the organisation, the role, its bullets, tags and
-// headline stat. Readable without scripts; under the piano roll (features/roll) they stack and one shows at a time.
-import { formatDate, list, translate, type DateSpec, type Key, type Locale } from '@/content/i18n';
+// One role in full: when, where, "Internship" / "Now playing", the organisation, the role, its bullets (each folded
+// to its lead-in, RolePoint.astro), tags and headline stat. Usable without scripts; under the piano roll
+// (features/roll) they stack and one shows at a time.
+import { dictionaries, formatDate, list, translate, type DateSpec, type Key, type Locale } from '@/content/i18n';
 import type { Role } from '@/content/experience';
 import RoleLogo from './RoleLogo.astro';
+import RolePoint from './RolePoint.astro';
 import RoleStat from './RoleStat.astro';
 import RoleStep from './RoleStep.astro';
 
@@ -20,7 +22,7 @@ const t = (key: Key, vars?: Record<string, number>) => translate(locale, key, va
 const base = `experience.roles.${role.id}` as const;
 const when: DateSpec = role.end ? `range:${role.start}/${role.end}` : `since:${role.start}`;
 const duration: DateSpec | undefined = role.months ? `months:${role.months}` : undefined;
-const bullets = list(locale, `${base}.bullets`);
+const { bullets } = dictionaries[locale].experience.roles[role.id];
 const topics = list(locale, `${base}.topics`);
 const ofVars = { n, total };
 ---
@@ -65,8 +67,8 @@ const ofVars = { n, total };
     </p>
     <ul class="d-bul">
       {bullets.map((b, k) => (
-        <li style={`--i: ${k}`} data-i18n={`${base}.bullets.${k}`}>
-          {b}
+        <li style={`--i: ${k}`}>
+          <RolePoint locale={locale} role={role.id} point={b} k={k} />
         </li>
       ))}
     </ul>
@@ -172,31 +174,11 @@ const ofVars = { n, total };
   }
 
   .d-bul li {
-    position: relative;
-    padding: 9px 0 9px 26px;
     border-top: 1px solid var(--rule);
   }
 
   .d-bul li:first-child {
-    padding-top: 2px;
     border-top: 0;
-  }
-
-  /* Each bullet is a notehead. */
-  .d-bul li::before {
-    content: '';
-    position: absolute;
-    left: 2px;
-    top: 19px;
-    width: 9px;
-    height: 6.5px;
-    border-radius: 50%;
-    background: var(--ink);
-    transform: rotate(-20deg);
-  }
-
-  .d-bul li:first-child::before {
-    top: 12px;
   }
 
   .tags {
@@ -204,10 +186,11 @@ const ofVars = { n, total };
     color: var(--mute);
   }
 
-  /* Under the piano roll (features/roll sets [data-live] on the section and .on on the role showing): the roles share
-   * one grid cell and only the selected one is visible, with no rule over it. */
+  /* Under the piano roll (features/roll sets [data-live] on the section and .on on the role showing): the roles lie
+   * one over another and only the selected one is visible, with no rule over it. The others take no room. */
   :global([data-live]) .xp {
-    grid-area: 1 / 1;
+    position: absolute;
+    inset: 0 0 auto;
     padding: 36px 0 10px;
     border-top: 0;
     opacity: 0;
@@ -219,7 +202,13 @@ const ofVars = { n, total };
       visibility 0s 0.3s;
   }
 
+  /* Until one is chosen, the last (the newest, which the roll opens on) keeps the room it is about to need. */
+  :global([data-live] :not(:has(> .on))) > .xp:last-child {
+    position: relative;
+  }
+
   :global([data-live]) .xp:global(.on) {
+    position: relative;
     opacity: 1;
     visibility: visible;
     transform: none;
@@ -255,8 +244,6 @@ const ofVars = { n, total };
   @media (max-width: 900px) {
     .xp {
       grid-template-columns: minmax(0, 1fr);
-      /* The roles share one cell as tall as the longest: a shorter one keeps its parts together at the top. */
-      align-content: start;
       gap: 6px;
       padding-top: 30px;
     }

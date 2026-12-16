@@ -184,7 +184,8 @@ const { locale } = Astro.props;
   }
 
   /* The gap just before a skipped month looks like two torn edges sewn back together.
-     Repeat at the same scale as the roll closes so the stitches stay legible. */
+     Repeat at the same scale as the roll closes so the stitches stay legible. The tear is as faint as the ruler's
+     lines and its stitches a touch darker (the drawing sets the tear at 62% of this). */
   .ticks :global(.jump) {
     background: none;
   }
@@ -194,7 +195,7 @@ const { locale } = Astro.props;
     position: absolute;
     inset: 0 1px 0 auto;
     width: 14px;
-    background: var(--mute);
+    background: color-mix(in srgb, var(--ink) 28%, transparent);
     mask: url('../../assets/time-skip.svg') center top / 100% auto repeat-y;
   }
 

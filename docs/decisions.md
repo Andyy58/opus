@@ -254,10 +254,10 @@ JPEG in `src/` or `public/` that is not listed fails, and so does a listed file 
 
 ## 2026-12-06 — Experience rewritten from the owner's notes
 
-The five roles' bullets are the owner's own, as noun phrases; the Chinese is a draft for the owner to revise. The
-headline figures follow the owner's, except BitGo's note, which keeps the 500+ tests beside the latency figure. The
-Rundoo mark was redrawn from a picture the owner supplied (the picture did not arrive as a file); replace
-`src/assets/logos/rundoo.webp` with the original if the shape or the blue is off.
+The bullets written that day were replaced on 2026-12-16 (below). The headline figures follow the owner's, except
+BitGo's note, which keeps the 500+ tests beside the latency figure. The Rundoo mark was redrawn from a picture the
+owner supplied (the picture did not arrive as a file); replace `src/assets/logos/rundoo.webp` with the original if the
+shape or the blue is off.
 
 The role showing has, at either side, the way to the role before and the one after: the roll is often out of sight
 while a role is being read. They were first bare round arrow buttons, which the owner found out of keeping; each
@@ -695,6 +695,8 @@ says it does not store the address. Visits recorded before this keep Ashburn.
 Long gaps made the roles hard to find. The roll now leaves just enough room to separate neighbouring notes when
 the rows fold together. The owner found the original double bar too easy to miss among the ruler lines.
 A jagged seam with pairs of stitches now crosses the roll in each gap, like two pieces of paper sewn together.
+The owner later found it too dark (2026-12-16): the tear is now as faint as the ruler's lines, the stitches a touch
+darker.
 The ruler, playhead and music skip the same months, so the roles keep their dates and lengths. The roll stops at the newest role's end, or today if it is still going.
 
 ## 2026-12-15 — Colour while reading and shortcuts to earlier roles
@@ -742,3 +744,33 @@ The owner wants to measure deliberate interactions and section reach without per
   piece and site sound setting. Skip previews, scrolling, hovers and pauses. The device volume is unknown.
 - Record each section jump from the staff, header or Notes, including the staff's canvas and accessible links.
   This distinguishes a chosen destination from sections that pass by on the way.
+
+## 2026-12-16 — Experience bullets say what was hard, under a lead-in
+
+The owner rewrote the five roles' bullets. Each opens with what it was about ("Managing concurrent state:") and goes
+on in full sentences, with the reasoning as well as the result. They are longer, so the lead-in is set semi-bold to let
+a card be skimmed, and the text is folded under it (next entry). A bullet is therefore a `{ lead, text }`
+pair in the dictionaries. The Chinese was written to match, by the rules of 2026-12-06, and is a draft for the owner to
+revise. Tags keep their order: tools first, then topics.
+
+## 2026-12-16 — A role's points are folded to their lead-ins
+
+The new bullets made Rundoo's card about 1,800 px tall on a phone, and every role shared that height. The owner asked
+to try them collapsed, liked it, and chose to have each role's first point open. Each point is a line with its lead-in;
+the card is about 875 px on a phone and 710 px on a desktop (675 and 600 with every point closed).
+
+- **A native `<details>`** (`components/experience/RolePoint.astro`), not the works catalogue's button and script: it
+  needs no script, and browsers that support it open a point when a search of the page finds its text.
+- **Any number open**, where the catalogue keeps one. These sit close together, and closing the one above would pull
+  the line just pressed up the page, under the pinned bar on a phone.
+- **The section follows the role showing** (the owner's request), where it used to keep the tallest role's height: with
+  points left open in one role, a shorter one stood over a long blank. The open points are remembered, so only the
+  height changes. `features/roll/fit.ts` glides it, and waits for the page to stop before giving room back: going on
+  from the foot of a long role also scrolls up to the next one's start.
+- **No colon** after a lead-in, now that it stands alone.
+- **The cost**: figures such as "83%" are out of sight until a point is opened, so a skimmer sees what the work was
+  about and not what came of it, beyond the headline figure and the first point. The open one also shows that the
+  others open. If more should show, put the result in the lead-in.
+- **Analytics**: `experience-view` still means two seconds with a role's list in sight, which is now its
+  lead-ins and first point. Views from before and after are not quite the same measure. Opening a point is not
+  recorded.

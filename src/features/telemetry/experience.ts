@@ -1,6 +1,6 @@
 // The roll moves on its own during a selection and "Play through". Its input mode distinguishes
 // those moves from scrolling. Only the selected role's bullets count towards a view: the cards
-// share one grid cell, so even the hidden cards can intersect the viewport.
+// lie one over another, so even the hidden cards can intersect the viewport.
 import type { RoleId } from '@/content/experience';
 import { activeRole, rollMode, type RollInput } from '@/platform/roll';
 import { track } from '@/platform/telemetry';

@@ -1,0 +1,121 @@
+---
+// One bullet of a role, folded to its lead-in: a native <details>, so it opens by mouse, touch or keyboard, works
+// without scripts, and a browser that can search folded text opens it when the search lands there. A role's first is
+// open to begin with; any number can be open at once, so opening one never moves the line that was pressed. The
+// lead-in takes the highlight colour while it is open.
+import { translate, type Locale, type Point } from '@/content/i18n';
+import type { RoleId } from '@/content/experience';
+
+interface Props {
+  locale: Locale;
+  role: RoleId;
+  point: Point;
+  /** Its place in the role's list, from 0. */
+  k: number;
+}
+
+const { locale, role, point, k } = Astro.props;
+const base = `experience.roles.${role}.bullets.${k}` as const;
+---
+
+<details class="point" open={k === 0}>
+  <summary>
+    <span class="lead" data-i18n={`${base}.lead`}>
+      {point.lead}
+    </span>
+  </summary>
+  <div class="text">
+    <p data-i18n={`${base}.text`}>{translate(locale, `${base}.text`)}</p>
+  </div>
+</details>
+
+<style>
+  .point {
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  summary {
+    position: relative;
+    padding: 10px 34px 10px 26px;
+    list-style: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: color 0.45s ease-in;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover,
+  .point[open] summary {
+    color: var(--hi);
+  }
+
+  summary:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Each bullet is a notehead, level with the middle of the lead-in's first line. */
+  .lead::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: calc(10px + 0.69em - 3px);
+    width: 9px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: currentcolor;
+    transform: rotate(-20deg);
+  }
+
+  /* A plus at the right end, whose upright turns flat once it is open. */
+  summary::before,
+  summary::after {
+    content: '';
+    position: absolute;
+    right: 6px;
+    top: calc(10px + 0.69em);
+    width: 13px;
+    height: 1.5px;
+    background: currentcolor;
+    opacity: 0.65;
+    transition: transform 0.45s var(--ease);
+  }
+
+  summary::after {
+    transform: rotate(90deg);
+  }
+
+  .point[open] summary::after {
+    transform: none;
+  }
+
+  /* The text unfolds by its grid row, as a work's description does. A browser without ::details-content just opens it. */
+  .point::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition:
+      grid-template-rows 0.5s var(--ease),
+      content-visibility 0.5s allow-discrete;
+  }
+
+  .point[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
+  .text {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .text p {
+    padding: 0 34px 14px 26px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .point::details-content {
+      transition: none;
+    }
+  }
+</style>

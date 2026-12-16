@@ -4,6 +4,7 @@
 // region.
 import type { Role } from '@/content/experience';
 import { activeRole } from '@/platform/roll';
+import { Fit } from './fit';
 
 export class Selection {
   /** Index of the role showing; -1 before the first. */
@@ -15,6 +16,7 @@ export class Selection {
   private readonly panels: (HTMLElement | null)[];
   private readonly notes: (HTMLElement | null)[];
   private readonly keys: HTMLElement[];
+  private readonly fit: Fit | null;
   /** The previous/next buttons at the end of the roles, each with the index of the role it goes to. */
   private readonly steps: { button: HTMLButtonElement; to: number }[];
 
@@ -41,6 +43,8 @@ export class Selection {
     this.keys = [...section.querySelectorAll<HTMLElement>('[data-roll-gut] b')];
     const detail = find('[data-roll-detail]');
     detail?.setAttribute('aria-live', 'polite');
+    const box = find('[data-roll-box]');
+    this.fit = box && new Fit(box, section);
     this.steps = [...section.querySelectorAll<HTMLButtonElement>('[data-role-go]')].map((button) => ({
       button,
       to: roles.findIndex((r) => r.id === button.dataset['roleGo']),
@@ -100,7 +104,15 @@ export class Selection {
   /** Show role `i`. */
   show(i: number): void {
     if (i === this.current) return;
+    const first = this.current < 0;
     this.current = i;
+    const panel = this.panels[i];
+    // The first one shown has its room already.
+    if (first || !panel || !this.fit) this.swap(i);
+    else this.fit.change(panel, () => this.swap(i));
+  }
+
+  private swap(i: number): void {
     this.roles.forEach((_, k) => {
       const on = k === i;
       this.chips[k]?.setAttribute('aria-pressed', String(on));
