@@ -8,6 +8,7 @@ import { music } from '@/audio';
 import { crossed, hitNote, navSteps, onStaff, place, STAFF_POINTS, staffLayout, type StaffLayout } from '@/core/staff';
 import { Str } from '@/core/strings';
 import { pieceById } from '@/content/pieces';
+import { staffJump } from '@/platform/controls';
 import { onFrame } from '@/platform/frame';
 import { lang } from '@/platform/i18n';
 import { resolvedTheme } from '@/platform/theme';
@@ -176,7 +177,9 @@ export function startStaff(section: HTMLElement | null): void {
   };
   const go = (i: number): void => {
     const target = hrefs[i] ? document.querySelector(hrefs[i]) : null;
-    target?.scrollIntoView({ behavior: reducedMotion.get() ? 'auto' : 'smooth' });
+    if (!target) return;
+    staffJump.set(target.id);
+    target.scrollIntoView({ behavior: reducedMotion.get() ? 'auto' : 'smooth' });
   };
 
   canvas.addEventListener('pointerdown', (e) => {

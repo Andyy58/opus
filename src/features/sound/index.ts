@@ -102,7 +102,7 @@ function restore(): void {
     if (e.target instanceof Element && e.target.closest('[data-sound]')) return disarm();
     if (navigator.userActivation && !navigator.userActivation.isActive) return;
     disarm();
-    if (!music.soundOn.get()) music.setSound(true);
+    if (!music.soundOn.get()) music.setSound(true, 'restore');
   }
   types.forEach((type) => addEventListener(type, act, true));
 }
@@ -122,7 +122,7 @@ export function startSound(): void {
       const on = !music.soundOn.get();
       // The call to action hides once sound is on; keep keyboard focus on the switch that remains.
       if (on && button !== header && document.activeElement === button) header?.focus();
-      music.setSound(on);
+      music.setSound(on, button === header ? 'header' : 'hero');
       if (on) music.taste();
     });
   }

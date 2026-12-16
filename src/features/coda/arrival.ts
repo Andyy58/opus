@@ -16,7 +16,7 @@ export function initArrival(): void {
   const begin = (): void => {
     if (!inCoda.get() || !music.soundOn.get() || music.state.get().playing) return;
     // Played to its end, it is answered with petals like any other play-through.
-    music.play((ended) => {
+    music.play('coda', (ended) => {
       if (ended) storm();
     });
     mine = true;
@@ -26,7 +26,8 @@ export function initArrival(): void {
     else if (mine && music.state.get().playing) music.stop();
   });
   music.soundOn.subscribe((on) => {
-    if (on) begin();
+    // Pressing Play can also enable sound. The bar already starts that play-through.
+    if (on && music.soundSource !== 'play') begin();
   });
   music.state.subscribe((s, was) => {
     if (was.playing && !s.playing) mine = false;

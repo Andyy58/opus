@@ -58,10 +58,10 @@ audio/music.ts     the facade every feature uses
   `core/transport.ts`, and nowhere else.
 - **Two ways of playing.** `next()` plays one beat in its written rhythm; called again while that beat sounds, the
   following beat joins it at its written time, one beat deep (`wait: false` declines; `turning: true` is for
-  streams of touches from scrolling or cranking, which count only near the end of the beat). `play()`, `hover()`
+  streams of touches from scrolling or cranking, which count only near the end of the beat). `play(from)`, `hover()`
   and `taste()` play in real time until stopped, and a stop rewinds to the first note not yet heard.
 - **`music`** exposes those, `stop()`, `use(pieceId)`, `strike(pitch)` (one key by itself, outside the piece),
-  `warm()` (fetch the current piece's notes), the signals `soundOn`, `state` and `piano`, and `onNote()` for
+  `warm()` (fetch the current piece's notes), `setSound(on, from)`, the signals `soundOn`, `playStarted`, `state` and `piano`, and `onNote()` for
   anything that draws notes. Features call nothing else to make sound.
 - **Instruments are swappable.** The engine talks to the `Instrument` interface only. The synth plays immediately;
   the sampled piano loads when sound is first turned on and replaces it when ready. A different sound library is a
@@ -150,9 +150,10 @@ Anonymous, cookieless counts of how the page is used, through Umami Cloud (decid
   props)` over the typed `Events` list, `reportError(error)`, and a swappable sink (no-op by default; the tracker sink
   hands events to the provider's global when it is present and drops them silently when it is not). Nothing else may
   touch the provider's global (eslint enforces it).
-- **Observed centrally.** `features/telemetry/` records every event by watching signals (`music.soundOn`,
-  `music.state`, `lang`, `bloom`) and the DOM (intersection of `[data-movement]`, `aria-expanded` inside
-  `[data-work]`, clicks on outbound links, uncaught errors). Other features never call `track()`; they stay unaware.
+- **Observed centrally.** `features/telemetry/` watches music, language, colour, roll and control signals, plus
+  section intersections, expanded work rows, link activations and uncaught errors. Role bullets and project
+  descriptions share one rule for timing a continuous pause while the text and the tab are visible.
+  Other features never call `track()`.
 - **Loading.** `layouts/Base.astro` adds the tracker in production builds only, `defer`, from `/stats/script.js`;
   `netlify.toml` proxies that path to Umami, and the collector (`/stats/api/send`) is the edge function
   `netlify/edge-functions/stats-send.ts`, which passes each report on to Umami with the visitor's address in

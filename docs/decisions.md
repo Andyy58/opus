@@ -109,18 +109,22 @@ AGENTS.md hard rule 9.
   a proxy. Event properties are ids and enumerations only; the one free-form value is an error message, cut to ~80 characters with addresses removed,
   deduplicated, at most three per page view.
 - **Events, and why each earns its place** (page views come from the tracker itself):
-  - `sound {on}` — whether visitors take up the site's central invitation (the initial value is not reported, nor
-    is sound coming back from a remembered setting).
+  - `sound {on, from}` — which control changed the sound setting. Skip initial and restored preferences.
+  - `music-play {from, id, sound}` — separate deliberate playback from automatic starts in the Coda.
+  - `piano-play {method}` and `hidden-tune` — whether visitors discover the keyboard and its secret.
   - `piece {id}` — whether the programme is found and which pieces people choose.
   - `language {to}` — how much the Chinese page is used, to judge the effort the copy deserves.
-  - `movement {id}` — how far down people read; once per section per page view. The overture is left out: it is
-    the page view itself.
-  - `work {id}` — which projects people open; once per row per page view.
+  - `movement {id}` — which sections cross the reading band, once per section per page load. The page view covers
+    the overture. `navigation {from, to}` records deliberate jumps separately.
+  - `experience-use {method}` and `experience-view {id, depth, via}` measure timeline use and how many roles
+    visitors pause on. See the 2026-12-15 entry below.
+  - `work {id}` — which projects people open, once per row per page view. The initially expanded row only
+    counts if the visitor closes and reopens it.
+  - `work-view {id}` and `project-link {id}` — which descriptions get a pause and which projects earn a click.
   - `outbound {to}` — which links are followed, as `github`, `linkedin`, `resume`, `project` or `other`; never the URL.
-  - `colour-full` — whether anyone reaches full colour, the page's one reward.
+  - `colour-25`, `colour-50`, `colour-75` and `colour-full` — how much colour visitors see.
   - `error {message}` — to hear about breakage on browsers the owner does not test.
-- **Left out.** The bottom bar's lid and the roll's play-through: interface preferences that answer no question the
-  owner has asked. Add them if a question comes up.
+- **Left out.** The bottom bar's lid is an interface preference the owner has no need to measure.
 - **Recorded centrally.** `features/telemetry/` observes signals and the DOM; no other feature calls `track()`, so
   telemetry can be removed by deleting one folder, one platform module and the script tag.
 
@@ -158,8 +162,7 @@ in its written rhythm, and a touch during a beat lets the next beat join it in t
 - **The roll plays however it is moved**, as in the prototype; the rebuild had first limited this to "Play through".
 - **The roll, second walk-through.** "Play through" winds back to the start first, silently, and then plays (it
   used to snap there). A gutter key chooses the role on its row. A held arrow key turns the roll steadily; stepping
-  again at every key repeat restarted the glide each time and stuttered. The roll already ended at the visitor's
-  date; a test now covers the case where the newest role has ended (empty roll after it, that role still shown).
+  again at every key repeat restarted the glide each time and stuttered.
   The hint under the roll no longer says the page never waits for it; the rule itself stands.
 - **Resting on the works catalogue plays**, like resting on the staff; a cursor only crossing a row plays one beat
   or nothing.
@@ -384,8 +387,8 @@ From the owner, after trying the live site on a phone:
 - **The lid starts shut and opens in the Coda.** The keyboard used to be open on every screen from the start; now
   the bar is its one line of text until the page reaches the Coda, when the lid opens by itself, once a visit and
   without being remembered. The owner asked for "the same trigger as the duet"; the lid uses the place alone, not
-  the duet's second condition (full colour), since a visitor with the sound off may never reach full colour and
-  would never see the piano. The hero is now sized by the closed bar's height, the constant that is true at load.
+  the duet's second condition (full colour), so the piano opens even if the colour is still filling in. The hero is now sized by the
+  closed bar's height, the constant that is true at load.
   The stored preference means only "left open by hand": anything else starts shut.
 - **`inCoda` moved to `platform/place.ts`**, a shared signal, because two features now act on it (the Coda and the
   bar) and features do not import each other.
@@ -686,3 +689,56 @@ on to `gateway.umami.is/api/send` with the address the visitor connected from (N
 the address header last, so a visitor cannot choose their own. The tracker script itself is still a plain rewrite.
 Umami uses the address for the visit's country, region and city and, with the browser, to tell visitors apart; it
 says it does not store the address. Visits recorded before this keep Ashburn.
+
+## 2026-12-15 — The Experience roll skips idle months
+
+Long gaps made the roles hard to find. The roll now leaves just enough room to separate neighbouring notes when
+the rows fold together. The owner found the original double bar too easy to miss among the ruler lines.
+A jagged seam with pairs of stitches now crosses the roll in each gap, like two pieces of paper sewn together.
+The ruler, playhead and music skip the same months, so the roles keep their dates and lengths. The roll stops at the newest role's end, or today if it is still going.
+
+## 2026-12-15 — Colour while reading and shortcuts to earlier roles
+
+- The owner wants brief visits to show colour early. A quadratic curve replaces the flat doubling. The first
+  notes, seconds of reading and scrolling earn up to three times their usual colour. By 64% the bonus stops
+  growing, so the rest fills at the original pace. Works is about 42–49% down the page on a typical phone
+  or desktop, worth roughly 60–65% colour before time and notes. The bottom still earns full colour.
+  The shared frame loop pauses while the tab is hidden.
+- A role that has slipped completely behind the keyboard leaves a clickable logo with a left pointer on its row.
+  The pointer follows the role onto its chip as rows fold together, keeping the notes on the last row clear.
+  Roles ahead of the visible stretch get no badge.
+
+## 2026-12-15 — How much of Experience visitors explore
+
+The owner wants to know whether visitors turn the roll themselves and how many roles they spend time on.
+The existing `movement` event records reaching the section. Two events add detail, counted per page view.
+
+- `experience-use` fires once per method. `scroll` covers a drag, swipe, trackpad or wheel moving the roll at least
+  8 px. `select` covers role controls, `badge` the offscreen badges, `keyboard` the roll's arrow keys and `play`
+  starting “Play through”. The initial position, layout changes and automatic glides do not count as scrolling.
+- `experience-view` fires once per role after at least 20% of its bullets by area stay in view for two continuous
+  seconds in a visible tab. Switching roles, leaving the bullets or starting playback resets that time. A pause
+  is evidence the text was available to read. It cannot establish that someone read it.
+  `id` is the role, `via` is the last navigation method (also `initial` or `after-play`), and `depth` is the
+  number of distinct roles viewed so far (`1` through `5`, then `6+`). Comparing counts at `1` and `5` shows how
+  many page views that included one role reached all five. Repeats and language switches do not add to depth.
+
+## 2026-12-15 — Colour at each quarter
+
+To see how much colour reaches visitors on short visits, record each quarter of the displayed meter once per
+page load. A jump counts every threshold it crosses. Keep `colour-full` at 100% so earlier visits remain
+comparable. Time, scrolling and music all contribute, so use `movement` to measure section reach separately.
+
+## 2026-12-15 — Project interest, musical controls and navigation
+
+The owner wants to measure deliberate interactions and section reach without periodic time milestones.
+
+- Count a `work-view` once per project per load when at least half its expanded description stays visible for
+  two continuous seconds. Include Compass on arrival. Closing, switching, scrolling away or hiding the tab resets
+  the wait. Each project link activation records its id immediately and keeps the existing outbound category.
+- Count `piano-play` once per input method per load. Keyboard shortcuts and focused key activation use
+  `keyboard`. Clicks, taps and sweeps use `pointer`. Record the first hidden tune per load. Never send notes or keys.
+- Sound changes identify the hero, header, piano or play button. Play-through starts identify the bar or Coda,
+  piece and site sound setting. Skip previews, scrolling, hovers and pauses. The device volume is unknown.
+- Record each section jump from the staff, header or Notes, including the staff's canvas and accessible links.
+  This distinguishes a chosen destination from sections that pass by on the way.

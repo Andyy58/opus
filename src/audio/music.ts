@@ -8,6 +8,7 @@ import { signal, type Signal } from '@/core/signal';
 import { toScore } from '@/core/score';
 import { createTransport, type NextOptions, type Output, type TransportState } from '@/core/transport';
 import { pieceById, pieces, playedNotes } from '@/content/pieces';
+import type { PlaySource, SoundSource } from '@/platform/controls';
 import { current, unlock } from './engine.ts';
 import type { Instrument } from './instrument.ts';
 import { createSampled } from './instruments/sampled.ts';
@@ -31,6 +32,8 @@ const transport = createTransport(
 const sameState = (a: MusicState, b: MusicState): boolean =>
   a.id === b.id && a.playing === b.playing && a.held === b.held && a.time === b.time && a.duration === b.duration;
 
+let soundSource: SoundSource | null = null;
+const playStarted = signal<{ from: PlaySource; id: string; sound: boolean } | null>(null);
 const soundOn: Signal<boolean> = signal(false);
 const state: Signal<MusicState> = signal(transport.state(), sameState);
 const piano: Signal<Piano> = signal<Piano>('none');
@@ -116,14 +119,20 @@ function command(run: (now: number) => Output, after?: () => void): void {
  * Start a playback command and schedule at once. `done` is given only by a play-through, whose completion callback
  * it replaces; a hover, a taste or a touch leaves the callback of a play-through it did not interrupt.
  */
-function start(run: (now: number) => Output, done?: ((ended: boolean) => void) | null): void {
+function start(
+  run: (now: number) => Output,
+  play?: { from: PlaySource; done: ((ended: boolean) => void) | null },
+): void {
   command(run, () => {
-    if (done !== undefined) onDone = done;
+    if (play) onDone = play.done;
     apply(transport.tick(now(), ahead()));
+    if (play && state.get().playing) {
+      playStarted.set({ from: play.from, id: state.get().id, sound: soundOn.get() });
+    }
   });
 }
 
-function setSound(on: boolean): void {
+function setSound(on: boolean, from: SoundSource): void {
   if (on) {
     const engine = unlock();
     if (engine && !instrument) {
@@ -145,12 +154,19 @@ function setSound(on: boolean): void {
     const engine = current();
     if (engine) for (const i of instruments) i.allOff(engine.context.currentTime);
   }
+  soundSource = from;
   soundOn.set(on);
 }
 
 export const music = {
   /** Sound on/off. Off by default; nothing is heard until a visitor turns it on. */
   soundOn: soundOn as Pick<Signal<boolean>, 'get' | 'subscribe'>,
+  /** Which control changed the sound setting, including restoration on a return visit. */
+  get soundSource() {
+    return soundSource;
+  },
+  /** Successful play-through starts, distinct from short previews, beats and hover playback. */
+  playStarted: playStarted as Pick<typeof playStarted, 'subscribe'>,
   /** The transport's state: current piece, playing, held, position and length (ms). */
   state: state as Pick<Signal<MusicState>, 'get' | 'subscribe'>,
   /** Which piano is answering. */
@@ -165,8 +181,8 @@ export const music = {
     start((t) => transport.next(t, options));
   },
   /** Play through from the shared position. `done(true)` when the piece ends, `done(false)` if stopped. */
-  play(done?: (ended: boolean) => void): void {
-    start((t) => transport.play(t), done ?? null);
+  play(from: PlaySource, done?: (ended: boolean) => void): void {
+    start((t) => transport.play(t), { from, done: done ?? null });
   },
   /** Stop playing; the position goes back to the first note not yet heard. */
   stop(): void {

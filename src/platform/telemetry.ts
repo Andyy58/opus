@@ -5,9 +5,12 @@
 // in production, and drops them silently when that script is absent (development, previews, blocked, Do Not Track).
 // This is the only file that may touch the tracker's global (eslint enforces it). It also writes the boot script that
 // trims every report's addresses before it leaves the page (analyticsBootScript).
+import type { RoleId } from '@/content/experience';
 import type { Locale } from '@/content/i18n';
 import type { MovementId } from '@/content/site';
 import type { WorkId } from '@/content/works';
+import type { PianoInput, PlaySource, SoundSource } from './controls';
+import type { RollInput, RollMode } from './roll';
 
 /** Where an outbound link goes, as a category: never the URL itself. */
 export type OutboundId = 'github' | 'linkedin' | 'resume' | 'project' | 'other';
@@ -15,18 +18,40 @@ export type OutboundId = 'github' | 'linkedin' | 'resume' | 'project' | 'other';
 /** Every event the site may report, with its properties. Add an event here first; see ARCHITECTURE.md § Telemetry. */
 export interface Events {
   /** The visitor turned the sound on or off. */
-  sound: { on: boolean };
+  sound: { on: boolean; from: Exclude<SoundSource, 'restore'> };
+  /** First use of each piano input method and the first discovery of the hidden tune. */
+  'piano-play': { method: PianoInput };
+  'hidden-tune': Record<string, never>;
+  /** Play-throughs actually started by the visitor or automatically in the Coda. */
+  'music-play': { from: PlaySource; id: string; sound: boolean };
   /** The visitor chose another piece from the programme. */
   piece: { id: string };
   /** The visitor switched language. */
   language: { to: Locale };
   /** A movement became the one being read, the first time in this page view. */
   movement: { id: MovementId };
+  /** An intentional section jump, distinct from passing a movement on the way there. */
+  navigation: { from: 'staff' | 'header' | 'notes'; to: MovementId };
+  /** First use of each way of navigating the Experience roll, per page view. */
+  'experience-use': { method: RollInput };
+  /** Each distinct role viewed, with its order in this page view (regardless of timeline order). */
+  'experience-view': {
+    id: RoleId;
+    depth: '1' | '2' | '3' | '4' | '5' | '6+';
+    via: Exclude<RollMode, 'play'>;
+  };
   /** A works row was opened, the first time in this page view. */
   work: { id: WorkId };
+  /** First pause on the visible description, including the initially expanded row. */
+  'work-view': { id: WorkId };
+  /** A repository link was followed from a work. */
+  'project-link': { id: WorkId };
   /** An external link was followed. */
   outbound: { to: OutboundId };
-  /** The page reached full colour, once per page view. */
+  /** Each quarter of the colour meter, once per page view. */
+  'colour-25': Record<string, never>;
+  'colour-50': Record<string, never>;
+  'colour-75': Record<string, never>;
   'colour-full': Record<string, never>;
   /** An uncaught error: its message, cut short. Reported only through reportError(). */
   error: { message: string };

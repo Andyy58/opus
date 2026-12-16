@@ -3,23 +3,31 @@
 // visitor typed or could be identified by is ever read. The list and the reasons are in docs/decisions.md.
 import { music } from '@/audio';
 import { movements, site, type MovementId } from '@/content/site';
-import type { WorkId } from '@/content/works';
+import { hiddenTune, pianoInput, staffJump, type PianoInput } from '@/platform/controls';
 import { lang } from '@/platform/i18n';
-import { getPref } from '@/platform/prefs';
-import { reportError, track, type OutboundId } from '@/platform/telemetry';
+import { reportError, track, type Events, type OutboundId } from '@/platform/telemetry';
 import { bloom } from '@/stage';
+import { watchExperience } from './experience';
+import { watchWorks, workId } from './works';
 
 /** The movement being read is the one crossing a thin band across the middle of the screen (as in the header). */
 const READING_BAND = '-50% 0px -49% 0px';
 
 function watchMusic(): void {
-  // Sound coming back on because it was left on last time is the remembered setting, not a choice made now.
-  let remembered = getPref('sound') === 'on';
   music.soundOn.subscribe((on) => {
-    const restored = on && remembered;
-    remembered = false;
-    if (!restored) track('sound', { on });
+    const from = music.soundSource;
+    if (from && from !== 'restore') track('sound', { on, from });
   });
+  music.playStarted.subscribe((play) => {
+    if (play) track('music-play', play);
+  });
+  const used = new Set<PianoInput>();
+  pianoInput.subscribe((method) => {
+    if (!method || used.has(method)) return;
+    used.add(method);
+    track('piano-play', { method });
+  });
+  hiddenTune.subscribe(() => track('hidden-tune'));
   // Only the programme changes the piece (docs/design.md § Music), so every change is the visitor's choice.
   music.state.subscribe((now, was) => {
     if (now.id !== was.id) track('piece', { id: now.id });
@@ -27,11 +35,23 @@ function watchMusic(): void {
 }
 
 function watchColour(): void {
-  const stop = bloom.subscribe((v) => {
-    if (v < 1) return;
-    track('colour-full');
-    stop();
-  });
+  const pending = new Map([
+    [0.25, 'colour-25'],
+    [0.5, 'colour-50'],
+    [0.75, 'colour-75'],
+    [1, 'colour-full'],
+  ] as const);
+  function record(value: number): void {
+    // A single change can take the meter straight to full colour.
+    for (const [threshold, event] of pending) {
+      if (value < threshold) break;
+      pending.delete(threshold);
+      track(event);
+    }
+    if (pending.size === 0) stop();
+  }
+  const stop = bloom.subscribe(record);
+  record(bloom.get());
 }
 
 function watchMovements(): void {
@@ -52,20 +72,9 @@ function watchMovements(): void {
   for (const section of document.querySelectorAll('[data-movement]')) observer.observe(section);
 }
 
-/** A works row is open when a control inside it reports aria-expanded="true"; count each row's first opening. */
-function watchWorks(): void {
-  const opened = new Set<string>();
-  const root = document.querySelector('[data-movement="works"]') ?? document.body;
-  new MutationObserver((records) => {
-    for (const record of records) {
-      const el = record.target as HTMLElement;
-      if (el.getAttribute('aria-expanded') !== 'true' || record.oldValue === 'true') continue;
-      const id = el.closest<HTMLElement>('[data-work]')?.dataset['work'];
-      if (!id || opened.has(id)) continue;
-      opened.add(id);
-      track('work', { id: id as WorkId });
-    }
-  }).observe(root, { subtree: true, attributes: true, attributeFilter: ['aria-expanded'], attributeOldValue: true });
+function jump(from: Events['navigation']['from'], id: string | null): void {
+  const target = movements.find((m) => m.id === id);
+  if (target) track('navigation', { from, to: target.id });
 }
 
 /** The category of an outbound link, or null when it stays on this site. Never the URL. */
@@ -87,10 +96,20 @@ function outbound(a: HTMLAnchorElement): OutboundId | null {
 }
 
 function watchLinks(): void {
+  staffJump.subscribe((id) => jump('staff', id));
   const follow = (e: MouseEvent): void => {
     if (e.type === 'auxclick' && e.button !== 1) return;
     const a = (e.target as Element | null)?.closest?.('a[href]');
     if (!(a instanceof HTMLAnchorElement)) return;
+    if (a.matches('a[href^="#"]')) {
+      const id = a.hash.slice(1);
+      if (a.matches('[data-nav], [data-header-id]')) jump('header', id);
+      else if (a.closest('[data-staff-wrap]')) jump('staff', id);
+      else if (a.closest('[data-movement="notes"]')) jump('notes', id);
+      return;
+    }
+    const project = workId(a);
+    if (project) track('project-link', { id: project });
     const to = outbound(a);
     if (to) track('outbound', { to });
   };
@@ -114,6 +133,7 @@ export function startTelemetry(): void {
   watchColour();
   lang.subscribe((to) => track('language', { to }));
   watchMovements();
+  watchExperience();
   watchWorks();
   watchLinks();
 }

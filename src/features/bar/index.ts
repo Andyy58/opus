@@ -1,6 +1,7 @@
 // The bottom bar (docs/design.md § Bottom bar): the keyboard, its string edge, what is playing, the programme and
 // the lid. Markup is components/bar/Bar.astro; this wires it to music and the stage.
 import { music } from '@/audio';
+import { hiddenTune, pianoInput } from '@/platform/controls';
 import { t } from '@/platform/i18n';
 import { setBloom, storm } from '@/stage';
 import { createEdge } from './edge';
@@ -52,13 +53,15 @@ export function startBar(bar: HTMLElement | null): void {
   const played: number[] = [];
   const edge = canvas ? createEdge(bar, canvas, lid) : null;
   const keys = keysEl
-    ? createKeys(keysEl, (pitch) => {
-        if (!music.soundOn.get()) music.setSound(true);
+    ? createKeys(keysEl, (pitch, method) => {
+        if (!music.soundOn.get()) music.setSound(true, 'piano');
         music.strike(pitch);
+        pianoInput.set(method);
         played.push(pitch);
         if (played.length > 7) played.shift();
         if (played.length === 7 && played.map((p) => p - (played[0] ?? 0)).join() === TUNE) {
           played.length = 0;
+          hiddenTune.set(true);
           setBloom(1);
           storm(TUNE_PETALS);
           announce(t('bar.hiddenTune'));

@@ -6,6 +6,8 @@
 // every key, Home/End jump to the ends, Enter/Space play the key under it. Thirty-odd separate tab stops would make
 // the page tedious to cross, and the computer-keyboard mapping already plays from anywhere.
 
+import type { PianoInput } from '@/platform/controls';
+
 /** Lowest key by viewport width (the prototype's ranges); the top is always C6. */
 const RANGES: readonly (readonly [query: string, low: number])[] = [
   ['(width < 640px)', 60],
@@ -52,7 +54,7 @@ function editable(target: EventTarget | null): boolean {
   );
 }
 
-export function createKeys(el: HTMLElement, press: (pitch: number) => void): Keys {
+export function createKeys(el: HTMLElement, press: (pitch: number, method: PianoInput) => void): Keys {
   const keys = new Map<number, HTMLElement>();
   /** Centre of each key across the keys element, 0–1. */
   const centres = new Map<number, number>();
@@ -121,7 +123,7 @@ export function createKeys(el: HTMLElement, press: (pitch: number) => void): Key
     const m = hit instanceof HTMLElement ? Number(hit.closest<HTMLElement>('[data-pitch]')?.dataset['pitch']) : NaN;
     if (!Number.isFinite(m) || m === last || !keys.has(m)) return;
     last = m;
-    press(m);
+    press(m, 'pointer');
   };
   el.addEventListener('pointerdown', (e) => {
     down = true;
@@ -150,7 +152,7 @@ export function createKeys(el: HTMLElement, press: (pitch: number) => void): Key
       moveCursor(Math.min(HIGH, Math.max(low, to)));
     } else if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
       e.preventDefault();
-      press(cursor);
+      press(cursor, 'keyboard');
     }
   });
 
@@ -158,7 +160,7 @@ export function createKeys(el: HTMLElement, press: (pitch: number) => void): Key
   addEventListener('keydown', (e) => {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || editable(e.target)) return;
     const m = KEYMAP[e.key.toLowerCase()];
-    if (m !== undefined) press(m);
+    if (m !== undefined) press(m, 'keyboard');
   });
 
   for (const [q] of RANGES) matchMedia(q).addEventListener('change', build);

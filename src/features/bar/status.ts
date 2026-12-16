@@ -63,9 +63,9 @@ export function startStatus(els: StatusElements, durations: Readonly<Record<stri
 
   play?.addEventListener('click', () => {
     if (music.state.get().playing) return music.stop();
-    if (!music.soundOn.get()) music.setSound(true);
+    if (!music.soundOn.get()) music.setSound(true, 'play');
     // A piece played to its end is answered with a shower of petals.
-    music.play((ended) => {
+    music.play('bar', (ended) => {
       if (ended) storm(ENCORE);
     });
   });
