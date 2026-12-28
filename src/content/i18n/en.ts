@@ -248,6 +248,11 @@ export const en = {
     view: 'View on GitHub ↗',
     no: 'No. {n}',
     items: {
+      minillm: {
+        title: 'Mini-LLM',
+        desc: 'An LLM inference engine that serves concurrent requests through continuous batching, per-step scheduling and a paged KV cache. Built from scratch on PyTorch tensors, with the transformer (attention, RoPE, RMSNorm), weight loading, prefill/decode and sampling all written by hand. It starts with Qwen3, with more models to follow.',
+        topics: ['LLM inference', 'Model serving'],
+      },
       compass: {
         title: 'Compass',
         desc: "A code intelligence engine that gives coding agents a type-resolved map of a Go codebase over MCP, kept fresh by incremental re-indexing. Search fuses BM25 and vector embeddings, then ranks by personalized PageRank over a call and interface graph that text search can't see, evaluated on SWE-bench Go tasks.",

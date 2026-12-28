@@ -223,6 +223,11 @@ export const zh = {
     view: '在 GitHub 查看 ↗',
     no: 'No. {n}',
     items: {
+      minillm: {
+        title: 'Mini-LLM',
+        desc: '从零实现的大模型推理引擎：通过连续批处理（continuous batching）、逐步调度和分页 KV cache 同时处理多个并发请求。基于 PyTorch 张量构建，Transformer（注意力、RoPE、RMSNorm）、权重加载、prefill/decode 和采样全部手写。从 Qwen3 起步，后续会支持更多模型。',
+        topics: ['大模型推理', '模型服务'],
+      },
       compass: {
         title: 'Compass',
         desc: '面向编程 Agent 的代码智能引擎：通过 MCP 为 Agent 提供一张经过类型解析的 Go 代码库地图，并通过增量重建索引保持最新。搜索融合 BM25 与向量嵌入，再在调用与接口关系图上用个性化 PageRank 排序，这些结构是文本搜索看不到的；在 SWE-bench 的 Go 任务上评估。',

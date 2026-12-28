@@ -16,6 +16,13 @@ export interface Work {
 
 export const works: readonly Work[] = [
   {
+    id: 'minillm',
+    year: 2026,
+    ongoing: true,
+    url: 'https://github.com/Andyy58/mini-llm',
+    tags: ['Python', 'PyTorch'],
+  },
+  {
     id: 'compass',
     year: 2026,
     ongoing: true,

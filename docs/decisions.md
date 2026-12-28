@@ -228,7 +228,7 @@ a walk seeded by the work's title, then eight notes in a row).
 
 ## 2026-12-06 — What the third walk-through changed elsewhere
 
-- **Works.** Opus itself is No. 2, in TkChess's place; the label is "Études & projects"; the earlier site is listed
+- **Works.** Opus itself is in the catalogue, in TkChess's place; the label is "Études & projects"; the earlier site is listed
   as "(prev)".
 - **Notes.** The bio was rewritten from the owner's new draft, set smaller, and ends by pointing to the Coda for
   contact: the owner wants no outside links in the prose. The Chinese is a draft for the owner to revise.
@@ -789,3 +789,8 @@ the answer is then cached, and the cached one was given to visitors whose cookie
 - **The seal is a link** to `/?lang=en` or `/?lang=zh`, where it was a button that did nothing without script. A plain
   link to `/` would not do: with no cookie saved, a Chinese browser would be sent straight back. With script, a click
   still switches in place.
+
+## 2026-12-27 — Mini-LLM is No. 1 in the catalogue
+
+The owner asked for Mini-LLM at the top, so that it is the row open to begin with. Its description covers what the
+project is meant to become, as those of the other ongoing works do, not only what is built so far.
