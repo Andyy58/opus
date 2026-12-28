@@ -57,8 +57,9 @@ until the full set arrived, and are now played within those two layers meanwhile
 
 Both pages are prerendered from the same dictionaries; the switch swaps text without a load so music continues, and
 the swap is animated. Both the header seal and the hero's large seal switch. Chinese-language browsers are sent to
-`/zh/` by a CDN redirect unless the visitor has chosen otherwise. The owner will write the Chinese copy; agents keep
-`zh.ts` complete and structurally in step with `en.ts` using rough translations, and leave the wording alone.
+`/zh/` unless the visitor has chosen otherwise (how: the entry of 2026-12-27). The owner will write the Chinese copy;
+agents keep `zh.ts` complete and structurally in step with `en.ts` using rough translations, and leave the wording
+alone.
 
 ## 2026-12-05 — Light theme first
 
@@ -364,8 +365,6 @@ From the owner, looking at the live site (all in v1.0.1):
   jump. Now note and word ease into the highlight colour and nothing else changes.
 - **The line under the name** is the owner's: "Computer Science at UWaterloo. Backend, distributed systems,
   full-stack, agentic AI & ML."
-- **Chinese browsers** were being served English at `/`: the language redirect needed `force = true`, because a page
-  exists there.
 
 ## 2026-12-06 — The opus number is the major version
 
@@ -774,3 +773,19 @@ the card is about 875 px on a phone and 710 px on a desktop (675 and 600 with ev
 - **Analytics**: `experience-view` still means two seconds with a role's list in sight, which is now its
   lead-ins and first point. Views from before and after are not quite the same measure. Opening a point is not
   recorded.
+
+## 2026-12-27 — The language of `/` is decided in an edge function, and the seal is a link
+
+The owner asked whether a visitor could get stuck in Chinese. The seal always switched the page, but the choice did not
+always last: on the live site 20 of 32 requests to `/` from a Chinese browser with the cookie for English were still
+sent to `/zh/`. A Netlify redirect rule with a `Language` condition honours the cookie when it works the answer out, but
+the answer is then cached, and the cached one was given to visitors whose cookie said otherwise.
+
+- **Still a redirect, from `/` only.** Weighed against always opening in English (an extra click for Chinese readers)
+  and a "中文版" prompt (more on the page). `/zh/` never redirects, so either page can be linked to.
+- **An edge function** (`netlify/edge-functions/language.ts`) replaces the rule. It runs before Netlify's cache, at the
+  cost of one short run per visit to `/`; if it fails, the English page is served. The cookie keeps its name,
+  `nf_lang`, so choices already made still count.
+- **The seal is a link** to `/?lang=en` or `/?lang=zh`, where it was a button that did nothing without script. A plain
+  link to `/` would not do: with no cookie saved, a Chinese browser would be sent straight back. With script, a click
+  still switches in place.

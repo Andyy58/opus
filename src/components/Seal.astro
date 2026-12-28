@@ -2,8 +2,10 @@
 // The language seal: shows 杨 on the English page and A on the Chinese one — where a click goes (docs/design.md
 // § Language). Small in the header, large beside the name in the hero; both are switches. The glyph and labels are
 // dictionary entries, so the in-place swap updates them; features/header/lang-switch.ts wires the clicks and keeps
-// the seal's own `lang` (the language it leads to), which picks its typeface below.
-import { htmlLang, translate, type Locale } from '@/content/i18n';
+// the seal's own `lang` (the language it leads to), which picks its typeface below, and its address. It is a link, so
+// it also works before the script has loaded, or without it: the address carries the choice
+// (netlify/edge-functions/language.ts).
+import { chooseHref, htmlLang, translate, type Locale } from '@/content/i18n';
 
 interface Props {
   locale: Locale;
@@ -15,8 +17,9 @@ const other: Locale = locale === 'en' ? 'zh' : 'en';
 const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
 ---
 
-<button
-  type="button"
+<a
+  href={chooseHref(other)}
+  hreflang={htmlLang[other]}
   class:list={['seal', size]}
   lang={htmlLang[other]}
   data-lang-switch
@@ -26,7 +29,7 @@ const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   data-i18n-attr="aria-label:switch.label title:switch.title"
 >
   {t('switch.glyph')}
-</button>
+</a>
 
 <style>
   .seal {
@@ -37,6 +40,7 @@ const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
     font-family: var(--cjk-serif);
     font-weight: 600;
     line-height: 1;
+    text-decoration: none;
     user-select: none;
   }
 

@@ -106,6 +106,8 @@ The page opens in ink on paper, silent. Touching it makes music. Colour comes wi
 - English and Chinese. A seal is the switch: it shows 杨 while the page is English and A while it is Chinese — where
   a click will take you. Both the header seal and the large seal beside the name in the hero switch.
 - Switching happens in place: nothing reloads, music and colour continue, the choice is remembered.
+- A first visit to `/` opens in Chinese when that is the browser's first language. After that the visitor's own choice
+  always wins, and a link to `/zh/` always opens in Chinese.
 - Chinese text is never slanted (no faux italics). Latin names of companies, tools and pieces stay as they are.
 
 ## Sections

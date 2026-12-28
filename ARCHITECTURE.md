@@ -93,6 +93,12 @@ whether its element was on screen, so it draws in the frame it woke in.
   and direct links. Elements carry `data-i18n="key"`.
 - `platform/i18n.ts` switches in place: swap the marked text, set `<html lang>`, update the URL without loading,
   remember the choice. Music and colour continue. The swap runs inside a view transition (docs/design.md § Motion).
+- `/` opens in the language the visitor chose before (the `nf_lang` cookie), else the browser's first language. The edge
+  function `netlify/edge-functions/language.ts` decides, before Netlify's cache, and sends Chinese to `/zh/`. `/zh/`
+  never redirects. `/?lang=en` and `/?lang=zh` make a choice by address: the seal is a link to one of them, so it works
+  without script, and either can be shared. They need Netlify; the local site ignores them.
+- An answer that depends on a cookie or on the browser's language must never come from a shared cache: decide it in an
+  edge function without a `cache` setting, not in a Netlify redirect rule.
 - Dates and numbers are formatted with `Intl` for the current language, not written into the dictionaries.
 
 ## Themes
@@ -133,7 +139,7 @@ Do these always; do not go further without a measurement.
 
 Vitest, Node environment, no DOM. Tests cover behaviour that would be costly to get wrong and is pure enough to test
 cheaply: the transport's beats and shared position, MIDI conversion, colour accounting, dictionary-driven formatting,
-what an analytics report keeps of an address.
+what an analytics report keeps of an address, which language `/` opens in.
 One test per behaviour. No tests of markup, styling, or call sequences; no browser or end-to-end tests. Visual and
 audible behaviour is checked by running the site.
 

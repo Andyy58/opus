@@ -15,6 +15,7 @@ import {
   formatDate,
   htmlLang,
   isLocale,
+  langCookie,
   localeRoot,
   lookup,
   lookupList,
@@ -25,10 +26,6 @@ import {
   type Vars,
 } from '@/content/i18n';
 import { setPref } from './prefs';
-
-/** Netlify's language redirect honours this cookie over Accept-Language (see netlify.toml). */
-const COOKIE = 'nf_lang';
-const YEAR = 60 * 60 * 24 * 365;
 
 function pageLocale(): Locale {
   if (typeof document === 'undefined') return 'en';
@@ -88,7 +85,7 @@ function pathFor(to: Locale, path: string): string {
 
 function remember(to: Locale): void {
   setPref('lang', to);
-  document.cookie = `${COOKIE}=${to}; path=/; max-age=${YEAR}; samesite=lax`;
+  document.cookie = langCookie(to); // what `/` opens in next time (netlify/edge-functions/language.ts)
 }
 
 function prefersReducedMotion(): boolean {
